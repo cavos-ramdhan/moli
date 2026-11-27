@@ -2,8 +2,8 @@
 
 This directory binds renderer test ownership before decomposition. The baseline
 is immutable for upstream source
-`a468eea29bf1db21261d9a2975b4f2c5f4075b2c` and Rust 1.96.1
-(`31fca3adb283cc9dfd56b49cdee9a96eb9c96ffd`, host
+`a468eea29bf1db21261d9a2975b4f2c5f4075b2c` and Rust 1.100.0
+(`0ef1bc386059596dada8fb65b50425aab2ea637a`, host
 `x86_64-unknown-linux-gnu`).
 
 ## Baseline
@@ -15,7 +15,7 @@ is immutable for upstream source
 - `Cargo.lock` SHA-256:
   `860c29147c7766a83eaa7fedd6b6a4f26a5ef0df1fe4ec254dcfc13563cb79c8`
 - `baseline.json` SHA-256:
-  `10b5abbc6f64a4f9eb10fff60a0e0e2b41166749edcaccbbb647929d76d167b0`
+  `73c173740ec81b29179a0d4f1769d39c6cc1a09c9605c06ad91161ef1dd5b582`
 - Empty `migrations.json` SHA-256:
   `ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356`
 
