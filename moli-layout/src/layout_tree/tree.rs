@@ -30,6 +30,11 @@ pub(crate) struct CssSizing {
     pub horizontal: bool,
 }
 
+pub(crate) struct InlineSplitPart {
+    pub box_id: LayoutOutputBoxId,
+    pub is_empty_inline_run: bool,
+}
+
 /// One node in the immutable layout tree retained after a full pass.
 ///
 /// `geometry_source` associates ordinary CSSOM geometry with its source. A
@@ -113,6 +118,9 @@ where
     pub root_box: LayoutOutputBoxId,
     pub boxes: Vec<FrozenLayoutBox<N>>,
     pub fragments: Vec<LayoutFragment>,
+    /// Content-order continuations and promoted blocks, sorted by principal
+    /// box ID. Each sequence starts with the principal inline.
+    pub(super) inline_splits: Vec<Box<[InlineSplitPart]>>,
     /// Source/box relationships for `display: contents` nodes, which own no
     /// principal box but can still nominate rendered descendants for scroll.
     pub scroll_proxy_links: Vec<(N, LayoutOutputBoxId)>,
@@ -185,6 +193,12 @@ where
         let own_estimated_geometry_bytes = std::mem::size_of::<Self>()
             .saturating_add(allocation::<FrozenLayoutBox<N>>(self.boxes.capacity()))
             .saturating_add(allocation::<LayoutFragment>(self.fragments.capacity()))
+            .saturating_add(allocation::<Box<[InlineSplitPart]>>(
+                self.inline_splits.capacity(),
+            ))
+            .saturating_add(self.inline_splits.iter().fold(0usize, |bytes, parts| {
+                bytes.saturating_add(allocation::<InlineSplitPart>(parts.len()))
+            }))
             .saturating_add(allocation::<LayoutObjectGeometry<N>>(
                 self.object_geometry.capacity(),
             ))
@@ -278,6 +292,7 @@ where
         root_box: LayoutOutputBoxId,
         boxes: Vec<FrozenLayoutBox<N>>,
         fragments: Vec<LayoutFragment>,
+        inline_splits: Vec<Box<[InlineSplitPart]>>,
         scroll_proxy_links: Vec<(N, LayoutOutputBoxId)>,
         object_geometry: Vec<LayoutObjectGeometry<N>>,
         viewport_coordinate_space: FrozenCoordinateSpace,
@@ -292,6 +307,7 @@ where
             root_box,
             boxes,
             fragments,
+            inline_splits,
             scroll_proxy_links,
             object_geometry,
             viewport_coordinate_space,

@@ -643,6 +643,9 @@ where
     pub(crate) native_grid_details: HashMap<LayoutBoxId, DetailedLayoutInfo<Atom>>,
     pub(crate) source_mapping: HashMap<N, LayoutBoxId>,
     pub(crate) display_contents_mapping: HashMap<N, Vec<LayoutBoxId>>,
+    /// Content-ordered box sequences emitted by block-in-inline splitting.
+    /// Each starts with its principal inline. Nested splits are recorded first.
+    pub(crate) inline_splits: Vec<Vec<LayoutBoxId>>,
     pub(crate) root: LayoutBoxId,
     /// The root is the document element only for a complete document source.
     /// Subtree and synthetic sources still use the same internal root slot.
@@ -674,6 +677,7 @@ where
             native_grid_details: HashMap::new(),
             source_mapping: HashMap::new(),
             display_contents_mapping: HashMap::new(),
+            inline_splits: Vec::new(),
             root: LayoutBoxId::from_index(0),
             root_is_document_element,
             quirks_mode: style::context::QuirksMode::NoQuirks,
@@ -998,6 +1002,19 @@ where
         self.display_contents_mapping.retain(|_, ids| {
             *ids = ids.iter().filter_map(|id| remap[id.index()]).collect();
             !ids.is_empty()
+        });
+        self.inline_splits.retain_mut(|parts| {
+            if remap[parts[0].index()].is_none() {
+                return false;
+            }
+            parts.retain_mut(|part| {
+                let Some(remapped) = remap[part.index()] else {
+                    return false;
+                };
+                *part = remapped;
+                true
+            });
+            true
         });
     }
 
