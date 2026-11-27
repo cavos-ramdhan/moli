@@ -1,0 +1,29 @@
+error[E0609]: no field `vm` on type `moli_renderer_v8::test_support::ScriptVmFixture`
+ --> tests/ui/private_fields.rs:5:21
+  |
+5 |     let _ = fixture.vm;
+  |                     ^^ unknown field
+
+error[E0609]: no field `page_vm` on type `moli_renderer_v8::test_support::ScriptVmFixture`
+ --> tests/ui/private_fields.rs:6:21
+  |
+6 |     let _ = fixture.page_vm;
+  |                     ^^^^^^^ unknown field
+
+error[E0609]: no field `task_queue` on type `moli_renderer_v8::test_support::ScriptVmFixture`
+ --> tests/ui/private_fields.rs:7:21
+  |
+7 |     let _ = fixture.task_queue;
+  |                     ^^^^^^^^^^ unknown field
+
+error[E0609]: no field `owner_id` on type `moli_renderer_v8::test_support::ScriptVmFixture`
+ --> tests/ui/private_fields.rs:8:21
+  |
+8 |     let _ = fixture.owner_id;
+  |                     ^^^^^^^^ unknown field
+
+error[E0609]: no field `sender` on type `moli_renderer_v8::test_support::ScriptVmFixture`
+ --> tests/ui/private_fields.rs:9:21
+  |
+9 |     let _ = fixture.sender;
+  |                     ^^^^^^ unknown field

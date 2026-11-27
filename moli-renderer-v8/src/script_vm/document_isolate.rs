@@ -603,20 +603,20 @@ pub(crate) struct ScriptVmDefaultWorldBootstrap {
 #[derive(Clone, Copy, Debug)]
 pub(super) struct RendererDocumentIsolateTeardown {
     unregister_platform_on_context_teardown: bool,
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     requires_deferred_lifo_drop: bool,
 }
 
 impl RendererDocumentIsolateTeardown {
     fn owner_reserved_page() -> Self {
-        #[cfg(test)]
+        #[cfg(any(test, feature = "test-support"))]
         {
             Self {
                 unregister_platform_on_context_teardown: false,
                 requires_deferred_lifo_drop: false,
             }
         }
-        #[cfg(not(test))]
+        #[cfg(not(any(test, feature = "test-support")))]
         {
             Self {
                 unregister_platform_on_context_teardown: false,
@@ -624,7 +624,7 @@ impl RendererDocumentIsolateTeardown {
         }
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     fn standalone_test() -> Self {
         Self {
             unregister_platform_on_context_teardown: true,
@@ -642,11 +642,11 @@ impl RendererDocumentIsolateTeardown {
     }
 
     pub(super) fn requires_deferred_lifo_script_vm_drop(self) -> bool {
-        #[cfg(test)]
+        #[cfg(any(test, feature = "test-support"))]
         {
             self.requires_deferred_lifo_drop
         }
-        #[cfg(not(test))]
+        #[cfg(not(any(test, feature = "test-support")))]
         {
             false
         }
@@ -681,7 +681,7 @@ impl RendererIsolateHandle {
         self.deferred_context_host_releases.clone()
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn new_standalone_without_owner_reservation_for_test(
         v8_foreground_task_sender: RendererPageV8ForegroundTaskSender,
     ) -> Result<RendererDocumentIsolateBootstrap> {

@@ -1,6 +1,6 @@
 use super::*;
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 impl PageTaskQueueTestHarness {
     /// Build a lightweight ScriptVm test fixture on the same typed Page source
     /// used by production. The fixture may inspect the production source

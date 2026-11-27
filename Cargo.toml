@@ -52,6 +52,7 @@ members = [
     "moli-parkable-image",
     "moli-process-signal",
     "moli-renderer-v8",
+    "moli-renderer-v8-tests",
     "moli-robots",
     "moli-protocol-server",
     "moli-script",

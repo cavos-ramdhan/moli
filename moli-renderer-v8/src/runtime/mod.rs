@@ -175,7 +175,7 @@ pub(crate) use self::page_vm::PageDomManipulationTestFamily;
 #[cfg(test)]
 pub(crate) use self::page_vm::PageSelectedTaskTestSelector;
 pub(crate) use self::page_vm::backend_node_registry::SharedRendererBackendNodeRegistry;
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) use self::page_vm::backend_node_registry::new_shared_renderer_backend_node_registry;
 #[cfg(test)]
 pub(crate) use self::page_vm::test_support::PageVmTaskExecutorTestHarness;

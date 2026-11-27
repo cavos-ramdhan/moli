@@ -80,6 +80,7 @@ enum StandaloneResourceExecution {
     /// Resource work is attached to a private current-thread runtime.
     PrivateRuntime,
     /// Resource work is spawned onto the Tokio runtime that owns the test.
+    #[cfg(test)]
     Networked,
 }
 
@@ -125,6 +126,7 @@ impl ScriptVmDefaultWorldBootstrap {
     /// Unlike rebinding a finished VM, this installs the caller's complete
     /// ResourceRequestClient—including its Page policy—when the first Document authority is
     /// created.
+    #[cfg(test)]
     pub(crate) fn standalone_networked_from_dom_host_with_resource_completion_sender_for_test(
         bootstrap_dom_host: DomHost,
         page_task_tx: RuntimePageTaskSender,
@@ -164,6 +166,7 @@ impl ScriptVmDefaultWorldBootstrap {
                 let resource_task_runner = standalone_runtime.resource_task_runner();
                 (Some(standalone_runtime), resource_task_runner)
             }
+            #[cfg(test)]
             StandaloneResourceExecution::Networked => {
                 let task_runner = match RendererResourceTaskRunner::from_current_tokio() {
                     Ok(task_runner) => task_runner,

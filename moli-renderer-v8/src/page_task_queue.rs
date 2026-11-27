@@ -371,10 +371,11 @@ pub(crate) use self::opfs_task::{
     RendererPageOpfsTask, RendererPageOpfsTaskId, RendererPageOpfsTaskOwner,
     RendererPageOpfsTaskProducer, RendererPageOpfsTaskSender,
 };
+#[cfg(any(test, feature = "test-support"))]
+pub(crate) use self::owner_sources::RendererPageOwnedTaskSourcesTestHarness;
 #[cfg(test)]
 pub(crate) use self::owner_sources::{
-    RendererPageModulepreloadStartTestSource, RendererPageOwnedTaskSourcesTestHarness,
-    RendererPageResourceCompletionTestSource,
+    RendererPageModulepreloadStartTestSource, RendererPageResourceCompletionTestSource,
 };
 pub(crate) use self::owner_sources::{
     RendererPageOwnedTaskSources, RendererPageReadyDescriptor, RendererPageSchedulerTask,
@@ -412,7 +413,7 @@ pub(super) use self::resource_completions::{
     RendererResourceCompletionSender, RendererTopLevelNavigationHandoff,
 };
 pub(crate) use self::senders::PageRuntimeWakeSignal;
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) use self::senders::RendererPageTaskTestResidence;
 pub(super) use self::senders::{
     MainDocumentRuntimeContinuationSender, PageRuntimeWakeSender, PageTaskSender,
@@ -558,13 +559,13 @@ pub(super) struct PageTaskQueue {
 /// The fixture, rather than [`PageTaskQueue`] or [`PageRuntimeTaskSource`],
 /// owns the unique source consumer. Tests can therefore inspect or execute a
 /// production task without adding test-only state to either production type.
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) struct PageTaskQueueTestHarness {
     queue: PageTaskQueue,
     residence: RendererPageTaskTestResidence,
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 impl std::ops::Deref for PageTaskQueueTestHarness {
     type Target = PageTaskQueue;
 
@@ -573,14 +574,14 @@ impl std::ops::Deref for PageTaskQueueTestHarness {
     }
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 impl std::ops::DerefMut for PageTaskQueueTestHarness {
     fn deref_mut(&mut self) -> &mut Self::Target {
         &mut self.queue
     }
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 impl PageTaskQueueTestHarness {
     pub(crate) fn new() -> Self {
         Self::new_with_owner_wake(None)
@@ -598,6 +599,7 @@ impl PageTaskQueueTestHarness {
         }
     }
 
+    #[cfg(test)]
     pub(crate) fn task_sources(&self) -> RendererPageOwnedTaskSourcesTestHarness {
         self.residence.task_sources()
     }

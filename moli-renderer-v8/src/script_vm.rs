@@ -813,7 +813,7 @@ mod detached_document_native_handle_tests;
 #[cfg(test)]
 mod dom_heavy_regression_tests;
 pub(crate) mod runtime_work;
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 mod standalone_test_harness;
 
 pub(crate) use parser_module_terminal::{
@@ -824,7 +824,7 @@ pub(crate) use parser_module_terminal::{
 mod tests;
 #[cfg(test)]
 mod traversal_tests;
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) use standalone_test_harness::StandaloneScriptVmHarness;
 
 use crate::document_runtime::{DeferredPageTaskLane, FollowupPageTaskDisposition};
@@ -987,7 +987,7 @@ pub(super) struct ScriptVm {
     app_manifest_cache: Option<app_manifest::ScriptVmAppManifestCache>,
     #[cfg(test)]
     test_next_timeout_failure: Option<String>,
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     _page_task_residence_for_executor_test:
         Option<crate::page_task_queue::RendererPageTaskTestResidence>,
     // Native and V8 per-document state must drop before the final isolate
@@ -2300,7 +2300,7 @@ impl ScriptVmPageRealmBootstrap {
 }
 
 impl ScriptVmDefaultWorldBootstrap {
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     fn standalone_from_dom_host_with_resource_completion_sender_and_browser_context_runtime_for_test_with_current_runtime(
         bootstrap_dom_host: DomHost,
         page_task_tx: RuntimePageTaskSender,
@@ -2514,7 +2514,7 @@ impl ScriptVmDefaultWorldBootstrap {
             app_manifest_cache: None,
             #[cfg(test)]
             test_next_timeout_failure: None,
-            #[cfg(test)]
+            #[cfg(any(test, feature = "test-support"))]
             _page_task_residence_for_executor_test: None,
         };
         vm._context_host

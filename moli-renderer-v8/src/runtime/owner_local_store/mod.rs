@@ -519,7 +519,7 @@ impl RendererPageToken {
     }
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 impl RendererPageToken {
     pub(crate) fn new_for_testing(page_id: PageId) -> Self {
         Self {

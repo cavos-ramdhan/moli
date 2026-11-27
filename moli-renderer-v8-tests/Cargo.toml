@@ -1,0 +1,27 @@
+[package]
+name = "moli-renderer-v8-tests"
+version = "0.0.0"
+edition = "2024"
+publish = false
+autotests = false
+
+[features]
+default = ["devtools"]
+devtools = ["moli-renderer-v8/devtools"]
+molio = ["devtools", "moli-renderer-v8/molio"]
+media-ext = ["moli-renderer-v8/media-ext"]
+ace-protocol = ["devtools", "moli-renderer-v8/ace-protocol"]
+wpt-extensions = ["moli-renderer-v8/wpt-extensions"]
+
+[dependencies]
+moli-renderer-v8 = { path = "../moli-renderer-v8", default-features = false, features = ["test-support"] }
+
+[dev-dependencies]
+trybuild = "1.0.114"
+
+[[test]]
+name = "facade-contract"
+path = "tests/facade_contract.rs"
+
+[lints]
+workspace = true

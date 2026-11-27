@@ -12,7 +12,7 @@ use crate::page_resource_completion::{
 
 use std::time::Instant;
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 use std::{cell::RefCell, rc::Rc};
 
 use super::{
@@ -1953,10 +1953,20 @@ mod conformance_tests;
 /// Production owner tests never receive this handle: they exercise the unique
 /// reservation/slot consumer. Keeping the bypass test-only prevents semantic
 /// unit tests from weakening the production ownership type.
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
+#[cfg_attr(all(feature = "test-support", not(test)), allow(dead_code))]
 #[derive(Clone, Debug)]
 pub(crate) struct RendererPageOwnedTaskSourcesTestHarness {
     sources: Rc<RefCell<RendererPageOwnedTaskSources>>,
+}
+
+#[cfg(all(feature = "test-support", not(test)))]
+impl RendererPageOwnedTaskSourcesTestHarness {
+    pub(crate) fn new(sources: RendererPageOwnedTaskSources) -> Self {
+        Self {
+            sources: Rc::new(RefCell::new(sources)),
+        }
+    }
 }
 
 #[cfg(test)]

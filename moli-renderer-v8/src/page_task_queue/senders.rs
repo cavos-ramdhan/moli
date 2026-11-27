@@ -7,7 +7,7 @@ use std::{
     },
 };
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 use super::RendererPageOwnedTaskSourcesTestHarness;
 use super::{
     RendererPageOwnedTaskSources, RendererPageTaskProducerRoutes,
@@ -438,7 +438,7 @@ impl PageRuntimeTaskSource {
             .is_some_and(|routes| sources.routes_match(routes))
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     fn page_source_owner_wake_for_test(&self) -> RendererOwnerWakeSender {
         self.owner_wake.clone().unwrap_or_else(|| {
             let (wake_tx, _wake_rx) = tokio::sync::mpsc::unbounded_channel();
@@ -451,7 +451,7 @@ impl PageRuntimeTaskSource {
         })
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     fn owner_attached_runtime_page_task_sender_for_test(
         &self,
         root_document: crate::runtime::RendererDocumentToken,
@@ -482,7 +482,7 @@ impl PageRuntimeTaskSource {
             main_parser_continuation,
             stylesheet,
             service_worker,
-            #[cfg(test)]
+            #[cfg(any(test, feature = "test-support"))]
             self.v8_foreground_task_sender(),
         )
     }
@@ -506,7 +506,8 @@ impl PageRuntimeTaskSource {
 /// The consumer deliberately lives here rather than in [`PageRuntimeTaskSource`].
 /// That keeps the production carrier identical in test and non-test builds and
 /// makes the fixture responsible for retaining both halves of the route.
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
+#[cfg_attr(all(feature = "test-support", not(test)), allow(dead_code))]
 #[derive(Clone)]
 pub(crate) struct RendererPageTaskTestResidence {
     // Standalone PageVm tests have no owner runtime. Keep that fixture-only
@@ -522,7 +523,7 @@ pub(crate) struct RendererPageTaskTestResidence {
     >,
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 impl std::fmt::Debug for RendererPageTaskTestResidence {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("RendererPageTaskTestResidence")
@@ -531,7 +532,7 @@ impl std::fmt::Debug for RendererPageTaskTestResidence {
     }
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 impl RendererPageTaskTestResidence {
     pub(crate) fn new(owner_wake: Option<RendererOwnerWakeSender>) -> Self {
         let (standalone_runtime, resource_task_runner) =
@@ -588,6 +589,7 @@ impl RendererPageTaskTestResidence {
         }
     }
 
+    #[cfg(test)]
     pub(crate) fn with_owner_runtime<T>(&self, operation: impl FnOnce() -> T) -> T {
         if let Some(runtime) = self.standalone_runtime.as_ref() {
             let _guard = runtime.enter();
@@ -597,6 +599,7 @@ impl RendererPageTaskTestResidence {
         }
     }
 
+    #[cfg(test)]
     pub(crate) fn resource_task_runner(&self) -> crate::network::RendererResourceTaskRunner {
         self.resource_task_runner.clone()
     }
@@ -605,6 +608,7 @@ impl RendererPageTaskTestResidence {
         self.runtime_source.clone()
     }
 
+    #[cfg(test)]
     pub(crate) fn task_sources(&self) -> RendererPageOwnedTaskSourcesTestHarness {
         self.task_sources.clone()
     }
@@ -613,6 +617,7 @@ impl RendererPageTaskTestResidence {
         self.root_document
     }
 
+    #[cfg(test)]
     pub(crate) async fn wait_for_owner_task_arrival(&self) -> bool {
         let Some(owner_wake_rx) = self.owner_wake_rx.as_ref() else {
             return false;
@@ -625,6 +630,7 @@ impl RendererPageTaskTestResidence {
             .owner_attached_runtime_page_task_sender_for_test(self.root_document)
     }
 
+    #[cfg(test)]
     pub(crate) fn service_worker_task_sender_for_root(
         &self,
         root_document: crate::runtime::RendererDocumentToken,
@@ -789,7 +795,7 @@ pub(crate) struct RuntimePageTaskSender {
     main_parser_continuation: RendererPageMainParserContinuationSender,
     stylesheet: RendererPageStylesheetTaskSender,
     service_worker: RendererPageServiceWorkerTaskSender,
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     v8_foreground_task_sender: Option<RendererPageV8ForegroundTaskSender>,
 }
 
@@ -801,7 +807,9 @@ impl RuntimePageTaskSender {
         main_parser_continuation: RendererPageMainParserContinuationSender,
         stylesheet: RendererPageStylesheetTaskSender,
         service_worker: RendererPageServiceWorkerTaskSender,
-        #[cfg(test)] v8_foreground_task_sender: Option<RendererPageV8ForegroundTaskSender>,
+        #[cfg(any(test, feature = "test-support"))] v8_foreground_task_sender: Option<
+            RendererPageV8ForegroundTaskSender,
+        >,
     ) -> Self {
         Self {
             wake,
@@ -810,7 +818,7 @@ impl RuntimePageTaskSender {
             main_parser_continuation,
             stylesheet,
             service_worker,
-            #[cfg(test)]
+            #[cfg(any(test, feature = "test-support"))]
             v8_foreground_task_sender,
         }
     }
@@ -852,7 +860,7 @@ impl RuntimePageTaskSender {
         self.stylesheet.clone()
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn v8_foreground_task_sender(&self) -> RendererPageV8ForegroundTaskSender {
         self.v8_foreground_task_sender
             .clone()

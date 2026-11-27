@@ -116,6 +116,9 @@ mod service_worker_runtime;
 mod shared_worker_runtime;
 mod structured_clone;
 mod style_engine;
+#[cfg(feature = "test-support")]
+#[doc(hidden)]
+pub mod test_support;
 mod text_codec;
 mod tokio_blocking_budget;
 pub(crate) mod types;
@@ -154,7 +157,7 @@ pub(crate) fn ensure_v8_for_test() {
 
 /// Real-layout policy for renderer fixtures whose assertions observe used
 /// geometry or paint. Production defaults are configured outside test helpers.
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) const fn real_layout_test_policy() -> moli_page_types::LayoutPolicy {
     moli_page_types::LayoutPolicy::Lazy
 }

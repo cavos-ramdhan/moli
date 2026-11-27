@@ -13,7 +13,7 @@ impl ScriptVm {
     /// Bind a low-level ScriptVm fixture to the same complete producer route
     /// set used by PageVm. The retained source owns the unique test consumer;
     /// no fallback transport or optional capability is introduced.
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn install_page_task_residence_for_executor_test(
         &mut self,
         residence: crate::page_task_queue::RendererPageTaskTestResidence,
