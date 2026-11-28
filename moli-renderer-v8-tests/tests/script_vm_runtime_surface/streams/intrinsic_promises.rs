@@ -3,7 +3,7 @@ use super::*;
 #[test]
 fn stream_internal_rejection_handling_does_not_read_author_promise_catch() {
     let mut vm = stream_test_vm();
-    vm.eval(r#"
+    vm.eval_json(r#"
       globalThis.__handlingResult='pending';
       (async()=>{
         let hooks=0;
@@ -26,12 +26,13 @@ fn stream_internal_rejection_handling_does_not_read_author_promise_catch() {
     "#).unwrap();
     let mut result = String::new();
     for _ in 0..16 {
-        result = vm.eval("__handlingResult").unwrap();
+        result = vm.eval_json("__handlingResult").unwrap();
         if result != "pending" {
             break;
         }
     }
     assert_eq!(result, r#"{"hooks":0,"results":[true,true,true,true]}"#);
+    vm.close().unwrap();
 }
 
 #[test]
@@ -65,11 +66,11 @@ fn writable_stream_writer_promises_survive_missing_or_poisoned_global_promise() 
         ),
     ] {
         let mut vm = stream_test_vm();
-        vm.eval("globalThis.__intrinsicPromise = Promise; globalThis.__promiseHooks = 0;")
+        vm.eval_json("globalThis.__intrinsicPromise = Promise; globalThis.__promiseHooks = 0;")
             .expect("capture the realm's intrinsic Promise");
-        vm.eval(replacement)
+        vm.eval_json(replacement)
             .expect("remove or poison the public Promise binding");
-        vm.eval(
+        vm.eval_json(
             r#"
 globalThis.__writerIntrinsicPromiseResult = 'pending';
 (async () => {
@@ -136,7 +137,7 @@ globalThis.__writerIntrinsicPromiseResult = 'pending';
         let mut result = String::new();
         for _ in 0..16 {
             result = vm
-                .eval("globalThis.__writerIntrinsicPromiseResult")
+                .eval_json("globalThis.__writerIntrinsicPromiseResult")
                 .expect("writer promises must continue settling with a poisoned global Promise");
             if result != "pending" {
                 break;
@@ -146,5 +147,6 @@ globalThis.__writerIntrinsicPromiseResult = 'pending';
             result, r#"{"hooks":0,"events":["write:chunk","close"]}"#,
             "global Promise case: {label}"
         );
+        vm.close().unwrap();
     }
 }
