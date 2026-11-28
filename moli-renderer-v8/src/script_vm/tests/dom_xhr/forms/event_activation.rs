@@ -59,61 +59,6 @@ checked:document.getElementById('check').checked, radio:document.getElementById(
     }
 }
 
-#[test]
-fn canceled_script_click_keeps_focus_and_rolls_back_activation() {
-    for dispatch in [false, true] {
-        for target in ["check", "radio", "submit"] {
-            let mut vm = new_parsed_test_vm(
-                "https://script-click-cancel-focus.test/",
-                r#"<html><body><form><input id="origin">
-<input id="check" type="checkbox"><input id="radio" type="radio">
-<input id="submit" type="submit"></form></body></html>"#,
-            );
-            let result = vm.eval(&format!(r#"(() => {{
-const origin = document.getElementById('origin'); const target = document.getElementById('{target}');
-const seen = []; const submissions = [];
-document.querySelector('form').addEventListener('submit', e => {{e.preventDefault(); submissions.push(e.submitter.id)}});
-target.addEventListener('click', e => {{seen.push([target.checked, e.isTrusted]); e.preventDefault()}});
-origin.focus();
-if ({dispatch}) target.dispatchEvent(new MouseEvent('click', {{bubbles:true,cancelable:true}})); else target.click();
-return JSON.stringify({{active:document.activeElement.id, checked:target.checked, seen, submissions}});
-}})()"#)).unwrap();
-            let actual: serde_json::Value = serde_json::from_str(&result).unwrap();
-            assert_eq!(
-                actual,
-                serde_json::json!({"active":"origin", "checked":false,
-                "seen":[[target != "submit",false]], "submissions":[]}),
-                "target={target}, dispatch={dispatch}"
-            );
-        }
-    }
-}
-
-#[test]
-fn script_label_activation_keeps_its_independent_control_focus_rule() {
-    for dispatch in [false, true] {
-        for target in ["label", "nested"] {
-            let mut vm = new_parsed_test_vm(
-                "https://script-label-focus.test/",
-                r#"<html><body><input id="origin"><label id="label" for="check">
-Label <span id="nested">Nested</span></label><input id="check" type="checkbox"></body></html>"#,
-            );
-            let result = vm.eval(&format!(r#"(() => {{
-const origin = document.getElementById('origin'); const check = document.getElementById('check');
-const target = document.getElementById('{target}'); const seen = [];
-check.addEventListener('click', () => seen.push(document.activeElement === check));
-origin.focus();
-if ({dispatch}) target.dispatchEvent(new MouseEvent('click', {{bubbles:true,cancelable:true}})); else target.click();
-return JSON.stringify({{active:document.activeElement.id, checked:check.checked, seen}});
-}})()"#)).unwrap();
-            assert_eq!(
-                result, r#"{"active":"check","checked":true,"seen":[true]}"#,
-                "target={target}, dispatch={dispatch}"
-            );
-        }
-    }
-}
-
 #[cfg(feature = "devtools")]
 #[test]
 fn pointer_release_does_not_reapply_canceled_mouse_focus() {

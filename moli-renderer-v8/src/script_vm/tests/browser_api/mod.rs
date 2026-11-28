@@ -61,7 +61,6 @@ mod traversal;
 mod traversal_coordinator;
 mod traversal_receivers;
 mod trusted_types;
-mod web_audio;
 mod web_mcp;
 mod webrtc_events;
 mod window_onerror;

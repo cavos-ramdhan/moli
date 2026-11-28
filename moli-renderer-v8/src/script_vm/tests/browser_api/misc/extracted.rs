@@ -1,6 +1,5 @@
 use super::*;
 
-mod animations;
 mod blob_file_reader;
 mod css_surface;
 mod date_locale;

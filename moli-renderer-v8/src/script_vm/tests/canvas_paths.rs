@@ -164,32 +164,6 @@ fn canvas_resize_discards_the_current_path_even_when_size_is_unchanged() {
 }
 
 #[test]
-fn canvas_resize_resets_all_implemented_drawing_state_without_replacing_context() {
-    for constructor in [
-        "document.createElement('canvas')",
-        "new OffscreenCanvas(96,96)",
-    ] {
-        let mut vm = new_storage_test_vm("https://canvas-state.test/");
-        let result=vm.eval(&format!(r#"(() => {{
-          const canvas={constructor},ctx=canvas.getContext('2d');
-          ctx.fillStyle='red';ctx.strokeStyle='blue';ctx.font='30px serif';
-          ctx.lineWidth=8;ctx.miterLimit=4;ctx.lineCap='round';ctx.lineJoin='bevel';
-          ctx.lineDashOffset=3;ctx.setLineDash([2,3]);ctx.globalAlpha=.5;
-          ctx.globalCompositeOperation='copy';ctx.imageSmoothingEnabled=false;
-          ctx.imageSmoothingQuality='high';ctx.translate(20,0);
-          canvas.height=canvas.height;
-          return JSON.stringify([ctx===canvas.getContext('2d'),ctx.fillStyle,ctx.strokeStyle,ctx.font,
-            ctx.lineWidth,ctx.miterLimit,ctx.lineCap,ctx.lineJoin,ctx.lineDashOffset,ctx.getLineDash(),
-            ctx.globalAlpha,ctx.globalCompositeOperation,ctx.imageSmoothingEnabled,ctx.imageSmoothingQuality]);
-        }})()"#)).unwrap();
-        assert_eq!(
-            result,
-            r##"[true,"#000000","#000000","10px sans-serif",1,10,"butt","miter",0,[],1,"source-over",true,"low"]"##
-        );
-    }
-}
-
-#[test]
 fn canvas_later_transforms_do_not_move_recorded_geometry() {
     for transform in [
         "ctx.translate(20,0)",

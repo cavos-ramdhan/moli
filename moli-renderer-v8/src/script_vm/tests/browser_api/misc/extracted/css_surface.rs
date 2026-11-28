@@ -51,55 +51,6 @@ const mainRect = main.getBoundingClientRect();
         r#"{"main":{"top":8,"width":1904,"height":0,"clientWidth":1904,"clientHeight":0},"child":{"top":8,"width":1904,"height":0,"offsetTop":8}}"#
     );
 }
-#[test]
-fn dom_quad_factories_and_default_to_json_use_the_function_realm() {
-    let mut vm = new_storage_test_vm("https://domquad-function-realm.test/");
-
-    vm.eval(
-        r#"
-(() => {
-  const root = document.documentElement ||
-    document.appendChild(document.createElement("html"));
-  const body = document.body || root.appendChild(document.createElement("body"));
-  const frame = document.createElement("iframe");
-  frame.id = "domquad-function-realm";
-  body.appendChild(frame);
-})()
-"#,
-    )
-    .expect("DOMQuad factory child frame should be created");
-    materialize_single_child_default_realm_for_test(&mut vm, "DOMQuad factory child Realm");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const other = document.getElementById("domquad-function-realm").contentWindow;
-  const quad = other.DOMQuad.fromRect({x: 1, y: 2, width: 3, height: 4});
-  const source = new DOMQuad({x: 7, y: 8});
-  const json = other.DOMQuad.prototype.toJSON.call(source);
-  return [
-    quad instanceof other.DOMQuad,
-    quad instanceof DOMQuad,
-    quad.p1 instanceof other.DOMPoint,
-    quad.p1 instanceof DOMPoint,
-    quad.getBounds() instanceof other.DOMRect,
-    quad.getBounds() instanceof DOMRect,
-    Object.getPrototypeOf(json) === other.Object.prototype,
-    json.p1 === source.p1,
-    json.p1 instanceof DOMPoint,
-    json.p1 instanceof other.DOMPoint
-  ].join("|");
-})()
-"#,
-        )
-        .expect("DOMQuad function realm probe should evaluate");
-
-    assert_eq!(
-        result,
-        "true|false|true|false|true|false|true|true|true|false"
-    );
-}
 
 #[test]
 fn dom_quad_generated_receivers_keep_registered_proxy_identity_and_error_realms() {

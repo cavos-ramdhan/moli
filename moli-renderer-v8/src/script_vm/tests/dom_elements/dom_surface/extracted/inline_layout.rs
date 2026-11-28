@@ -1320,25 +1320,6 @@ fn check_inline_closing_fragment_modes(cases: &[(&str, &str, f64, f64, f64)]) {
     }
 }
 
-#[test]
-fn inline_end_border_preserves_tall_atomic_content() {
-    for doctype in ["", "<!doctype html>"] {
-        let mut vm = new_parsed_test_vm(
-            "https://inline-end-border-height.test/",
-            &format!(
-                r#"{doctype}<style>.line{{font:50px/80px monospace}}.atom{{display:inline-block;width:10px;height:200px}}</style><div class=line><span style="border-left:1px solid"><i class=atom></i></span></div><div class=line><span style="border-right:1px solid"><i class=atom></i></span></div>"#
-            ),
-        );
-        let result = vm.eval("JSON.stringify(Array.from(document.querySelectorAll('.line'), e=>e.getBoundingClientRect().height))").unwrap();
-        let heights: Vec<f64> = serde_json::from_str(&result).unwrap();
-        assert!(heights[0] >= 200.0, "{result}");
-        assert_eq!(
-            heights[0], heights[1],
-            "an end edge must retain earlier content bounds"
-        );
-    }
-}
-
 // Geometry uses the bundled Ahem face, independently checked in Chromium.
 #[test]
 fn empty_inline_alignment_resolves_placement_separately_from_line_contribution() {

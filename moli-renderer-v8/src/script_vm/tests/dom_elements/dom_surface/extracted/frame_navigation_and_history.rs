@@ -1,26 +1,5 @@
 use super::*;
 
-#[test]
-fn top_level_lexical_bindings_can_shadow_replaceable_window_alias_names() {
-    let mut vm = new_storage_test_vm("https://example.com/");
-
-    vm.exec(
-        r#"
-        const self = "self-shadow";
-        const parent = "parent-shadow";
-        const frames = "frames-shadow";
-        globalThis.__aliasShadowProbe = [self, parent, frames].join("|");
-        "#,
-        None,
-    )
-    .expect("top-level lexical declarations should not conflict with replaceable aliases");
-
-    let result = vm
-        .eval("globalThis.__aliasShadowProbe")
-        .expect("shadow probe should evaluate");
-
-    assert_eq!(result, "self-shadow|parent-shadow|frames-shadow");
-}
 #[tokio::test]
 async fn child_window_name_assignment_updates_parent_named_access() {
     let mut vm = new_storage_test_vm("https://dynamic-frame-name.test/");

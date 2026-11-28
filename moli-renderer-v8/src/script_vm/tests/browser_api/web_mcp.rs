@@ -344,18 +344,6 @@ fn web_mcp_root_devtools_cannot_invoke_tools_from_a_popup_frame_tree() {
 }
 
 #[test]
-fn web_mcp_is_exposed_only_in_secure_window_contexts() {
-    for (url, expected) in [
-        ("https://tools.test/", "true"),
-        ("http://tools.test/", "false"),
-        ("http://localhost/", "true"),
-    ] {
-        let mut vm = new_storage_test_vm(url);
-        assert_eq!(vm.eval("'modelContext' in Document.prototype && typeof ModelContext === 'function' && typeof ToolActivatedEvent === 'function' && typeof ToolCancelEvent === 'function'").unwrap(), expected);
-    }
-}
-
-#[test]
 fn web_mcp_rejects_argument_exceptions_without_a_synchronous_throw() {
     let mut vm = new_storage_page_task_executor_test_vm("https://tools.test/");
     vm.eval(

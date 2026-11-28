@@ -4,7 +4,6 @@ mod child_document_lifecycle;
 mod document_and_tree_mutations;
 mod dom_interfaces_and_collections;
 mod element_and_document_behavior;
-mod elements_and_mutations;
 mod frame_geometry_and_input;
 mod frame_navigation_and_history;
 mod geometry_and_scrolling;

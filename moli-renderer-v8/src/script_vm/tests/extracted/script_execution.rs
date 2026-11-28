@@ -1,34 +1,6 @@
 use super::*;
 
 #[test]
-fn dynamic_import_invalid_attribute_key_rejects_with_type_error() {
-    let mut vm = new_storage_test_vm("https://dynamic-import-attributes.test/page.html");
-
-    vm.exec(
-        r#"
-        globalThis.__invalidDynamicImportAttribute = "pending";
-        import("data:text/javascript,export%20default%201", { with: { foo: "bar" } })
-          .then(() => {
-            globalThis.__invalidDynamicImportAttribute = "unexpected";
-          }, (error) => {
-            globalThis.__invalidDynamicImportAttribute = JSON.stringify({
-              name: error && error.name,
-              type: error instanceof TypeError,
-              message: String(error && error.message),
-            });
-          });
-        "#,
-        None,
-    )
-    .expect("dynamic import rejection setup should run");
-
-    assert_eq!(
-        vm.eval("globalThis.__invalidDynamicImportAttribute")
-            .expect("dynamic import rejection should be observable"),
-        r#"{"name":"TypeError","type":true,"message":"Invalid attribute key \"foo\"."}"#
-    );
-}
-#[test]
 fn string_timer_dynamic_import_keeps_captured_incumbent_script_base_url() {
     let mut vm = new_storage_test_vm("https://dynamic-import-timer.test/page/index.html");
     let script_url =

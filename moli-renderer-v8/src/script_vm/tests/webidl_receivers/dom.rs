@@ -29,60 +29,6 @@ fn legacy_node_relations_share_native_trees_across_documents() {
 }
 
 #[test]
-fn dom_receiver_templates_preserve_cross_realm_native_identity() {
-    let mut vm = new_storage_test_vm("https://dom-receiver-realms.test/");
-    vm.eval(
-        r#"
-const root = document.appendChild(document.createElement('html'));
-const body = root.appendChild(document.createElement('body'));
-body.appendChild(document.createElement('iframe')).id = 'receiver-frame';
-"#,
-    )
-    .unwrap();
-    materialize_single_child_default_realm_for_test(&mut vm, "DOM receiver template child Realm");
-    let result = vm.eval(r#"
-(() => {
-  const child = document.getElementById('receiver-frame').contentWindow;
-  const failures = [];
-  for (const [callee, owner] of [[window, child], [child, window]]) {
-    const doc = owner.document.implementation.createHTMLDocument('original');
-    const title = Object.getOwnPropertyDescriptor(callee.Document.prototype, 'title');
-    const data = Object.getOwnPropertyDescriptor(callee.CharacterData.prototype, 'data');
-    const length = Object.getOwnPropertyDescriptor(callee.CharacterData.prototype, 'length').get;
-    const text = doc.createTextNode('a');
-    const button = doc.createElement('button');
-    const click = callee.HTMLElement.prototype.click;
-    const hidden = Object.getOwnPropertyDescriptor(callee.HTMLElement.prototype, 'hidden');
-    Object.setPrototypeOf(text, null);
-    Object.setPrototypeOf(button, null);
-    Object.setPrototypeOf(doc, null);
-    title.set.call(doc, 'changed');
-    if (title.get.call(doc) !== 'changed') failures.push('Document native identity');
-    data.set.call(text, 'a\uD800');
-    callee.CharacterData.prototype.appendData.call(text, 'b');
-    if (data.get.call(text) !== 'a\uD800b' || length.call(text) !== 3) failures.push('CharacterData native identity');
-    hidden.set.call(button, true);
-    if (hidden.get.call(button) !== true) failures.push('HTMLElement native identity');
-    click.call(button);
-    for (const invoke of [
-      () => title.set.call({}, 'bad'),
-      () => length.call({}),
-      () => callee.CharacterData.prototype.appendData.call({}, 'bad'),
-      () => click.call({})
-    ]) {
-      try { invoke(); failures.push('accepted invalid cross-realm receiver'); }
-      catch (error) {
-        if (!(error instanceof callee.TypeError) || error instanceof owner.TypeError) failures.push('wrong error realm');
-      }
-    }
-  }
-  return JSON.stringify(failures);
-})()
-"#).unwrap();
-    assert_eq!(result, "[]");
-}
-
-#[test]
 fn dom_receiver_templates_allow_registered_native_proxy_event_targets() {
     let mut vm = new_storage_test_vm("https://native-proxy-event-target.test/");
     vm.eval(

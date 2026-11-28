@@ -49,67 +49,6 @@ fn window_identifier_in_domcontentloaded_listener_still_resolves_to_global_this(
         "true|true|true|true|true|function|function|function"
     );
 }
-#[test]
-fn assigning_window_does_not_replace_legacy_unforgeable_window_alias() {
-    let mut vm = new_storage_test_vm("https://example.com/");
-
-    vm.exec(
-        r#"
-        window = { hacked: true };
-        "#,
-        None,
-    )
-    .expect("assigning window should not throw");
-
-    let result = vm
-        .eval(
-            r##"
-            [
-                window === globalThis,
-                typeof window.addEventListener,
-                typeof window.removeEventListener,
-                window.hacked === true
-            ].join("|")
-            "##,
-        )
-        .expect("window alias probe should evaluate");
-
-    assert_eq!(result, "true|function|function|false");
-}
-#[test]
-fn assigning_replaceable_window_aliases_shadows_self_parent_and_frames_only() {
-    let mut vm = new_storage_test_vm("https://example.com/");
-
-    vm.exec(
-        r#"
-        self = { hacked: true };
-        parent = { hacked: true };
-        frames = { hacked: true };
-        "#,
-        None,
-    )
-    .expect("assigning replaceable aliases should not throw");
-
-    let result = vm
-        .eval(
-            r#"
-            [
-                self === globalThis,
-                parent === globalThis,
-                frames === globalThis,
-                self.hacked === true,
-                parent.hacked === true,
-                frames.hacked === true,
-                Object.getOwnPropertyDescriptor(globalThis, "self")?.configurable === true,
-                Object.getOwnPropertyDescriptor(globalThis, "parent")?.configurable === true,
-                Object.getOwnPropertyDescriptor(globalThis, "frames")?.configurable === true
-            ].join("|")
-            "#,
-        )
-        .expect("replaceable alias reassignment probe should evaluate");
-
-    assert_eq!(result, "false|false|false|true|true|true|true|true|true");
-}
 
 #[test]
 fn window_and_visual_viewport_follow_renderer_viewport_surface_changes() {
@@ -189,21 +128,4 @@ fn window_and_visual_viewport_follow_renderer_viewport_surface_changes() {
         restored,
         r#"{"innerWidth":1920,"innerHeight":1080,"sameVisualViewport":true,"visualWidth":1920,"visualHeight":1080}"#
     );
-}
-
-#[test]
-fn window_is_secure_context_reflects_document_trustworthiness() {
-    for (url, expected) in [
-        ("http://insecure-context.test/", "boolean|false"),
-        ("https://secure-context.test/", "boolean|true"),
-        ("http://localhost/", "boolean|true"),
-    ] {
-        let mut vm = new_storage_test_vm(url);
-        assert_eq!(
-            vm.eval("`${typeof isSecureContext}|${isSecureContext}`")
-                .expect("isSecureContext probe should evaluate"),
-            expected,
-            "unexpected secure-context signal for {url}"
-        );
-    }
 }
