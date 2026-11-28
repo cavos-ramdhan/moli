@@ -159,13 +159,24 @@ impl Drop for RendererDocumentIsolateReservationAccounting {
     }
 }
 
-struct RendererDocumentIsolateAccountingGuard;
+struct RendererDocumentIsolateAccountingGuard {
+    #[cfg(any(test, feature = "test-support"))]
+    lifetime: std::sync::Arc<()>,
+}
 
 impl RendererDocumentIsolateAccountingGuard {
     fn new() -> Self {
         DOCUMENT_ISOLATE_CREATED_COUNT.fetch_add(1, Ordering::Relaxed);
         DOCUMENT_ISOLATE_LIVE_COUNT.fetch_add(1, Ordering::Relaxed);
-        Self
+        Self {
+            #[cfg(any(test, feature = "test-support"))]
+            lifetime: std::sync::Arc::new(()),
+        }
+    }
+
+    #[cfg(any(test, feature = "test-support"))]
+    fn lifetime_probe(&self) -> std::sync::Weak<()> {
+        std::sync::Arc::downgrade(&self.lifetime)
     }
 }
 
@@ -748,6 +759,11 @@ impl RendererIsolateHandle {
 
     pub(crate) fn identity_key(&self) -> usize {
         Rc::as_ptr(&self.inner) as usize
+    }
+
+    #[cfg(any(test, feature = "test-support"))]
+    pub(crate) fn accounting_lifetime_probe(&self) -> std::sync::Weak<()> {
+        self.inner.borrow()._accounting.lifetime_probe()
     }
 
     pub(crate) fn inspector_isolate_backend_handle(&self) -> RendererInspectorIsolateBackendHandle {

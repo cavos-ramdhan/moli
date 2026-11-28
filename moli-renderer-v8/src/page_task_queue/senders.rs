@@ -589,7 +589,7 @@ impl RendererPageTaskTestResidence {
         }
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn with_owner_runtime<T>(&self, operation: impl FnOnce() -> T) -> T {
         if let Some(runtime) = self.standalone_runtime.as_ref() {
             let _guard = runtime.enter();
@@ -599,7 +599,7 @@ impl RendererPageTaskTestResidence {
         }
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn resource_task_runner(&self) -> crate::network::RendererResourceTaskRunner {
         self.resource_task_runner.clone()
     }

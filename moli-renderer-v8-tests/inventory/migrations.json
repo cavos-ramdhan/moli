@@ -1,4 +1,8 @@
 {
+  "moli-renderer-v8::lib::runtime::page_vm::tests::markdown_dump::markdown_content_visibility_excludes_locked_contents": "moli-renderer-v8-tests::page-vm-rendering::markdown_content_visibility_excludes_locked_contents",
+  "moli-renderer-v8::lib::runtime::page_vm::tests::markdown_dump::markdown_content_visibility_retains_disclosure_and_source_exceptions": "moli-renderer-v8-tests::page-vm-rendering::markdown_content_visibility_retains_disclosure_and_source_exceptions",
+  "moli-renderer-v8::lib::runtime::page_vm::tests::markdown_dump::markdown_popup_controllers_do_not_recover_hidden_sections": "moli-renderer-v8-tests::page-vm-rendering::markdown_popup_controllers_do_not_recover_hidden_sections",
+  "moli-renderer-v8::lib::runtime::page_vm::tests::markdown_dump::markdown_preserves_large_json_in_visible_source": "moli-renderer-v8-tests::page-vm-rendering::markdown_preserves_large_json_in_visible_source",
   "moli-renderer-v8::lib::script_vm::tests::attr_accessors::attr_accessors_share_branded_prototypes_and_node_value_operations": {
     "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::attr_accessors::attr_accessors_share_branded_prototypes_and_node_value_operations",
     "fixtures": {

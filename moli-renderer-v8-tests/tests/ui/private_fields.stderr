@@ -27,3 +27,33 @@ error[E0609]: no field `sender` on type `moli_renderer_v8::test_support::ScriptV
   |
 9 |     let _ = fixture.sender;
   |                     ^^^^^^ unknown field
+
+error[E0616]: field `page_vm` of struct `moli_renderer_v8::test_support::PageVmFixture` is private
+  --> tests/ui/private_fields.rs:12:18
+   |
+12 |     let _ = page.page_vm;
+   |                  ^^^^^^^ private field
+
+error[E0609]: no field `task_queue` on type `moli_renderer_v8::test_support::PageVmFixture`
+  --> tests/ui/private_fields.rs:13:18
+   |
+13 |     let _ = page.task_queue;
+   |                  ^^^^^^^^^^ unknown field
+
+error[E0609]: no field `page_id` on type `moli_renderer_v8::test_support::PageVmFixture`
+  --> tests/ui/private_fields.rs:14:18
+   |
+14 |     let _ = page.page_id;
+   |                  ^^^^^^^ unknown field
+
+error[E0609]: no field `owner_id` on type `moli_renderer_v8::test_support::PageVmFixture`
+  --> tests/ui/private_fields.rs:15:18
+   |
+15 |     let _ = page.owner_id;
+   |                  ^^^^^^^^ unknown field
+
+error[E0609]: no field `runtime_hooks` on type `moli_renderer_v8::test_support::PageVmFixture`
+  --> tests/ui/private_fields.rs:16:18
+   |
+16 |     let _ = page.runtime_hooks;
+   |                  ^^^^^^^^^^^^^ unknown field

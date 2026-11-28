@@ -25,6 +25,10 @@ name = "facade-contract"
 path = "tests/facade_contract.rs"
 
 [[test]]
+name = "page-vm-rendering"
+path = "tests/page_vm_rendering.rs"
+
+[[test]]
 name = "script-vm-web-api"
 path = "tests/script_vm_web_api.rs"
 

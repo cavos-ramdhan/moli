@@ -1126,6 +1126,11 @@ impl ScriptVm {
         self.renderer_document_isolate.identity_key()
     }
 
+    #[cfg(any(test, feature = "test-support"))]
+    pub(crate) fn document_isolate_lifetime_probe_for_diagnostics(&self) -> std::sync::Weak<()> {
+        self.renderer_document_isolate.accounting_lifetime_probe()
+    }
+
     pub(crate) fn devtools_target(&self) -> crate::devtools::target::RendererDevToolsTargetHandle {
         self.page_inspector.devtools_target()
     }

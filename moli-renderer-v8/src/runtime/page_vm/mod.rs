@@ -21,6 +21,8 @@ use crate::page_task_queue::{
     PostParseLifecycleWork, PostParsePageOwnedWork, RendererOwnerWakeSender,
     RendererResourceCompletionSender,
 };
+#[cfg(any(test, feature = "test-support"))]
+use crate::script_vm::RendererIsolateHandle;
 use crate::script_vm::{
     MainDocumentLifecycleBody, MainDocumentLifecycleCallbackEffect,
     MainDocumentLifecycleCompletion, MainDocumentLifecycleFollowup,
@@ -32,7 +34,7 @@ use crate::script_vm::{
     ScriptVmBootstrapError, ScriptVmDefaultWorldBootstrap,
 };
 #[cfg(test)]
-use crate::script_vm::{PostParseLifecycleAdvance, PostParsePageOwnedTask, RendererIsolateHandle};
+use crate::script_vm::{PostParseLifecycleAdvance, PostParsePageOwnedTask};
 use crate::script_vm::{PreparedScriptExecutionOutcome, RendererDocumentIsolateBootstrap};
 use crate::types::ScriptErrorConstructorKind;
 use crate::types::ScriptSkipReason;
@@ -1235,7 +1237,7 @@ enum PageVmDocumentLifecycleInstall {
 enum PageVmRendererDocumentIsolateMode {
     #[default]
     RequireOwnerReservation,
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     StandaloneWithoutOwnerReservationTest {
         residence: crate::page_task_queue::RendererPageTaskTestResidence,
     },
@@ -1282,6 +1284,36 @@ impl PageVmRuntimeHooks {
             reused_initial_window: None,
             renderer_document_isolate_mode: PageVmRendererDocumentIsolateMode::default(),
             _standalone_browser_context_owner: Some(owner),
+            _standalone_request_client_owner: None,
+        }
+    }
+
+    #[cfg(feature = "test-support")]
+    pub(crate) fn standalone_for_test_support(
+        browser_context_runtime: super::RendererBrowserContextRuntime,
+    ) -> Self {
+        let residence = crate::page_task_queue::RendererPageTaskTestResidence::new(None);
+        Self {
+            owner_wake: None,
+            page_creation_progress: None,
+            javascript_dialog_runtime: RendererJavaScriptDialogRuntime::default(),
+            resource_task_runner: Some(residence.resource_task_runner()),
+            browser_context_runtime,
+            document_lifecycle: None,
+            document_lifecycle_install: PageVmDocumentLifecycleInstall::default(),
+            web_mcp_navigation: None,
+            renderer_document_isolate_allocator: None,
+            renderer_page_script_environment: None,
+            renderer_document_isolate_reservation: None,
+            prepared_renderer_document_isolate_bootstrap: None,
+            reused_initial_window: None,
+            renderer_document_isolate_mode:
+                PageVmRendererDocumentIsolateMode::StandaloneWithoutOwnerReservationTest {
+                    residence,
+                },
+            #[cfg(test)]
+            _standalone_browser_context_owner: None,
+            #[cfg(test)]
             _standalone_request_client_owner: None,
         }
     }
@@ -1473,7 +1505,7 @@ impl PageVmRuntimeHooks {
         self
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     fn standalone_page_task_residence(
         &self,
     ) -> Option<&crate::page_task_queue::RendererPageTaskTestResidence> {
@@ -1581,7 +1613,7 @@ impl PageVmRuntimeHooks {
                     renderer_document_isolate_bootstrap,
                 })
             }
-            #[cfg(test)]
+            #[cfg(any(test, feature = "test-support"))]
             (
                 None,
                 PageVmRendererDocumentIsolateMode::StandaloneWithoutOwnerReservationTest {
@@ -1606,13 +1638,13 @@ impl PageVmRuntimeHooks {
                 })
             }
             (None, PageVmRendererDocumentIsolateMode::RequireOwnerReservation) => {
-                #[cfg(test)]
+                #[cfg(any(test, feature = "test-support"))]
                 {
                     Err(anyhow::anyhow!(
                         "PageVmRuntimeHooks::standalone_without_owner_reservation_for_test() is required for direct no-owner test PageVm construction"
                     ))
                 }
-                #[cfg(not(test))]
+                #[cfg(not(any(test, feature = "test-support")))]
                 {
                     Err(anyhow::anyhow!(
                         "production PageVm creation requires an owner-local renderer document isolate reservation"
@@ -4253,8 +4285,8 @@ impl PageVm {
             .refresh_top_level_document_url_from_world_locations();
     }
 
-    #[cfg(test)]
-    pub(super) fn new(
+    #[cfg(any(test, feature = "test-support"))]
+    pub(crate) fn new(
         page_id: PageId,
         local_executor: JsLocalExecutor,
         loader: &ResourceRequestClient,
@@ -4301,7 +4333,7 @@ impl PageVm {
             .renderer_page_script_environment
             .as_ref()
             .map(|environment| environment.page_runtime_task_source());
-        #[cfg(test)]
+        #[cfg(any(test, feature = "test-support"))]
         let page_runtime_task_source = page_runtime_task_source.or_else(|| {
             runtime_hooks
                 .standalone_page_task_residence()
@@ -4815,6 +4847,21 @@ impl PageVm {
         self.vm
             .as_mut()
             .expect("PageVm must retain a live ScriptVm until drop")
+    }
+
+    #[cfg(feature = "test-support")]
+    pub(crate) fn eval_json_for_test_support(&mut self, source: &str) -> Result<String> {
+        self.vm_mut().eval(source)
+    }
+
+    #[cfg(feature = "test-support")]
+    pub(crate) fn pending_resource_requests_for_test_support(&self) -> usize {
+        self.vm().pending_subresource_request_count()
+    }
+
+    #[cfg(feature = "test-support")]
+    pub(crate) fn document_isolate_lifetime_probe_for_test_support(&self) -> std::sync::Weak<()> {
+        self.vm().document_isolate_lifetime_probe_for_diagnostics()
     }
 
     pub(super) fn renderer_backend_node_id_for_live_handle(

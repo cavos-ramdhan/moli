@@ -13,7 +13,7 @@ pub struct ScriptVmFixture {
     _resource_completions: RendererResourceCompletionTestHarness,
     storage_mutation_subscription: Option<crate::WebStorageMutationSubscription>,
     js_runtime: JsRuntimeOwner,
-    baseline_live_isolates: u64,
+    document_isolate_lifetime: std::sync::Weak<()>,
 }
 
 impl ScriptVmFixture {
@@ -36,9 +36,6 @@ impl ScriptVmFixture {
 
     fn from_dom_host(dom_host: DomHost) -> Result<Self, FixtureError> {
         let js_runtime = JsRuntime::initialize();
-        let baseline_live_isolates = js_runtime
-            .document_isolate_accounting_for_diagnostics()
-            .live;
         let queue = PageTaskQueueTestHarness::new();
         let residence = queue.residence();
         let resource_completions = RendererResourceCompletionTestHarness::new();
@@ -64,12 +61,13 @@ impl ScriptVmFixture {
             ),
         );
         harness.install_page_task_residence_for_executor_test(residence);
+        let document_isolate_lifetime = harness.document_isolate_lifetime_probe_for_diagnostics();
         Ok(Self {
             harness,
             _resource_completions: resource_completions,
             storage_mutation_subscription: None,
             js_runtime,
-            baseline_live_isolates,
+            document_isolate_lifetime,
         })
     }
 
@@ -117,14 +115,13 @@ impl ScriptVmFixture {
             _resource_completions,
             storage_mutation_subscription,
             js_runtime,
-            baseline_live_isolates,
+            document_isolate_lifetime,
         } = self;
         let pending_resource_requests = harness.pending_subresource_request_count();
         drop(harness);
         drop(_resource_completions);
         let has_unfinished_storage_subscription = storage_mutation_subscription.is_some();
         drop(storage_mutation_subscription);
-        let diagnostics = js_runtime.document_isolate_accounting_for_diagnostics();
         if pending_resource_requests != 0 {
             return Err(FixtureError(format!(
                 "renderer fixture retained {pending_resource_requests} pending resource request(s)"
@@ -135,11 +132,10 @@ impl ScriptVmFixture {
                 "renderer fixture retained an unfinished storage mutation subscription".to_owned(),
             ));
         }
-        if diagnostics.live != baseline_live_isolates {
-            return Err(FixtureError(format!(
-                "renderer fixture retained {} document isolate(s)",
-                diagnostics.live.saturating_sub(baseline_live_isolates)
-            )));
+        if document_isolate_lifetime.upgrade().is_some() {
+            return Err(FixtureError(
+                "renderer fixture retained its document isolate".to_owned(),
+            ));
         }
         drop(js_runtime);
         Ok(())

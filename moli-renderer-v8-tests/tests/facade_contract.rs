@@ -1,15 +1,8 @@
-use moli_renderer_v8::{JsRuntime, test_support::ScriptVmFixture};
+use moli_renderer_v8::test_support::{PageVmFixture, ScriptVmFixture};
 
 #[test]
 fn standalone_fixture_runs_script_and_closes() {
-    let runtime = JsRuntime::initialize();
-    let baseline = runtime.document_isolate_accounting_for_diagnostics();
     let mut fixture = ScriptVmFixture::new_html("<p id='ready'>ready</p>").unwrap();
-
-    assert_eq!(
-        runtime.document_isolate_accounting_for_diagnostics().live,
-        baseline.live + 1
-    );
 
     assert_eq!(
         fixture
@@ -18,9 +11,43 @@ fn standalone_fixture_runs_script_and_closes() {
         "ready"
     );
     fixture.close().unwrap();
-    assert_eq!(
-        runtime.document_isolate_accounting_for_diagnostics().live,
-        baseline.live
+}
+
+#[test]
+fn page_fixture_uses_native_markdown_surface_and_closes() {
+    let mut fixture = PageVmFixture::new_html_at(
+        "https://example.test/article",
+        "<!doctype html><html><body><article>Before</article></body></html>",
+    )
+    .unwrap();
+
+    fixture
+        .eval_json("document.querySelector('article').textContent = 'After'")
+        .unwrap();
+    assert_eq!(fixture.render_markdown(false).unwrap(), "After");
+
+    fixture.close().unwrap();
+}
+
+#[test]
+fn fixture_cleanup_is_scoped_to_its_owned_document_isolate() {
+    let first = ScriptVmFixture::new_html("<p>first</p>").unwrap();
+    let second = PageVmFixture::new_html_at(
+        "https://example.test/second",
+        "<!doctype html><html><body><p>second</p></body></html>",
+    )
+    .unwrap();
+
+    let first_close = first.close();
+    let second_close = second.close();
+
+    assert!(
+        first_close.is_ok(),
+        "first fixture cleanup must ignore another fixture's live isolate: {first_close:?}"
+    );
+    assert!(
+        second_close.is_ok(),
+        "second fixture cleanup must verify only its owned isolate: {second_close:?}"
     );
 }
 
