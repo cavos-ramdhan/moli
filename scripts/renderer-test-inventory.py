@@ -189,7 +189,7 @@ def _bool(item: Mapping[str, Any], field: str, index: int) -> bool:
 def compare_inventory(
     baseline: Inventory,
     candidate: Inventory,
-    migrations: Mapping[str, str],
+    migrations: Mapping[str, object],
 ) -> Comparison:
     baseline_by_id = _group_by_id(baseline.tests)
     candidate_by_id = _group_by_id(candidate.tests)
@@ -202,7 +202,8 @@ def compare_inventory(
     )
 
     migration_destinations: dict[str, list[str]] = {}
-    for source, destination in migrations.items():
+    for source, migration in migrations.items():
+        destination = _migration_destination(migration)
         migration_destinations.setdefault(destination, []).append(source)
     duplicate_values.update(
         destination
@@ -211,8 +212,15 @@ def compare_inventory(
     )
 
     expected_destinations = {
-        source: migrations.get(source, source) for source in baseline_by_id
+        source: _migration_destination(migrations.get(source, source))
+        for source in baseline_by_id
     }
+    registered_migration_sources = {
+        source
+        for source, destination in expected_destinations.items()
+        if source != destination and source in candidate_by_id and destination in candidate_by_id
+    }
+    duplicate_values.update(registered_migration_sources)
     missing: set[str] = set()
     feature_drift: set[str] = set()
     skipped: set[str] = set()
@@ -228,7 +236,10 @@ def compare_inventory(
             continue
         baseline_test = sources[0]
         candidate_test = destinations[0]
-        if (baseline_test.cfg, baseline_test.platform, baseline_test.fixtures) != (
+        expected_fixtures = _migration_fixtures(
+            migrations.get(source, source), baseline_test.fixtures
+        )
+        if (baseline_test.cfg, baseline_test.platform, expected_fixtures) != (
             candidate_test.cfg,
             candidate_test.platform,
             candidate_test.fixtures,
@@ -241,7 +252,7 @@ def compare_inventory(
         accounted += 1
 
     expected_ids = set(expected_destinations.values())
-    unlisted_new = set(candidate_by_id) - expected_ids
+    unlisted_new = set(candidate_by_id) - expected_ids - registered_migration_sources
     duplicate_values.update(set(migrations) - set(baseline_by_id))
 
     result_fields = (
@@ -259,6 +270,66 @@ def compare_inventory(
         feature_drift=result_fields[2],
         unlisted_new=result_fields[3],
         skipped=result_fields[4],
+    )
+
+
+def _migration_destination(value: object) -> str:
+    if isinstance(value, str) and value:
+        return value
+    if isinstance(value, Mapping):
+        destination = value.get("destination")
+        if isinstance(destination, str) and destination:
+            return destination
+    raise ValueError("migration destination must be nonempty")
+
+
+def _migration_fixtures(value: object, fixtures: tuple[str, ...]) -> tuple[str, ...]:
+    if isinstance(value, str):
+        return fixtures
+    if not isinstance(value, Mapping):
+        raise ValueError("migration must be a destination string or object")
+    fixture_map = value.get("fixtures", {})
+    if not isinstance(fixture_map, Mapping):
+        raise ValueError("migration fixtures must be an object")
+    if any(not isinstance(source, str) or not isinstance(destination, str)
+           or not source or not destination
+           for source, destination in fixture_map.items()):
+        raise ValueError("migration fixtures must map nonempty strings")
+    if set(fixture_map) - set(fixtures):
+        return ("<invalid-extra-fixture-mapping>",)
+    return tuple(sorted(str(fixture_map.get(fixture, fixture)) for fixture in fixtures))
+
+
+def merge_inventories(values: Sequence[Inventory]) -> Inventory:
+    if not values:
+        raise ValueError("cannot merge an empty inventory set")
+    first = values[0]
+    provenance = (
+        first.schema_version,
+        first.source_revision,
+        first.rust_version,
+        first.cargo_lock_sha256,
+    )
+    tests: list[TestIdentity] = []
+    for value in values:
+        if (
+            value.schema_version,
+            value.source_revision,
+            value.rust_version,
+            value.cargo_lock_sha256,
+        ) != provenance:
+            raise ValueError("inventory provenance drift")
+        tests.extend(value.tests)
+    grouped = _group_by_id(tuple(tests))
+    duplicates = sorted(stable_id for stable_id, items in grouped.items() if len(items) != 1)
+    if duplicates:
+        raise ValueError(f"duplicate stable test identity: {', '.join(duplicates)}")
+    return Inventory(
+        schema_version=first.schema_version,
+        source_revision=first.source_revision,
+        rust_version=first.rust_version,
+        cargo_lock_sha256=first.cargo_lock_sha256,
+        tests=tuple(sorted(tests, key=lambda item: item.stable_id)),
     )
 
 
@@ -394,12 +465,13 @@ def capture_source_inventory(
     binary: str,
     source_revision: str,
     rust_version: str,
+    root_source: Path | None = None,
 ) -> Inventory:
     package_root = repo_root / package
-    source_root = package_root / "src"
-    root_source = source_root / "lib.rs"
+    root_source = root_source or package_root / "src" / "lib.rs"
+    source_root = root_source.parent
     if not root_source.is_file():
-        raise ValueError(f"source root has no lib.rs: {root_source}")
+        raise ValueError(f"source root does not exist: {root_source}")
     scanner = _RustTestScanner(repo_root, package_root, package, binary, rust_version)
     scanner.scan_file(root_source, (), (), source_root)
     try:
@@ -475,6 +547,7 @@ class _RustTestScanner:
     ) -> None:
         position = start
         pending_attributes: list[str] = []
+        fixture_constants: dict[str, tuple[str, ...]] = {}
         while position < end:
             if masked[position].isspace() or masked[position] == ";":
                 if masked[position] == ";":
@@ -487,6 +560,26 @@ class _RustTestScanner:
                     raise ValueError(f"unterminated attribute in {path}")
                 pending_attributes.append(source[position : attribute_end + 1])
                 position = attribute_end + 1
+                continue
+
+            const_match = re.match(
+                r"(?:(?:pub(?:\s*\([^)]*\))?)\s+)?const\s+(?!fn\b)([A-Za-z_][A-Za-z0-9_]*)\b",
+                masked[position:end],
+            )
+            if const_match:
+                const_end = masked.find(";", position + const_match.end(), end)
+                if const_end < 0:
+                    raise ValueError(f"unterminated const {const_match.group(1)} in {path}")
+                fixtures = _fixture_paths(
+                    self.repo_root,
+                    self.package_root,
+                    path,
+                    source[position : const_end + 1],
+                )
+                if fixtures:
+                    fixture_constants[const_match.group(1)] = fixtures
+                position = const_end + 1
+                pending_attributes.clear()
                 continue
 
             module_match = re.match(
@@ -546,12 +639,16 @@ class _RustTestScanner:
                     raise ValueError(f"unterminated function {function} in {path}")
                 if _is_test_attribute(attributes):
                     cfg = inherited_cfg + _normalized_cfgs(attributes)
-                    fixtures = _fixture_paths(
+                    body = source[body_start : body_end + 1]
+                    fixture_set = set(_fixture_paths(
                         self.repo_root,
                         self.package_root,
                         path,
-                        source[body_start : body_end + 1],
-                    )
+                        body,
+                    ))
+                    for name, fixtures in fixture_constants.items():
+                        if re.search(rf"\b{re.escape(name)}\b", body):
+                            fixture_set.update(fixtures)
                     self.tests.append(
                         TestIdentity(
                             package=self.package,
@@ -561,7 +658,7 @@ class _RustTestScanner:
                             source=path.relative_to(self.repo_root).as_posix(),
                             cfg=" && ".join(dict.fromkeys(cfg)),
                             platform=self.platform,
-                            fixtures=fixtures,
+                            fixtures=tuple(sorted(fixture_set)),
                             skipped=False,
                         )
                     )
@@ -930,32 +1027,50 @@ def _fixture_paths(
     ):
         resolved = (source_path.parent / match.group(1)).resolve()
         try:
-            fixtures.add(resolved.relative_to(repo_root.resolve()).as_posix())
+            relative = resolved.relative_to(repo_root.resolve()).as_posix()
         except ValueError:
             raise ValueError(f"fixture escapes repository: {match.group(1)}") from None
+        if not resolved.is_file():
+            raise ValueError(f"missing fixture: {relative}")
+        fixtures.add(relative)
     for match in re.finditer(
         r"include_(?:str|bytes)!\(\s*concat!\(\s*env!\(\"CARGO_MANIFEST_DIR\"\)\s*,\s*\"([^\"]+)\"\s*\)\s*\)",
         source_text,
     ):
         resolved = package_root / match.group(1).lstrip("/")
-        fixtures.add(resolved.relative_to(repo_root).as_posix())
+        try:
+            resolved.resolve().relative_to(repo_root.resolve())
+            relative = resolved.relative_to(repo_root).as_posix()
+        except ValueError:
+            raise ValueError(f"fixture escapes repository: {match.group(1)}") from None
+        if not resolved.is_file():
+            raise ValueError(f"missing fixture: {relative}")
+        fixtures.add(relative)
     return tuple(sorted(fixtures))
 
 
-def load_migrations(path: Path) -> dict[str, str]:
+def load_migrations(path: Path) -> dict[str, object]:
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
         raise ValueError(f"cannot read migrations {path}: {error}") from error
     if not isinstance(payload, dict):
         raise ValueError("migrations root must be an object")
-    migrations: dict[str, str] = {}
-    for source, destination in payload.items():
+    migrations: dict[str, object] = {}
+    for source, migration in payload.items():
         if not isinstance(source, str) or not source:
             raise ValueError("migration sources must be nonempty strings")
-        if not isinstance(destination, str) or not destination:
+        destination = _migration_destination(migration)
+        if isinstance(migration, Mapping):
+            unknown = sorted(set(migration) - {"destination", "fixtures"})
+            if unknown:
+                raise ValueError(
+                    f"migration {source} has unknown fields: {', '.join(unknown)}"
+                )
+            _migration_fixtures(migration, tuple(migration.get("fixtures", ())))
+        if not destination:
             raise ValueError(f"migration destination for {source} must be nonempty")
-        migrations[source] = destination
+        migrations[source] = migration
     return migrations
 
 
@@ -1020,7 +1135,11 @@ def _parser() -> argparse.ArgumentParser:
     capture_source.add_argument("--binary", required=True)
     capture_source.add_argument("--source-revision", required=True)
     capture_source.add_argument("--rust-version")
+    capture_source.add_argument("--root-source", type=Path)
     capture_source.add_argument("--output", type=Path, required=True)
+    merge = subparsers.add_parser("merge")
+    merge.add_argument("--input", type=Path, action="append", required=True)
+    merge.add_argument("--output", type=Path, required=True)
     check = subparsers.add_parser("check")
     check.add_argument("--baseline", type=Path, required=True)
     check.add_argument("--candidate", type=Path, required=True)
@@ -1062,6 +1181,7 @@ def main(
                 binary=arguments.binary,
                 source_revision=arguments.source_revision,
                 rust_version=arguments.rust_version or _rust_version(),
+                root_source=arguments.root_source,
             )
             _write_inventory(arguments.output, captured)
             _write_json(
@@ -1073,6 +1193,21 @@ def main(
                     "output": str(arguments.output),
                     "source_revision": captured.source_revision,
                     "test_count": len(captured.tests),
+                },
+            )
+            return 0
+        if arguments.command == "merge":
+            merged = merge_inventories(
+                tuple(load_inventory(path) for path in arguments.input)
+            )
+            _write_inventory(arguments.output, merged)
+            _write_json(
+                stdout,
+                {
+                    "input_count": len(arguments.input),
+                    "ok": True,
+                    "output": str(arguments.output),
+                    "test_count": len(merged.tests),
                 },
             )
             return 0

@@ -716,7 +716,7 @@ impl PageScriptHost {
             crate::runtime::RendererOwnerAction::DedicatedWorkerTargetLifecycle(event),
         );
         debug_assert!(
-            appended || cfg!(test),
+            appended || cfg!(any(test, feature = "test-support")),
             "production DedicatedWorker lifecycle requires a renderer output sink"
         );
     }

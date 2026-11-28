@@ -796,7 +796,7 @@ impl PageScriptHost {
                 .child_browsing_contexts
                 .get(&handle)
                 .map(|entry| entry.frame_id().to_owned());
-            #[cfg(test)]
+            #[cfg(any(test, feature = "test-support"))]
             if let Some(frame_id) = frame_id.as_deref() {
                 self.completed_child_browsing_context_loads
                     .retain(|load| load.frame_id != frame_id);

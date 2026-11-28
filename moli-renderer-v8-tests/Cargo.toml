@@ -17,11 +17,16 @@ wpt-extensions = ["moli-renderer-v8/wpt-extensions"]
 moli-renderer-v8 = { path = "../moli-renderer-v8", default-features = false, features = ["test-support"] }
 
 [dev-dependencies]
+serde_json = { version = "1.0.145", features = ["raw_value"] }
 trybuild = "1.0.114"
 
 [[test]]
 name = "facade-contract"
 path = "tests/facade_contract.rs"
+
+[[test]]
+name = "script-vm-web-api"
+path = "tests/script_vm_web_api.rs"
 
 [lints]
 workspace = true

@@ -41,6 +41,19 @@ class RendererTestInventoryTests(unittest.TestCase):
         self.assertTrue(result.ok)
         self.assertEqual(result.accounted, 1)
 
+    def test_migrated_source_and_destination_registered_together_are_duplicate(self):
+        old = "moli-renderer-v8::lib::script_vm::tests::opens"
+        new = "moli-renderer-v8-tests::script-vm-web-api::browser_api::opens"
+
+        result = inventory.compare_inventory(
+            baseline=self.inventory(old),
+            candidate=self.inventory(old, new),
+            migrations={old: new},
+        )
+
+        self.assertFalse(result.ok)
+        self.assertEqual(result.duplicates, (old,))
+
     def test_duplicate_baseline_identity_fails(self):
         stable_id = "moli-renderer-v8::lib::script_vm::tests::opens"
         baseline = self.inventory(stable_id, stable_id)
@@ -125,6 +138,101 @@ class RendererTestInventoryTests(unittest.TestCase):
         self.assertFalse(result.ok)
         self.assertEqual(result.feature_drift, (stable_id,))
 
+    def test_explicit_fixture_migration_preserves_accounting(self):
+        old = "moli-renderer-v8::lib::script_vm::tests::opens"
+        new = "moli-renderer-v8-tests::script-vm-web-api::browser_api::opens"
+        result = inventory.compare_inventory(
+            self.inventory(old, fixtures=("moli-renderer-v8/tests/fixtures/open.js",)),
+            self.inventory(new, fixtures=("moli-renderer-v8-tests/tests/fixtures/open.js",)),
+            {
+                old: {
+                    "destination": new,
+                    "fixtures": {
+                        "moli-renderer-v8/tests/fixtures/open.js":
+                            "moli-renderer-v8-tests/tests/fixtures/open.js"
+                    },
+                }
+            },
+        )
+
+        self.assertTrue(result.ok)
+        self.assertEqual(result.accounted, 1)
+
+    def test_fixture_migration_rejects_unmapped_candidate_fixture(self):
+        old = "moli-renderer-v8::lib::script_vm::tests::opens"
+        new = "moli-renderer-v8-tests::script-vm-web-api::browser_api::opens"
+        result = inventory.compare_inventory(
+            self.inventory(old, fixtures=("moli-renderer-v8/tests/fixtures/open.js",)),
+            self.inventory(new, fixtures=("moli-renderer-v8-tests/tests/fixtures/other.js",)),
+            {
+                old: {
+                    "destination": new,
+                    "fixtures": {
+                        "moli-renderer-v8/tests/fixtures/open.js":
+                            "moli-renderer-v8-tests/tests/fixtures/open.js"
+                    },
+                }
+            },
+        )
+
+        self.assertFalse(result.ok)
+        self.assertEqual(result.feature_drift, (old,))
+
+    def test_merge_inventories_requires_matching_provenance_and_unique_ids(self):
+        first = self.inventory("moli-renderer-v8::lib::tests::retained")
+        second = self.inventory(
+            "moli-renderer-v8-tests::script-vm-web-api::browser_api::migrated"
+        )
+
+        merged = inventory.merge_inventories((first, second))
+
+        self.assertEqual(len(merged.tests), 2)
+        self.assertEqual(merged.source_revision, first.source_revision)
+        with self.assertRaisesRegex(ValueError, "duplicate stable test identity"):
+            inventory.merge_inventories((first, first))
+        with self.assertRaisesRegex(ValueError, "inventory provenance drift"):
+            inventory.merge_inventories(
+                (first, inventory.Inventory(**{**second.__dict__, "source_revision": "other"}))
+            )
+
+    def test_merge_cli_writes_one_provenance_bound_inventory(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            first = root / "first.json"
+            second = root / "second.json"
+            output = root / "merged.json"
+            first.write_text(
+                json.dumps(self.inventory("moli-renderer-v8::lib::tests::retained").to_json()),
+                encoding="utf-8",
+            )
+            second.write_text(
+                json.dumps(
+                    self.inventory(
+                        "moli-renderer-v8-tests::script-vm-web-api::browser_api::migrated"
+                    ).to_json()
+                ),
+                encoding="utf-8",
+            )
+            stdout = io.StringIO()
+            stderr = io.StringIO()
+
+            code = inventory.main(
+                [
+                    "merge",
+                    "--input",
+                    str(first),
+                    "--input",
+                    str(second),
+                    "--output",
+                    str(output),
+                ],
+                stdout=stdout,
+                stderr=stderr,
+            )
+
+            self.assertEqual(code, 0, stderr.getvalue())
+            self.assertEqual(len(inventory.load_inventory(output).tests), 2)
+
     def test_capture_reads_nextest_and_source_metadata(self):
         nextest_payload = {
             "rust-build-meta": {
@@ -188,6 +296,10 @@ class RendererTestInventoryTests(unittest.TestCase):
                 "}\n",
                 encoding="utf-8",
             )
+            (source.parent / "fixtures").mkdir()
+            (source.parent / "fixtures/open.html").write_text(
+                "<!doctype html>\n", encoding="utf-8"
+            )
             (root / "Cargo.lock").write_text("lock fixture\n", encoding="utf-8")
             nextest = root / "nextest.json"
             nextest.write_text(json.dumps(nextest_payload), encoding="utf-8")
@@ -246,6 +358,9 @@ class RendererTestInventoryTests(unittest.TestCase):
                 "    assert_eq!(brace, '{');\n"
                 "}\n",
                 encoding="utf-8",
+            )
+            (source_root / "tests/fixtures/probe.html").write_text(
+                "<!doctype html>\n", encoding="utf-8"
             )
             (source_root / "tests/split.rs").write_text(
                 "#[tokio::test]\nasync fn split_case() {}\n", encoding="utf-8"
@@ -431,6 +546,91 @@ class RendererTestInventoryTests(unittest.TestCase):
             "moli-renderer-v8::lib::tests::one",
         )
         self.assertEqual(json.loads(stdout.getvalue())["test_count"], 1)
+
+    def test_source_capture_reads_explicit_integration_target_root(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            package = root / "moli-renderer-v8-tests"
+            target = package / "tests" / "script_vm_web_api.rs"
+            target.parent.mkdir(parents=True)
+            (root / "Cargo.lock").write_text("lock fixture\n", encoding="utf-8")
+            target.write_text(
+                "#[path = \"script_vm_web_api/dictionary.rs\"] mod dictionary;\n",
+                encoding="utf-8",
+            )
+            module = target.parent / "script_vm_web_api" / "dictionary.rs"
+            module.parent.mkdir()
+            module.write_text("#[test] fn converts_dictionary() {}\n", encoding="utf-8")
+
+            captured = inventory.capture_source_inventory(
+                repo_root=root,
+                package="moli-renderer-v8-tests",
+                binary="script-vm-web-api",
+                source_revision="revision",
+                rust_version="rustc 1.96.1\nhost: x86_64-unknown-linux-gnu",
+                root_source=target,
+            )
+
+        self.assertEqual(
+            captured.tests[0].stable_id,
+            "moli-renderer-v8-tests::script-vm-web-api::dictionary::converts_dictionary",
+        )
+
+    def test_source_capture_attributes_constant_backed_fixture_to_test(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            source_root = root / "moli-renderer-v8/src"
+            fixture = source_root / "tests/message_port_lifecycle.js"
+            fixture.parent.mkdir(parents=True)
+            fixture.write_text("globalThis.probe = true;\n", encoding="utf-8")
+            (root / "Cargo.lock").write_text("lock fixture\n", encoding="utf-8")
+            (source_root / "lib.rs").write_text(
+                "#[cfg(test)]\n"
+                "mod tests {\n"
+                "    const fn helper() -> bool { true }\n"
+                "    const LIFECYCLE_PROBE: &str = include_str!(\"tests/message_port_lifecycle.js\");\n"
+                "    #[test]\n"
+                "    fn uses_probe() { assert!(helper()); let _ = LIFECYCLE_PROBE; }\n"
+                "}\n",
+                encoding="utf-8",
+            )
+
+            captured = inventory.capture_source_inventory(
+                repo_root=root,
+                package="moli-renderer-v8",
+                binary="lib",
+                source_revision="revision",
+                rust_version="rustc 1.96.1\nhost: x86_64-unknown-linux-gnu",
+            )
+
+        self.assertEqual(
+            captured.tests[0].fixtures,
+            ("moli-renderer-v8/src/tests/message_port_lifecycle.js",),
+        )
+
+    def test_source_capture_rejects_missing_fixture(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            source_root = root / "moli-renderer-v8/src"
+            source_root.mkdir(parents=True)
+            (root / "Cargo.lock").write_text("lock fixture\n", encoding="utf-8")
+            (source_root / "lib.rs").write_text(
+                "#[cfg(test)]\n"
+                "mod tests {\n"
+                "    #[test]\n"
+                "    fn missing_probe() { let _ = include_str!(\"missing.js\"); }\n"
+                "}\n",
+                encoding="utf-8",
+            )
+
+            with self.assertRaisesRegex(ValueError, "missing fixture"):
+                inventory.capture_source_inventory(
+                    repo_root=root,
+                    package="moli-renderer-v8",
+                    binary="lib",
+                    source_revision="revision",
+                    rust_version="rustc 1.96.1\nhost: x86_64-unknown-linux-gnu",
+                )
 
     def inventory(
         self, *stable_ids, cfg="", platform="", fixtures=(), skipped=False

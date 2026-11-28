@@ -555,13 +555,13 @@ impl PageScriptHost {
             deferred_slotchange_slots: Vec::new(),
             slotchange_flush_scheduled: false,
             mutation_observer_delivery_depth: 0,
-            #[cfg(test)]
+            #[cfg(any(test, feature = "test-support"))]
             pending_child_frame_tree_events: Vec::new(),
             internal_node_references: HashMap::new(),
             internal_inspector_value_references: HashMap::new(),
-            #[cfg(test)]
+            #[cfg(any(test, feature = "test-support"))]
             completed_child_browsing_context_loads: Vec::new(),
-            #[cfg(test)]
+            #[cfg(any(test, feature = "test-support"))]
             completed_child_document_networks: Vec::new(),
             active_child_subresource_request_scopes: Vec::new(),
             child_window_event_listeners: HashMap::new(),

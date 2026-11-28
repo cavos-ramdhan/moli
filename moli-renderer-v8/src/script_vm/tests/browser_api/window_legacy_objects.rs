@@ -1,18 +1,6 @@
 use super::*;
 
 #[test]
-fn legacy_window_objects_preserve_association_brand_and_replaceability() {
-    let mut vm = new_parsed_test_vm(
-        "https://legacy-window.test/",
-        "<!doctype html><body></body>",
-    );
-    let result = vm
-        .eval(include_str!("window_legacy_objects.js"))
-        .expect("legacy Window objects should preserve native identity and Web IDL semantics");
-    assert_eq!(result, "true");
-}
-
-#[test]
 fn lightweight_popup_legacy_objects_belong_to_the_popup_window() {
     let mut vm = new_storage_test_vm("https://legacy-popup.test/");
     let result = vm

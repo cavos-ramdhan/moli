@@ -241,7 +241,7 @@ pub(in crate::native_bridge::context_host) use child_frames::ChildParserClassicS
 pub(crate) use document_execution_context::DocumentExecutionContext;
 pub(crate) use event_callbacks::{EventCallbackId, PreparedEventCallback};
 pub(crate) use host_loads::ChildFrameAttachmentSnapshot;
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 use host_loads::ChildFrameNavigationSnapshot;
 use indexed_db_tasks::IndexedDbContextState;
 use messages::QueuedWindowMessage;
@@ -1089,13 +1089,13 @@ pub(crate) struct PageScriptHost {
     deferred_slotchange_slots: Vec<DomHandle>,
     slotchange_flush_scheduled: bool,
     mutation_observer_delivery_depth: usize,
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pending_child_frame_tree_events: Vec<crate::protocol_types::ChildFrameTreeEventSnapshot>,
     internal_node_references: HashMap<u64, DomHandle>,
     internal_inspector_value_references: HashMap<u64, v8::Global<v8::Value>>,
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     completed_child_browsing_context_loads: Vec<ChildFrameNavigationSnapshot>,
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     completed_child_document_networks:
         Vec<crate::protocol_types::ChildFrameDocumentNetworkActivitySnapshot>,
     active_child_subresource_request_scopes: Vec<DomHandle>,

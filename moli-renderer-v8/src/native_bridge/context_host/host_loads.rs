@@ -238,9 +238,9 @@ impl PageScriptHost {
         {
             return;
         }
-        #[cfg(test)]
+        #[cfg(any(test, feature = "test-support"))]
         self.pending_child_frame_tree_events.push(event);
-        #[cfg(not(test))]
+        #[cfg(not(any(test, feature = "test-support")))]
         panic!("a production child-frame tree event must have a concrete renderer output sink");
     }
 
@@ -515,7 +515,7 @@ impl PageScriptHost {
                 )
             });
         assert!(
-            published || cfg!(test),
+            published || cfg!(any(test, feature = "test-support")),
             "a production child-frame commit must have a concrete renderer output sink"
         );
     }
@@ -545,10 +545,10 @@ impl PageScriptHost {
                 // The concrete record owns both browser-state application and
                 // protocol projection.
             } else {
-                #[cfg(test)]
+                #[cfg(any(test, feature = "test-support"))]
                 self.completed_child_browsing_context_loads
                     .push(navigation_snapshot);
-                #[cfg(not(test))]
+                #[cfg(not(any(test, feature = "test-support")))]
                 {
                     let _ = navigation_snapshot;
                     panic!(

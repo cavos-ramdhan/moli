@@ -16,12 +16,16 @@ pub struct ScriptVmFixture {
 
 impl ScriptVmFixture {
     pub fn new_html(markup: &str) -> Result<Self, FixtureError> {
+        Self::new_html_at("https://renderer-test.invalid/", markup)
+    }
+
+    pub fn new_html_at(url: &str, markup: &str) -> Result<Self, FixtureError> {
         let js_runtime = JsRuntime::initialize();
         let baseline_live_isolates = js_runtime
             .document_isolate_accounting_for_diagnostics()
             .live;
         let document = moli_parser::HtmlParser::SCRIPTING_ENABLED.parse(
-            Url::parse("https://renderer-test.invalid/").map_err(FixtureError::from_display)?,
+            Url::parse(url).map_err(FixtureError::from_display)?,
             markup.to_owned(),
         );
         let queue = PageTaskQueueTestHarness::new();

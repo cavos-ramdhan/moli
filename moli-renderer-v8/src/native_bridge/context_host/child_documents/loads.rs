@@ -359,12 +359,12 @@ impl PageScriptHost {
         {
             return true;
         }
-        #[cfg(test)]
+        #[cfg(any(test, feature = "test-support"))]
         {
             self.completed_child_document_networks.push(event);
             true
         }
-        #[cfg(not(test))]
+        #[cfg(not(any(test, feature = "test-support")))]
         {
             let _ = event;
             panic!(
