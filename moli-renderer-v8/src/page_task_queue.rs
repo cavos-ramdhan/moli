@@ -406,7 +406,7 @@ pub(crate) use self::rendering_update::{
     RendererPageRenderingUpdateTask, RendererPageRenderingUpdateTaskId,
     RendererPageRenderingUpdateTaskKind,
 };
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 pub(crate) use self::resource_completions::RendererResourceCompletionTestHarness;
 pub(super) use self::resource_completions::{
     RendererOwnerWake, RendererOwnerWakeSender, RendererOwnerWakeSource,

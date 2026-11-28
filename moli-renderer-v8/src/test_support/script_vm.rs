@@ -4,12 +4,14 @@ use super::FixtureError;
 use crate::{
     JsRuntime, JsRuntimeOwner,
     dom::native::{DomHost, NativeDom},
-    page_task_queue::PageTaskQueueTestHarness,
+    page_task_queue::{PageTaskQueueTestHarness, RendererResourceCompletionTestHarness},
     script_vm::{ScriptVmDefaultWorldBootstrap, StandaloneScriptVmHarness},
 };
 
 pub struct ScriptVmFixture {
     harness: StandaloneScriptVmHarness,
+    _resource_completions: RendererResourceCompletionTestHarness,
+    storage_mutation_subscription: Option<crate::WebStorageMutationSubscription>,
     js_runtime: JsRuntimeOwner,
     baseline_live_isolates: u64,
 }
@@ -39,17 +41,33 @@ impl ScriptVmFixture {
             .live;
         let queue = PageTaskQueueTestHarness::new();
         let residence = queue.residence();
-        let mut harness = ScriptVmDefaultWorldBootstrap::standalone_from_dom_host_for_test(
+        let resource_completions = RendererResourceCompletionTestHarness::new();
+        let mut harness = ScriptVmDefaultWorldBootstrap::standalone_from_dom_host_with_resource_completion_sender_for_test(
             dom_host,
             queue.owner_attached_runtime_page_task_sender_for_test(),
             queue.parser_boundary_sender(),
+            resource_completions.sender(),
         )
         .map_err(|error| FixtureError::from_display(&error.0))?
         .finish()
         .map_err(|error| FixtureError::from_display(&error.0))?;
+        harness.set_root_document_lifecycle(
+            crate::runtime::RendererDocumentLifecycleJournalHandle::new_initial(
+                crate::PageId::new_for_testing(1),
+            ),
+        );
+        harness.bind_renderer_output_journal_for_test(
+            crate::runtime::RendererTurnOutputJournal::new(
+                crate::RendererOutputStreamIdentity::new_page_for_protocol_test(
+                    crate::PageId::new_for_testing(1),
+                ),
+            ),
+        );
         harness.install_page_task_residence_for_executor_test(residence);
         Ok(Self {
             harness,
+            _resource_completions: resource_completions,
+            storage_mutation_subscription: None,
             js_runtime,
             baseline_live_isolates,
         })
@@ -76,14 +94,47 @@ impl ScriptVmFixture {
             .map_err(FixtureError::from_display)
     }
 
+    pub fn begin_local_storage_mutation_subscription(&mut self) {
+        assert!(
+            self.storage_mutation_subscription.is_none(),
+            "renderer fixture already owns a storage mutation subscription"
+        );
+        self.storage_mutation_subscription = Some(
+            self.harness
+                .begin_local_storage_mutation_subscription_for_test_support(),
+        );
+    }
+
+    pub fn finish_storage_mutation_subscription(&mut self) {
+        self.storage_mutation_subscription
+            .take()
+            .expect("renderer fixture has no storage mutation subscription to finish");
+    }
+
     pub fn close(self) -> Result<(), FixtureError> {
         let Self {
             harness,
+            _resource_completions,
+            storage_mutation_subscription,
             js_runtime,
             baseline_live_isolates,
         } = self;
+        let pending_resource_requests = harness.pending_subresource_request_count();
         drop(harness);
+        drop(_resource_completions);
+        let has_unfinished_storage_subscription = storage_mutation_subscription.is_some();
+        drop(storage_mutation_subscription);
         let diagnostics = js_runtime.document_isolate_accounting_for_diagnostics();
+        if pending_resource_requests != 0 {
+            return Err(FixtureError(format!(
+                "renderer fixture retained {pending_resource_requests} pending resource request(s)"
+            )));
+        }
+        if has_unfinished_storage_subscription {
+            return Err(FixtureError(
+                "renderer fixture retained an unfinished storage mutation subscription".to_owned(),
+            ));
+        }
         if diagnostics.live != baseline_live_isolates {
             return Err(FixtureError(format!(
                 "renderer fixture retained {} document isolate(s)",

@@ -18,3 +18,5 @@ mod fetch_readable_streams_and_byob;
 mod fetch_transform_and_readable_streams;
 #[path = "script_vm_dom_io/live_document.rs"]
 mod live_document;
+#[path = "script_vm_dom_io/xhr_surface.rs"]
+mod xhr_surface;

@@ -635,15 +635,15 @@ impl RendererResourceCompletionSender {
 /// completion queue and no conversion back into a generic aggregate. Other
 /// Page capabilities, including WebSocket ingress, are deliberately absent
 /// from this resource-specific facade.
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 #[derive(Debug)]
 pub(crate) struct RendererResourceCompletionTestHarness {
     page_residence: crate::page_task_queue::RendererPageTaskTestResidence,
     root_document: RendererDocumentToken,
-    page_wake_rx: tokio::sync::mpsc::UnboundedReceiver<RendererOwnerWake>,
+    _page_wake_rx: tokio::sync::mpsc::UnboundedReceiver<RendererOwnerWake>,
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 impl RendererResourceCompletionTestHarness {
     pub(crate) fn new() -> Self {
         let (page_wake_tx, page_wake_rx) = tokio::sync::mpsc::unbounded_channel();
@@ -657,7 +657,7 @@ impl RendererResourceCompletionTestHarness {
         Self {
             page_residence,
             root_document,
-            page_wake_rx,
+            _page_wake_rx: page_wake_rx,
         }
     }
 
@@ -674,6 +674,7 @@ impl RendererResourceCompletionTestHarness {
         )
     }
 
+    #[cfg(test)]
     pub(crate) fn pop_next_page_completion(&mut self) -> Option<RendererPageResourceCompletion> {
         let task = self
             .page_residence
@@ -699,6 +700,7 @@ impl RendererResourceCompletionTestHarness {
         Some(*completion)
     }
 
+    #[cfg(test)]
     pub(crate) fn pop_next_page_terminal(
         &mut self,
     ) -> Option<crate::page_resource_completion::RendererPageResourceTerminal> {
@@ -706,6 +708,7 @@ impl RendererResourceCompletionTestHarness {
             .map(RendererPageResourceCompletion::into_terminal)
     }
 
+    #[cfg(test)]
     pub(crate) fn pop_next_async_subresource_event(
         &mut self,
     ) -> Option<AsyncSubresourceFetchEvent> {
@@ -719,6 +722,7 @@ impl RendererResourceCompletionTestHarness {
         Some(*event)
     }
 
+    #[cfg(test)]
     pub(crate) fn has_ready_completion(&mut self) -> bool {
         self.page_residence
             .task_sources()
@@ -736,16 +740,17 @@ impl RendererResourceCompletionTestHarness {
             })
     }
 
+    #[cfg(test)]
     pub(crate) async fn wait_for_arrival_without_timeout(&mut self) -> bool {
         loop {
             if self.has_ready_completion() {
                 // A Page wake is only an admission hint. Once the stable
                 // source exposes work, retaining that hint would let the next
                 // test wait return before any new task was published.
-                while self.page_wake_rx.try_recv().is_ok() {}
+                while self._page_wake_rx.try_recv().is_ok() {}
                 return true;
             }
-            if self.page_wake_rx.recv().await.is_none() {
+            if self._page_wake_rx.recv().await.is_none() {
                 return false;
             }
         }

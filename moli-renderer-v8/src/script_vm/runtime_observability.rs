@@ -316,7 +316,7 @@ impl ScriptVm {
             .clone()
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn bind_renderer_output_journal_for_test(
         &mut self,
         output_journal: crate::runtime::RendererTurnOutputJournal,
@@ -324,6 +324,16 @@ impl ScriptVm {
         self._context_host
             .borrow_mut()
             .bind_output_journal(output_journal);
+    }
+
+    #[cfg(feature = "test-support")]
+    pub(crate) fn begin_local_storage_mutation_subscription_for_test_support(
+        &self,
+    ) -> crate::WebStorageMutationSubscription {
+        self._context_host
+            .borrow()
+            .web_storage_store()
+            .subscribe_mutations(crate::WebStorageAreaKind::Local)
     }
 
     pub(crate) fn renderer_output_tail_cursor(

@@ -85,6 +85,7 @@ enum StandaloneResourceExecution {
 }
 
 impl ScriptVmDefaultWorldBootstrap {
+    #[cfg(test)]
     pub(crate) fn standalone_from_dom_host_for_test(
         bootstrap_dom_host: DomHost,
         page_task_tx: RuntimePageTaskSender,

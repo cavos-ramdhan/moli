@@ -104,6 +104,45 @@ fn child_realm_materialization_stays_opaque() {
 }
 
 #[test]
+fn close_rejects_a_pending_resource_request() {
+    let mut fixture = ScriptVmFixture::new_html("<p></p>").unwrap();
+    fixture
+        .eval_undefined("void fetch('https://pending-request.invalid/never')")
+        .unwrap();
+
+    let error = fixture
+        .close()
+        .expect_err("pending resource work must prevent successful cleanup");
+    assert_eq!(
+        error.to_string(),
+        "renderer fixture retained 1 pending resource request(s)"
+    );
+}
+
+#[test]
+fn close_rejects_an_unfinished_storage_mutation_subscription() {
+    let mut fixture = ScriptVmFixture::new_html("<p></p>").unwrap();
+    fixture.begin_local_storage_mutation_subscription();
+
+    let error = fixture
+        .close()
+        .expect_err("unfinished storage observation must prevent successful cleanup");
+    assert_eq!(
+        error.to_string(),
+        "renderer fixture retained an unfinished storage mutation subscription"
+    );
+}
+
+#[test]
+fn finished_storage_mutation_subscription_allows_cleanup() {
+    let mut fixture = ScriptVmFixture::new_html("<p></p>").unwrap();
+    fixture.begin_local_storage_mutation_subscription();
+    fixture.finish_storage_mutation_subscription();
+
+    fixture.close().unwrap();
+}
+
+#[test]
 fn facade_fields_stay_private() {
     let cases = trybuild::TestCases::new();
     cases.compile_fail("tests/ui/private_fields.rs");
