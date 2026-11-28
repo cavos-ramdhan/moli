@@ -5,7 +5,7 @@ fn readable_stream_underlying_source_algorithms_match_bad_sources_wpt() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__badSourceEvents = [];
@@ -120,12 +120,14 @@ fn readable_stream_underlying_source_algorithms_match_bad_sources_wpt() {
     );
 
     let settled = vm
-        .eval("JSON.stringify(globalThis.__badSourceEvents.sort())")
+        .eval_json("JSON.stringify(globalThis.__badSourceEvents.sort())")
         .expect("ReadableStream bad underlying source promises should settle");
     assert_eq!(
         settled,
         r#"["cancel-getter:cancel-getter","cancel-method:true","pull-getter:pull-getter","pull-method:true","second-method-closed:2:second-method","second-method-read:first:false","single-get:1:a:false:a:false","start-getter:start-getter","start-method:start-method"]"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -133,7 +135,7 @@ fn readable_stream_controller_state_checks_match_bad_sources_wpt() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__controllerStateEvents = [];
@@ -215,12 +217,14 @@ fn readable_stream_controller_state_checks_match_bad_sources_wpt() {
     );
 
     let settled = vm
-        .eval("JSON.stringify(globalThis.__controllerStateEvents.sort())")
+        .eval_json("JSON.stringify(globalThis.__controllerStateEvents.sort())")
         .expect("ReadableStream controller state promises should settle");
     assert_eq!(
         settled,
         r#"["canceled-empty-closed","canceled-queued-closed","close-canceled-empty:TypeError","close-canceled-queued:TypeError","close-closed:TypeError","close-errored:TypeError","closed-stream-closed","enqueue-canceled-empty:TypeError","enqueue-canceled-queued:TypeError","enqueue-closed:TypeError","enqueue-errored:TypeError","error-after-close:ok","error-twice:ok","errored-stream:true"]"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -228,7 +232,7 @@ fn transform_stream_readable_writable_getters_are_on_prototypes() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 const encoder = new TextEncoderStream();
@@ -289,6 +293,8 @@ fn transform_stream_readable_writable_getters_are_on_prototypes() {
         result,
         "readable:function:get readable:0:undefined:true:true|writable:function:get writable:0:undefined:true:true|readable:function:get readable:0:undefined:true:true|writable:function:get writable:0:undefined:true:true|readable:function:get readable:0:undefined:true:true|writable:function:get writable:0:undefined:true:true|function|function|true|true|true|true|true|true|false|false|false|false|false|false"
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -296,7 +302,7 @@ fn child_window_stream_constructors_keep_lengths_and_result_realms() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__childStreamRealmEvents = [];
@@ -346,12 +352,14 @@ fn child_window_stream_constructors_keep_lengths_and_result_realms() {
     assert_eq!(initial, "0|0|0|0|0|[]");
 
     let settled = vm
-        .eval("JSON.stringify(globalThis.__childStreamRealmEvents.sort())")
+        .eval_json("JSON.stringify(globalThis.__childStreamRealmEvents.sort())")
         .expect("child stream realm promises should settle");
     assert_eq!(
         settled,
         r#"["encoder:true:true:true:false:false","readable:true:true"]"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -359,7 +367,7 @@ fn borrowed_stream_methods_create_readers_iterators_and_tee_branches_in_stream_r
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 const frame = document.createElement('iframe');
@@ -426,9 +434,11 @@ fn borrowed_stream_methods_create_readers_iterators_and_tee_branches_in_stream_r
     );
 
     let settled = vm
-        .eval("JSON.stringify(globalThis.__borrowedStreamReadResultRealm)")
+        .eval_json("JSON.stringify(globalThis.__borrowedStreamReadResultRealm)")
         .expect("borrowed stream read result realm should settle");
     assert_eq!(settled, "[true,false,true]");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -436,7 +446,7 @@ fn readable_stream_pipe_through_forwards_future_text_encoder_chunks() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__pipeThroughEvents = [];
@@ -459,7 +469,7 @@ fn readable_stream_pipe_through_forwards_future_text_encoder_chunks() {
         .expect("pipeThrough setup should evaluate");
     assert_eq!(initial, "[]");
 
-    vm.eval(
+    vm.eval_json(
         r#"
         (() => {
             globalThis.__pipeThroughController.enqueue("abc");
@@ -469,11 +479,11 @@ fn readable_stream_pipe_through_forwards_future_text_encoder_chunks() {
     )
     .expect("future pipeThrough enqueue should evaluate");
     let after_enqueue = vm
-        .eval("JSON.stringify(globalThis.__pipeThroughEvents)")
+        .eval_json("JSON.stringify(globalThis.__pipeThroughEvents)")
         .expect("future pipeThrough enqueue should settle");
     assert_eq!(after_enqueue, r#"["97,98,99:false"]"#);
 
-    vm.eval(
+    vm.eval_json(
         r#"
         (() => {
             globalThis.__pipeThroughReader.read().then(({ value, done }) => {
@@ -486,9 +496,11 @@ fn readable_stream_pipe_through_forwards_future_text_encoder_chunks() {
     )
     .expect("future pipeThrough close should evaluate");
     let after_close = vm
-        .eval("JSON.stringify(globalThis.__pipeThroughEvents)")
+        .eval_json("JSON.stringify(globalThis.__pipeThroughEvents)")
         .expect("future pipeThrough close should settle");
     assert_eq!(after_close, r#"["97,98,99:false","undefined:true"]"#);
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -496,7 +508,7 @@ fn tee_cancel_settles_when_source_was_closed_with_queued_chunks() {
     let mut vm = new_storage_test_vm("https://tee-closed-source.test/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               globalThis.__teeClosedSourceEvents = [];
@@ -538,11 +550,11 @@ fn tee_cancel_settles_when_source_was_closed_with_queued_chunks() {
     assert_eq!(initial, "[]");
 
     for _ in 0..8 {
-        vm.eval("0")
+        vm.eval_json("0")
             .expect("closed source tee promise chain should drain");
     }
     let settled = vm
-        .eval("JSON.stringify(globalThis.__teeClosedSourceEvents)")
+        .eval_json("JSON.stringify(globalThis.__teeClosedSourceEvents)")
         .expect("closed source tee events should evaluate");
     // Chromium drains the surviving branch before the shared tee cancel
     // promise reaction runs once the already-closed source is observed.
@@ -550,6 +562,8 @@ fn tee_cancel_settles_when_source_was_closed_with_queued_chunks() {
         settled,
         r#"["left:one","right:one|two","left-canceled","settled"]"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -557,7 +571,7 @@ fn writable_stream_controller_signal_aborts_before_underlying_sink_abort() {
     let mut vm = new_storage_test_vm("https://writable-controller-signal.test/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               globalThis.__writableControllerSignalEvents = [];
@@ -606,23 +620,25 @@ fn writable_stream_controller_signal_aborts_before_underlying_sink_abort() {
     );
 
     for _ in 0..8 {
-        vm.eval("0")
+        vm.eval_json("0")
             .expect("WritableStream controller signal promise chain should drain");
     }
     let settled = vm
-        .eval("JSON.stringify(globalThis.__writableControllerSignalEvents)")
+        .eval_json("JSON.stringify(globalThis.__writableControllerSignalEvents)")
         .expect("WritableStream controller signal events should evaluate");
     assert_eq!(
         settled,
         r#"["start:false","write:one:true:false","signal:stop","sink:stop:true:stop","settled"]"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
 fn pipe_through_resumes_after_transform_backpressure_and_closes_once() {
     let mut vm = new_storage_test_vm("https://transform-backpressure.test/");
 
-    vm.eval(
+    vm.eval_json(
         r#"
         (() => {
           globalThis.__transformBackpressureResult = null;
@@ -661,27 +677,29 @@ fn pipe_through_resumes_after_transform_backpressure_and_closes_once() {
     .expect("transform backpressure pipeline should initialize");
 
     for _ in 0..32 {
-        vm.eval("0")
+        vm.eval_json("0")
             .expect("transform backpressure pipeline should drain");
     }
     let result = vm
-        .eval("globalThis.__transformBackpressureResult")
+        .eval_json("globalThis.__transformBackpressureResult")
         .expect("transform backpressure result should evaluate");
     assert_eq!(
         result,
         r#"{"values":["ALPHA","BETA","GAMMA","FLUSH"],"sourceLocked":true,"outputLocked":false}"#
     );
     let source_unlocked = vm
-        .eval("String(!globalThis.__transformBackpressureSource.locked)")
+        .eval_json("String(!globalThis.__transformBackpressureSource.locked)")
         .expect("transform source lock should evaluate after pipe shutdown finalization");
     assert_eq!(source_unlocked, "true");
+
+    vm.close().unwrap();
 }
 
 #[test]
 fn transform_pipe_observes_source_refill_before_write_and_releases_after_shutdown() {
     let mut vm = new_storage_test_vm("https://transform-pipe-order.test/");
 
-    vm.eval(
+    vm.eval_json(
         r#"
         (() => {
           globalThis.__transformPipeOrderResult = null;
@@ -735,26 +753,29 @@ fn transform_pipe_observes_source_refill_before_write_and_releases_after_shutdow
     .expect("transform pipe order should initialize");
 
     for _ in 0..32 {
-        vm.eval("0").expect("transform pipe order should drain");
+        vm.eval_json("0")
+            .expect("transform pipe order should drain");
     }
     let result = vm
-        .eval("globalThis.__transformPipeOrderResult")
+        .eval_json("globalThis.__transformPipeOrderResult")
         .expect("transform pipe order result should evaluate");
     assert_eq!(
         result,
         r#"{"values":["2:ALPHA","3:BETA","3:GAMMA","FLUSH"],"lifecycle":["source:alpha:1","source:beta:1","transform:alpha:1","source:gamma:1","transform:beta:1","source-close","transform:gamma:1","flush:1"],"sourceLockedAtReaderClose":true,"outputLocked":false}"#
     );
     let source_unlocked = vm
-        .eval("String(!globalThis.__transformPipeOrderSource.locked)")
+        .eval_json("String(!globalThis.__transformPipeOrderSource.locked)")
         .expect("transform pipe source lock should evaluate after shutdown");
     assert_eq!(source_unlocked, "true");
+
+    vm.close().unwrap();
 }
 
 #[test]
 fn text_encoder_decoder_pipe_chain_releases_each_pipe_after_one_close() {
     let mut vm = new_storage_test_vm("https://encoding-pipe-close.test/");
 
-    vm.eval(
+    vm.eval_json(
         r#"
         (() => {
           globalThis.__encodingPipeCloseResult = null;
@@ -788,22 +809,24 @@ fn text_encoder_decoder_pipe_chain_releases_each_pipe_after_one_close() {
     .expect("encoding pipe chain should initialize");
 
     for _ in 0..48 {
-        vm.eval("0").expect("encoding pipe chain should drain");
+        vm.eval_json("0").expect("encoding pipe chain should drain");
     }
     let result = vm
-        .eval("globalThis.__encodingPipeCloseResult")
+        .eval_json("globalThis.__encodingPipeCloseResult")
         .expect("encoding pipe close result should evaluate");
     assert_eq!(
         result,
         r#"{"values":["react:","café:","東京"],"combined":"react:café:東京","sourceLocked":false,"pipelineLocked":false}"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
 fn readable_byte_stream_byob_reads_transfer_buffers_and_preserve_remainders() {
     let mut vm = new_storage_test_vm("https://byte-stream-byob.test/");
 
-    vm.eval(
+    vm.eval_json(
         r#"
         (() => {
           globalThis.__byteStreamByobResult = null;
@@ -845,15 +868,18 @@ fn readable_byte_stream_byob_reads_transfer_buffers_and_preserve_remainders() {
     .expect("byte stream BYOB reads should initialize");
 
     for _ in 0..12 {
-        vm.eval("0").expect("byte stream BYOB reads should drain");
+        vm.eval_json("0")
+            .expect("byte stream BYOB reads should drain");
     }
     let result = vm
-        .eval("globalThis.__byteStreamByobResult")
+        .eval_json("globalThis.__byteStreamByobResult")
         .expect("byte stream BYOB result should evaluate");
     assert_eq!(
         result,
         r#"{"first":[1,2,3],"firstInput":0,"second":[127,128,254,255],"secondInput":0,"terminal":[true,0,0],"lifecycle":["start:0","[object ReadableByteStreamController]","enqueue:0"],"byobReader":true,"unlocked":true}"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -861,7 +887,7 @@ fn readable_byte_stream_pending_byob_read_is_fulfilled_by_pull() {
     let mut vm = new_storage_test_vm("https://byte-stream-pending-byob.test/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               globalThis.__pendingByobResult = null;
@@ -894,22 +920,24 @@ fn readable_byte_stream_pending_byob_read_is_fulfilled_by_pull() {
     assert_eq!(initial, "0:0");
 
     for _ in 0..8 {
-        vm.eval("0").expect("pending BYOB read should drain");
+        vm.eval_json("0").expect("pending BYOB read should drain");
     }
     let result = vm
-        .eval("globalThis.__pendingByobResult")
+        .eval_json("globalThis.__pendingByobResult")
         .expect("pending BYOB result should evaluate");
     assert_eq!(
         result,
         r#"{"value":[9,8],"done":false,"input":0,"pulls":1,"unlocked":true}"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
 fn readable_byte_stream_byob_request_auto_allocation_and_typed_partial_respond_match_chromium() {
     let mut vm = new_storage_test_vm("https://byte-stream-byob-request.test/");
 
-    vm.eval(
+    vm.eval_json(
         r#"
         (() => {
           globalThis.__byteStreamByobRequestResult = null;
@@ -983,22 +1011,24 @@ fn readable_byte_stream_byob_request_auto_allocation_and_typed_partial_respond_m
     .expect("BYOB request oracle should initialize");
 
     for _ in 0..24 {
-        vm.eval("0").expect("BYOB request oracle should drain");
+        vm.eval_json("0").expect("BYOB request oracle should drain");
     }
     let result = vm
-        .eval("globalThis.__byteStreamByobRequestResult")
+        .eval_json("globalThis.__byteStreamByobRequestResult")
         .expect("BYOB request oracle result should evaluate");
     assert_eq!(
         result,
         r#"{"autoRequest":[true,true,"Uint8Array",0,4],"autoStale":[null,null],"auto":[[7,8],false,1],"typed":["Uint16Array",2,2,8721,0,2],"surface":[1,1,1,"[object ReadableByteStreamController]"]}"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
 fn readable_stream_start_promise_boundary_matches_chromium_wpt() {
     let mut vm = new_storage_test_vm("https://readable-start-boundary.test/");
 
-    vm.eval(
+    vm.eval_json(
         r#"
         (() => {
           globalThis.__readableStartBoundaryResult = "pending";
@@ -1084,7 +1114,7 @@ fn readable_stream_start_promise_boundary_matches_chromium_wpt() {
 
     for _ in 0..24 {
         let result = vm
-            .eval("globalThis.__readableStartBoundaryResult")
+            .eval_json("globalThis.__readableStartBoundaryResult")
             .expect("ReadableStream start promise boundary should drain");
         if result != "pending" {
             break;
@@ -1092,19 +1122,21 @@ fn readable_stream_start_promise_boundary_matches_chromium_wpt() {
     }
 
     let result = vm
-        .eval("globalThis.__readableStartBoundaryResult")
+        .eval_json("globalThis.__readableStartBoundaryResult")
         .expect("ReadableStream start promise boundary result should evaluate");
     assert_eq!(
         result,
         r#"{"implicit":{"syncPulls":0,"pulls":1,"values":[["first",false],["second",false]]},"explicit":{"syncPulls":0,"pulls":1,"value":["queued-in-start",false]},"closed":{"pulls":0,"values":[["terminal",false],[true,true]]}}"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
 fn readable_byte_stream_respond_after_enqueue_matches_chromium_wpt() {
     let mut vm = new_storage_test_vm("https://byte-stream-respond-after-enqueue.test/");
 
-    vm.eval(
+    vm.eval_json(
         r#"
         (() => {
           globalThis.__byteStreamRespondAfterEnqueueResult = "pending";
@@ -1165,26 +1197,28 @@ fn readable_byte_stream_respond_after_enqueue_matches_chromium_wpt() {
 
     for _ in 0..48 {
         let result = vm
-            .eval("globalThis.__byteStreamRespondAfterEnqueueResult")
+            .eval_json("globalThis.__byteStreamRespondAfterEnqueueResult")
             .expect("byte stream respond-after-enqueue WPT should drain");
         if result != "pending" {
             break;
         }
     }
     let result = vm
-        .eval("globalThis.__byteStreamRespondAfterEnqueueResult")
+        .eval_json("globalThis.__byteStreamRespondAfterEnqueueResult")
         .expect("byte stream respond-after-enqueue result should evaluate");
     assert_eq!(
         result,
         r#"{"fresh":[[1,2,3],false],"cached":[[1,2,3],false],"double":[[1,2,3],false,[0,0],false]}"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
 fn readable_byte_stream_commits_all_fillable_descriptors_before_resolving_promises() {
     let mut vm = new_storage_test_vm("https://byte-stream-reentrant-resolution.test/");
 
-    vm.eval(
+    vm.eval_json(
         r#"
         (() => {
           globalThis.__byteStreamReentrantResolutionResult = null;
@@ -1244,23 +1278,25 @@ fn readable_byte_stream_commits_all_fillable_descriptors_before_resolving_promis
     .expect("reentrant BYOB descriptor resolution should initialize");
 
     for _ in 0..32 {
-        vm.eval("0")
+        vm.eval_json("0")
             .expect("reentrant BYOB descriptor resolution should drain");
     }
     let result = vm
-        .eval("globalThis.__byteStreamReentrantResolutionResult")
+        .eval_json("globalThis.__byteStreamReentrantResolutionResult")
         .expect("reentrant BYOB descriptor resolution result should evaluate");
     assert_eq!(
         result,
         r#"{"thenObserved":true,"requestWasNull":true,"first":[false,256,true],"second":[false,"BigUint64Array",16376,1,"4242424242424242"]}"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
 fn readable_byte_stream_auto_allocation_close_and_byob_request_surface_match_chromium() {
     let mut vm = new_storage_test_vm("https://byte-stream-auto-close.test/");
 
-    vm.eval(
+    vm.eval_json(
         r#"
         (() => {
           globalThis.__byteStreamAutoCloseResult = null;
@@ -1340,23 +1376,25 @@ fn readable_byte_stream_auto_allocation_close_and_byob_request_surface_match_chr
     .expect("closed auto-allocation state machine should initialize");
 
     for _ in 0..32 {
-        vm.eval("0")
+        vm.eval_json("0")
             .expect("closed auto-allocation state machine should drain");
     }
     let result = vm
-        .eval("globalThis.__byteStreamAutoCloseResult")
+        .eval_json("globalThis.__byteStreamAutoCloseResult")
         .expect("closed auto-allocation result should evaluate");
     assert_eq!(
         result,
         r#"{"before":[true,true,"Uint8Array",4,4,true],"middle":[null,0,false,"Uint8Array",4],"after":[null,0,false,4],"surface":["[object ReadableStreamBYOBRequest]","TypeError","TypeError","TypeError",true,true]}"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
 fn readable_byte_stream_min_new_view_release_and_byte_tee_match_chromium() {
     let mut vm = new_storage_test_vm("https://byte-stream-state-machine.test/");
 
-    vm.eval(
+    vm.eval_json(
         r#"
         (() => {
           globalThis.__byteStreamStateMachineResult = null;
@@ -1465,23 +1503,25 @@ fn readable_byte_stream_min_new_view_release_and_byte_tee_match_chromium() {
     .expect("byte stream state machine oracle should initialize");
 
     for _ in 0..48 {
-        vm.eval("0")
+        vm.eval_json("0")
             .expect("byte stream state machine oracle should drain");
     }
     let result = vm
-        .eval("globalThis.__byteStreamStateMachineResult")
+        .eval_json("globalThis.__byteStreamStateMachineResult")
         .expect("byte stream state machine result should evaluate");
     assert_eq!(
         result,
         r#"{"minimum":["Uint16Array",2,4,[1,2,3,4],0,4],"replacement":[[5,6],2,8,null,null],"release":["TypeError",[8],null,null],"tee":[[3,4],[3,4],true,null]}"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
 fn readable_byte_stream_release_hands_retained_descriptors_to_replacement_readers() {
     let mut vm = new_storage_test_vm("https://byte-stream-reader-handoff.test/");
 
-    vm.eval(
+    vm.eval_json(
         r#"
         (() => {
           globalThis.__byteStreamReaderHandoffResult = null;
@@ -1662,14 +1702,16 @@ fn readable_byte_stream_release_hands_retained_descriptors_to_replacement_reader
     .expect("byte stream reader handoff matrix should initialize");
 
     for _ in 0..96 {
-        vm.eval("0")
+        vm.eval_json("0")
             .expect("byte stream reader handoff matrix should drain");
     }
     let result = vm
-        .eval("globalThis.__byteStreamReaderHandoffResult")
+        .eval_json("globalThis.__byteStreamReaderHandoffResult")
         .expect("byte stream reader handoff result should evaluate");
     assert_eq!(
         result,
         r#"{"remainder":["TypeError",true,[1,2,3],[6,7],[8],null,null],"partial":["TypeError",true,[17,34],"Uint16Array",null],"close":["TypeError",true,true,"Uint8Array",0,[],null,null],"auto":["TypeError",true,[11],4,null,null],"defaultAfterPartial":["TypeError",[17],[34],null,null],"defaultAfterRespond":["TypeError",[31,32],null,null]}"#
     );
+
+    vm.close().unwrap();
 }

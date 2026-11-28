@@ -5,7 +5,7 @@ fn transform_stream_flush_waits_for_pending_transform_promise() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__transformFlushWaitEvents = [];
@@ -41,12 +41,12 @@ fn transform_stream_flush_waits_for_pending_transform_promise() {
     assert_eq!(initial, "[]");
 
     let before_resolve = vm
-        .eval("JSON.stringify(globalThis.__transformFlushWaitEvents)")
+        .eval_json("JSON.stringify(globalThis.__transformFlushWaitEvents)")
         .expect("TransformStream pending transform flush should not run early");
     assert_eq!(before_resolve, r#"["transform"]"#);
 
     let after_resolve = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__resolveTransformFlushWait();
@@ -58,9 +58,11 @@ fn transform_stream_flush_waits_for_pending_transform_promise() {
     assert_eq!(after_resolve, r#"["transform"]"#);
 
     let settled = vm
-        .eval("JSON.stringify(globalThis.__transformFlushWaitEvents)")
+        .eval_json("JSON.stringify(globalThis.__transformFlushWaitEvents)")
         .expect("TransformStream flush should run after transform settles");
     assert_eq!(settled, r#"["transform","flush","write:resolved"]"#);
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -68,7 +70,7 @@ fn transform_stream_flush_can_enqueue_before_readable_closes() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__transformFlushEnqueueEvents = [];
@@ -104,12 +106,14 @@ fn transform_stream_flush_can_enqueue_before_readable_closes() {
     assert_eq!(initial, "[]");
 
     let settled = vm
-        .eval("JSON.stringify(globalThis.__transformFlushEnqueueEvents)")
+        .eval_json("JSON.stringify(globalThis.__transformFlushEnqueueEvents)")
         .expect("TransformStream flush enqueue promises should settle");
     assert_eq!(
         settled,
         r#"["flush","read1:x:false","read2:y:false","close:resolved"]"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -117,7 +121,7 @@ fn transform_stream_flush_error_rejects_writer_close() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__transformFlushErrorEvents = [];
@@ -139,9 +143,11 @@ fn transform_stream_flush_error_rejects_writer_close() {
     assert_eq!(initial, "[]");
 
     let settled = vm
-        .eval("JSON.stringify(globalThis.__transformFlushErrorEvents)")
+        .eval_json("JSON.stringify(globalThis.__transformFlushErrorEvents)")
         .expect("TransformStream flush error close should settle");
     assert_eq!(settled, r#"["close:flush-boom"]"#);
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -149,7 +155,7 @@ fn transform_stream_start_promise_gates_transform_and_flush() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__transformStartGateEvents = [];
@@ -188,12 +194,12 @@ fn transform_stream_start_promise_gates_transform_and_flush() {
     assert_eq!(initial, r#"["start"]"#);
 
     let before_start = vm
-        .eval("JSON.stringify(globalThis.__transformStartGateEvents)")
+        .eval_json("JSON.stringify(globalThis.__transformStartGateEvents)")
         .expect("TransformStream start promise should gate transform");
     assert_eq!(before_start, r#"["start"]"#);
 
     let after_resolve = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__resolveTransformStartGate();
@@ -205,12 +211,14 @@ fn transform_stream_start_promise_gates_transform_and_flush() {
     assert_eq!(after_resolve, r#"["start","start:resolve"]"#);
 
     let settled = vm
-        .eval("JSON.stringify(globalThis.__transformStartGateEvents)")
+        .eval_json("JSON.stringify(globalThis.__transformStartGateEvents)")
         .expect("TransformStream write and flush should run after start resolves");
     assert_eq!(
         settled,
         r#"["start","start:resolve","transform:a","flush","write:resolved","close:resolved"]"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -218,7 +226,7 @@ fn transform_stream_defined_readable_or_writable_type_throws_range_error() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 const events = [];
@@ -240,6 +248,8 @@ fn transform_stream_defined_readable_or_writable_type_throws_range_error() {
         )
         .expect("TransformStream defined readable/writable type validation should evaluate");
     assert_eq!(result, r#"["readable:RangeError","writable:RangeError"]"#);
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -247,7 +257,7 @@ fn transform_stream_start_rejection_errors_pending_write_without_transform() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__transformStartRejectWriteEvents = [];
@@ -276,9 +286,11 @@ fn transform_stream_start_rejection_errors_pending_write_without_transform() {
     assert_eq!(initial, "[]");
 
     let settled = vm
-        .eval("JSON.stringify(globalThis.__transformStartRejectWriteEvents.sort())")
+        .eval_json("JSON.stringify(globalThis.__transformStartRejectWriteEvents.sort())")
         .expect("TransformStream start rejection should error queued write");
     assert_eq!(settled, r#"["read:start-boom","write:start-boom"]"#);
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -286,7 +298,7 @@ fn transform_stream_start_rejection_rejects_pending_close_without_flush() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__transformStartRejectCloseEvents = [];
@@ -315,12 +327,14 @@ fn transform_stream_start_rejection_rejects_pending_close_without_flush() {
     assert_eq!(initial, "[]");
 
     let settled = vm
-        .eval("JSON.stringify(globalThis.__transformStartRejectCloseEvents.sort())")
+        .eval_json("JSON.stringify(globalThis.__transformStartRejectCloseEvents.sort())")
         .expect("TransformStream start rejection should reject queued close");
     assert_eq!(
         settled,
         r#"["close:start-close-boom","readable:start-close-boom"]"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -328,7 +342,7 @@ fn transform_stream_start_controller_error_beats_later_rejection() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__transformStartFirstErrorEvents = [];
@@ -368,12 +382,14 @@ fn transform_stream_start_controller_error_beats_later_rejection() {
     assert_eq!(initial, "[]");
 
     let settled = vm
-        .eval("JSON.stringify(globalThis.__transformStartFirstErrorEvents.sort())")
+        .eval_json("JSON.stringify(globalThis.__transformStartFirstErrorEvents.sort())")
         .expect("TransformStream controller.error should beat later start rejection");
     assert_eq!(
         settled,
         r#"["close:controller-start-error","read:controller-start-error","write:controller-start-error"]"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -381,7 +397,7 @@ fn writable_stream_writer_closed_stays_pending_until_transform_closes() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__writerClosedPendingEvents = [];
@@ -404,12 +420,12 @@ fn writable_stream_writer_closed_stays_pending_until_transform_closes() {
     assert_eq!(initial, r#"{"same":true,"events":[]}"#);
 
     let before_close = vm
-        .eval("JSON.stringify(globalThis.__writerClosedPendingEvents)")
+        .eval_json("JSON.stringify(globalThis.__writerClosedPendingEvents)")
         .expect("Writable writer closed should stay pending before close");
     assert_eq!(before_close, "[]");
 
     let close_started = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__writerClosedPendingWriter.close().then(() => {
@@ -427,9 +443,11 @@ fn writable_stream_writer_closed_stays_pending_until_transform_closes() {
     assert_eq!(close_started, r#"{"same":true,"events":[]}"#);
 
     let settled = vm
-        .eval("JSON.stringify(globalThis.__writerClosedPendingEvents.sort())")
+        .eval_json("JSON.stringify(globalThis.__writerClosedPendingEvents.sort())")
         .expect("Writable writer closed should resolve after close");
     assert_eq!(settled, r#"["close","closed"]"#);
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -437,7 +455,7 @@ fn writable_stream_writer_closed_rejects_after_transform_controller_error() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__writerClosedErrorEvents = [];
@@ -466,12 +484,12 @@ fn writable_stream_writer_closed_rejects_after_transform_controller_error() {
     assert_eq!(initial, "[]");
 
     let before_error = vm
-        .eval("JSON.stringify(globalThis.__writerClosedErrorEvents)")
+        .eval_json("JSON.stringify(globalThis.__writerClosedErrorEvents)")
         .expect("Writable writer closed should stay pending before controller error");
     assert_eq!(before_error, "[]");
 
     let error_started = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__errorWriterClosedTransform();
@@ -487,9 +505,11 @@ fn writable_stream_writer_closed_rejects_after_transform_controller_error() {
     assert_eq!(error_started, r#"{"same":true,"events":[]}"#);
 
     let settled = vm
-        .eval("JSON.stringify(globalThis.__writerClosedErrorEvents)")
+        .eval_json("JSON.stringify(globalThis.__writerClosedErrorEvents)")
         .expect("Writable writer closed should reject after controller error");
     assert_eq!(settled, r#"["closed:writer-closed-boom"]"#);
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -497,7 +517,7 @@ fn transform_stream_controller_terminate_closes_readable_and_errors_writable() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__transformTerminateEvents = [];
@@ -538,12 +558,14 @@ fn transform_stream_controller_terminate_closes_readable_and_errors_writable() {
     assert_eq!(initial, r#"{"enqueueResult":"TypeError:true","events":[]}"#);
 
     let settled = vm
-        .eval("JSON.stringify(globalThis.__transformTerminateEvents.sort())")
+        .eval_json("JSON.stringify(globalThis.__transformTerminateEvents.sort())")
         .expect("TransformStream controller terminate promises should settle");
     assert_eq!(
         settled,
         r#"["reader:closed","writer:TypeError:true:The transform stream has been terminated"]"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -551,7 +573,7 @@ fn transform_stream_controller_terminate_after_readable_cancel_preserves_cancel_
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__transformTerminateCancelEvents = [];
@@ -583,12 +605,14 @@ fn transform_stream_controller_terminate_after_readable_cancel_preserves_cancel_
     assert_eq!(initial, "[]");
 
     let settled = vm
-        .eval("JSON.stringify(globalThis.__transformTerminateCancelEvents.sort())")
+        .eval_json("JSON.stringify(globalThis.__transformTerminateCancelEvents.sort())")
         .expect("TransformStream terminate after cancel promises should settle");
     assert_eq!(
         settled,
         r#"["cancel:resolved","writer:TypeError:true:The transform stream has been terminated"]"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -596,7 +620,7 @@ fn transform_stream_identity_write_restores_writer_desired_size_after_read() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__identityDesiredSizeEvents = [];
@@ -620,12 +644,14 @@ fn transform_stream_identity_write_restores_writer_desired_size_after_read() {
     assert_eq!(initial, r#"["initial:1","after-write:0"]"#);
 
     let settled = vm
-        .eval("JSON.stringify(globalThis.__identityDesiredSizeEvents)")
+        .eval_json("JSON.stringify(globalThis.__identityDesiredSizeEvents)")
         .expect("TransformStream identity desiredSize should settle");
     assert_eq!(
         settled,
         r#"["initial:1","after-write:0","read:a:false:0","write:1"]"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -633,7 +659,7 @@ fn transform_stream_backpressured_write_and_close_wait_for_readable_demand() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__transformBackpressureOrderEvents = [];
@@ -657,12 +683,12 @@ fn transform_stream_backpressured_write_and_close_wait_for_readable_demand() {
     assert_eq!(initial, "[]");
 
     let before_read = vm
-        .eval("JSON.stringify(globalThis.__transformBackpressureOrderEvents)")
+        .eval_json("JSON.stringify(globalThis.__transformBackpressureOrderEvents)")
         .expect("TransformStream first write should settle before readable drain");
     assert_eq!(before_read, r#"["write:a"]"#);
 
     let read_started = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__transformBackpressureOrderReader.read().then(result => {
@@ -678,9 +704,11 @@ fn transform_stream_backpressured_write_and_close_wait_for_readable_demand() {
     assert_eq!(read_started, r#"["write:a"]"#);
 
     let settled = vm
-        .eval("JSON.stringify(globalThis.__transformBackpressureOrderEvents)")
+        .eval_json("JSON.stringify(globalThis.__transformBackpressureOrderEvents)")
         .expect("TransformStream backpressured writes should settle after read");
     assert_eq!(settled, r#"["write:a","read:a:false","write:b","close"]"#);
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -688,7 +716,7 @@ fn transform_stream_readable_cancel_rejects_pipe_to_destination() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__transformPipeAbortEvents = [];
@@ -708,7 +736,7 @@ fn transform_stream_readable_cancel_rejects_pipe_to_destination() {
     assert_eq!(initial, "[]");
 
     let cancel_started = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__transformPipeAbortStream.readable.cancel(
@@ -722,9 +750,11 @@ fn transform_stream_readable_cancel_rejects_pipe_to_destination() {
     assert_eq!(cancel_started, "[]");
 
     let settled = vm
-        .eval("JSON.stringify(globalThis.__transformPipeAbortEvents)")
+        .eval_json("JSON.stringify(globalThis.__transformPipeAbortEvents)")
         .expect("TransformStream pipeTo promise should reject after readable cancel");
     assert_eq!(settled, r#"["pipe:true:pipe-abort"]"#);
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -732,7 +762,7 @@ fn readable_stream_bad_strategy_size_errors_stream() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__badStrategySizeEvents = [];
@@ -881,12 +911,14 @@ fn readable_stream_bad_strategy_size_errors_stream() {
     );
 
     let settled = vm
-        .eval("JSON.stringify(globalThis.__badStrategySizeEvents.sort())")
+        .eval_json("JSON.stringify(globalThis.__badStrategySizeEvents.sort())")
         .expect("ReadableStream bad strategy size closed promises should settle");
     assert_eq!(
         settled,
         r#"["close-read:true:undefined","priority-closed:true","priority-enqueue:true","priority-range-closed:true","priority-range-enqueue:RangeError","range-closed:RangeError","range-enqueue:RangeError","throw-closed:true","throw-enqueue:true"]"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -894,7 +926,7 @@ fn queuing_strategy_constructors_expose_high_water_mark_and_size() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 const internalNames = () => Object.getOwnPropertyNames(globalThis)
@@ -971,6 +1003,8 @@ fn queuing_strategy_constructors_expose_high_water_mark_and_size() {
         result,
         "||__moliByteLengthQueuingStrategySizeFunction,__moliCountQueuingStrategySizeFunction|5|7|size|0|1|true|true|false|TypeError|size|1|9|true|true|false|TypeError|TypeError|TypeError|||13|getter-error|true"
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -978,7 +1012,7 @@ fn stream_prototype_methods_preserve_declared_descriptors() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 const methodDescriptor = (prototype, key, label = key) => {
@@ -1077,6 +1111,8 @@ fn stream_prototype_methods_preserve_declared_descriptors() {
         result,
         "{\"readableMethods\":[\"getReader:function:getReader:0:true:true:true\",\"cancel:function:cancel:0:true:true:true\",\"pipeThrough:function:pipeThrough:1:true:true:true\",\"pipeTo:function:pipeTo:1:true:true:true\",\"tee:function:tee:0:true:true:true\",\"values:function:values:0:true:true:true\",\"Symbol.asyncIterator:function:values:0:false:true:true\"],\"readableLocked\":\"locked:function:get locked:0:true:false:true\",\"readerMethods\":[\"read:function:read:0:true:true:true\",\"releaseLock:function:releaseLock:0:true:true:true\",\"cancel:function:cancel:0:true:true:true\"],\"readerAccessors\":[\"closed:function:get closed:0:true:false:true\"],\"readableIteratorAlias\":true,\"readableOwnNames\":[],\"writableMethods\":[\"getWriter:function:getWriter:0:true:true:true\",\"abort:function:abort:0:true:true:true\",\"close:function:close:0:true:true:true\"],\"writableLocked\":\"locked:function:get locked:0:true:false:true\",\"writerMethods\":[\"write:function:write:0:true:true:true\",\"close:function:close:0:true:true:true\",\"abort:function:abort:0:true:true:true\",\"releaseLock:function:releaseLock:0:true:true:true\"],\"writableOwnNames\":[],\"lockStates\":[true,false,true,false]}"
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1084,7 +1120,7 @@ fn readable_stream_default_reader_closed_tracks_close_and_error() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__readerClosedEvents = [];
@@ -1144,12 +1180,14 @@ fn readable_stream_default_reader_closed_tracks_close_and_error() {
     assert_eq!(initial, r#"["close-same:true:true","error-same:true"]"#);
 
     let settled = vm
-        .eval("JSON.stringify(globalThis.__readerClosedEvents.sort())")
+        .eval_json("JSON.stringify(globalThis.__readerClosedEvents.sort())")
         .expect("ReadableStreamDefaultReader.closed promises should settle");
     assert_eq!(
         settled,
         r#"["close-same:true:true","close:resolved","error-same:true","error:Error:boom","late:Error:late"]"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1157,7 +1195,7 @@ fn readable_stream_default_reader_release_lock_rejects_closed_and_reads() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__readerReleaseEvents = [];
@@ -1234,12 +1272,14 @@ fn readable_stream_default_reader_release_lock_rejects_closed_and_reads() {
     );
 
     let settled = vm
-        .eval("JSON.stringify(globalThis.__readerReleaseEvents.sort())")
+        .eval_json("JSON.stringify(globalThis.__readerReleaseEvents.sort())")
         .expect("ReadableStreamDefaultReader.releaseLock promises should settle");
     assert_eq!(
         settled,
         r#"["closed-after:TypeError:true","closed-before:resolved","future-cancel:TypeError:true","future-read:TypeError:true","pending-closed:TypeError:true","pending-read:TypeError:true"]"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1247,7 +1287,7 @@ fn readable_stream_default_reader_release_lock_suppresses_internal_closed_reject
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__readerReleaseUnhandled = [];
@@ -1275,14 +1315,16 @@ fn readable_stream_default_reader_release_lock_suppresses_internal_closed_reject
     assert_eq!(initial, r#"{"locked":false,"closedSame":true}"#);
 
     for _ in 0..4 {
-        vm.eval("JSON.stringify(globalThis.__readerReleaseUnhandled)")
+        vm.eval_json("JSON.stringify(globalThis.__readerReleaseUnhandled)")
             .expect("ReadableStreamDefaultReader.releaseLock suppress promises should drain");
     }
 
     let unhandled = vm
-        .eval("JSON.stringify(globalThis.__readerReleaseUnhandled)")
+        .eval_json("JSON.stringify(globalThis.__readerReleaseUnhandled)")
         .expect("ReadableStreamDefaultReader.releaseLock suppress events should evaluate");
     assert_eq!(unhandled, "[]");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1290,7 +1332,7 @@ fn readable_stream_default_reader_constructor_and_get_reader_mode_match_wpt() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 const events = [];
@@ -1369,6 +1411,8 @@ fn readable_stream_default_reader_constructor_and_get_reader_mode_match_wpt() {
         result,
         "missing:TypeError|non-stream:TypeError|direct:true:true:true|direct-locked:TypeError|get-reader-locked:TypeError|closed-direct:true|errored-direct:true|mode:TypeError:true"
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1376,7 +1420,7 @@ fn readable_stream_start_rejected_promise_errors_stream_with_reason() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__startRejectEvents = [];
@@ -1405,15 +1449,17 @@ fn readable_stream_start_rejected_promise_errors_stream_with_reason() {
         .expect("ReadableStream start reject setup should evaluate");
     assert_eq!(initial, "[]");
 
-    vm.eval("undefined")
+    vm.eval_json("undefined")
         .expect("ReadableStream start reject should advance one microtask turn");
     let settled = vm
-        .eval("JSON.stringify(globalThis.__startRejectEvents.sort())")
+        .eval_json("JSON.stringify(globalThis.__startRejectEvents.sort())")
         .expect("ReadableStream start reject promises should settle");
     assert_eq!(
         settled,
         r#"["closed:undefined:true","read:undefined:true"]"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1421,7 +1467,7 @@ fn readable_stream_cancel_rejects_locked_stream_without_calling_source_cancel() 
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__lockedCancelEvents = [];
@@ -1453,9 +1499,11 @@ fn readable_stream_cancel_rejects_locked_stream_without_calling_source_cancel() 
     assert_eq!(initial, "[]");
 
     let settled = vm
-        .eval("JSON.stringify(globalThis.__lockedCancelEvents.sort())")
+        .eval_json("JSON.stringify(globalThis.__lockedCancelEvents.sort())")
         .expect("ReadableStream locked cancel promises should settle");
     assert_eq!(settled, r#"["cancel:TypeError","closed","read:a:false"]"#);
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1463,7 +1511,7 @@ fn readable_stream_cancel_follows_underlying_source_result() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let initial = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
                 globalThis.__cancelEvents = [];
@@ -1520,16 +1568,16 @@ fn readable_stream_cancel_follows_underlying_source_result() {
     assert_eq!(initial, r#"["throw-called:sync"]"#);
 
     let after_throw = vm
-        .eval("JSON.stringify(globalThis.__cancelEvents)")
+        .eval_json("JSON.stringify(globalThis.__cancelEvents)")
         .expect("ReadableStream cancel sync throw should settle");
     assert_eq!(after_throw, r#"["throw-called:sync","throw:true"]"#);
 
     let after_resolve = vm
-        .eval("globalThis.__resolveCancel(); JSON.stringify(globalThis.__cancelEvents)")
+        .eval_json("globalThis.__resolveCancel(); JSON.stringify(globalThis.__cancelEvents)")
         .expect("ReadableStream cancel resolve should be scheduled");
     assert_eq!(after_resolve, r#"["throw-called:sync","throw:true"]"#);
     let after_resolve_settled = vm
-        .eval("JSON.stringify(globalThis.__cancelEvents)")
+        .eval_json("JSON.stringify(globalThis.__cancelEvents)")
         .expect("ReadableStream cancel resolve should settle");
     assert_eq!(
         after_resolve_settled,
@@ -1537,17 +1585,19 @@ fn readable_stream_cancel_follows_underlying_source_result() {
     );
 
     let after_reject = vm
-        .eval("globalThis.__rejectCancel(); JSON.stringify(globalThis.__cancelEvents)")
+        .eval_json("globalThis.__rejectCancel(); JSON.stringify(globalThis.__cancelEvents)")
         .expect("ReadableStream cancel reject should be scheduled");
     assert_eq!(
         after_reject,
         r#"["throw-called:sync","throw:true","resolve:true:true"]"#
     );
     let after_reject_settled = vm
-        .eval("JSON.stringify(globalThis.__cancelEvents)")
+        .eval_json("JSON.stringify(globalThis.__cancelEvents)")
         .expect("ReadableStream cancel reject should settle");
     assert_eq!(
         after_reject_settled,
         r#"["throw-called:sync","throw:true","resolve:true:true","reject:true:true"]"#
     );
+
+    vm.close().unwrap();
 }

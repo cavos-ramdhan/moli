@@ -127,8 +127,6 @@ async function probeBodyUtf8(scenario) {
 }
 
 mod byte_streams_and_observers;
-mod readable_streams_and_byob;
-mod transform_and_readable_streams;
 mod url_and_initializer_semantics;
 mod webidl_and_transform_streams;
 mod webidl_interfaces_and_url_params;
