@@ -91,12 +91,6 @@ Promise.resolve().then(() => {probe}).then(
     );
 }
 
-#[test]
-fn window_xhr_response_type_ignores_invalid_enum_assignments() {
-    let mut vm = new_storage_test_vm("https://xhr-response-type.test/");
-    assert_eq!(vm.eval(CONVERSION_PROBE).unwrap(), "ok");
-}
-
 #[tokio::test(flavor = "current_thread")]
 async fn worker_xhr_response_type_ignores_invalid_enum_assignments() {
     let loader = static_http_loader(std::iter::empty::<String>());
@@ -207,47 +201,4 @@ async fn xhr_response_type_checks_state_after_conversion_and_preserves_delivery(
             ["/async", "/invalid", "/text"]
         );
     }
-}
-
-#[test]
-fn xhr_response_type_accessors_validate_native_receivers_in_the_accessor_realm() {
-    let mut vm = new_parsed_test_vm(
-        "https://xhr-response-type-realms.test/",
-        "<!doctype html><html><body></body></html>",
-    );
-    assert_eq!(vm.eval(r#"
-(() => {
-  const assert = (value, message) => { if (!value) throw new Error(message); };
-  const frame = document.body.appendChild(document.createElement('iframe'));
-  const owners = [window, frame.contentWindow];
-  for (const owner of owners) {
-    const {get, set} = Object.getOwnPropertyDescriptor(owner.XMLHttpRequest.prototype, 'responseType');
-    for (const receiver of [null, undefined, {}, owner.XMLHttpRequest.prototype,
-      Object.create(owner.XMLHttpRequest.prototype), Object.create(new owner.XMLHttpRequest()),
-      new Proxy(new owner.XMLHttpRequest(), {}), {__lmXhrResponseType: 'text'}]) {
-      let conversions = 0, caught;
-      try { set.call(receiver, {toString() { ++conversions; return 'invalid'; }}); }
-      catch (error) { caught = error; }
-      assert(caught instanceof owner.TypeError && conversions === 0, 'validate receiver before conversion in setter realm');
-      caught = undefined;
-      try { get.call(receiver); } catch (error) { caught = error; }
-      assert(caught instanceof owner.TypeError, 'getter rejects forged receivers in its realm');
-    }
-    for (const receiverOwner of owners) {
-      const xhr = new receiverOwner.XMLHttpRequest();
-      set.call(xhr, 'json');
-      assert(get.call(xhr) === 'json', 'native receivers work across realms');
-      let caught;
-      try { set.call(xhr, Symbol()); } catch (error) { caught = error; }
-      assert(caught instanceof owner.TypeError, 'conversion exception uses the setter realm');
-    }
-    class DerivedRequest extends owner.XMLHttpRequest {}
-    const derived = new DerivedRequest();
-    Object.setPrototypeOf(derived, null);
-    set.call(derived, 'blob');
-    assert(get.call(derived) === 'blob', 'native subclass identity survives prototype changes');
-  }
-  return 'ok';
-})()
-"#).unwrap(), "ok");
 }

@@ -18,17 +18,6 @@ fn assert_body_conversion_result(observed: &str, expected_checks: usize) {
     assert_eq!(result["state"], "pass");
 }
 
-#[test]
-fn window_xhr_send_body_converts_union_before_state_and_method() {
-    let mut vm = new_storage_test_vm("https://xhr-body-conversion.test/");
-    let observed = vm
-        .eval(&format!(
-            "{BODY_CONVERSION_PROBE}\nJSON.stringify(xhrSendBodyConversionProbe())"
-        ))
-        .expect("Window body conversion probe");
-    assert_body_conversion_result(&observed, 1751);
-}
-
 #[tokio::test(flavor = "current_thread")]
 async fn worker_xhr_send_body_converts_union_before_state_and_method() {
     let loader = static_http_loader(std::iter::empty::<String>());

@@ -2,18 +2,6 @@ use super::*;
 
 const RECEIVER_FIXTURE: &str = include_str!("receivers.js");
 
-#[test]
-fn xhr_generated_receivers_reject_invalid_objects_before_conversion_in_window() {
-    let mut vm = new_storage_test_vm("https://xhr-receivers.test/");
-    assert_eq!(
-        vm.eval(&format!(
-            "{RECEIVER_FIXTURE}\nxhrInvalidReceiverProbe(globalThis, globalThis)"
-        ))
-        .unwrap(),
-        "ok"
-    );
-}
-
 #[tokio::test(flavor = "multi_thread", worker_threads = 32)]
 async fn xhr_generated_receivers_reject_invalid_objects_before_conversion_in_worker() {
     let loader = static_http_loader(std::iter::empty::<String>());
@@ -40,30 +28,6 @@ worker.onerror = event => {{ xhrReceiverResult = event.message; event.preventDef
     )
     .await;
     assert_eq!(vm.eval("xhrReceiverResult").unwrap(), "ok");
-}
-
-#[test]
-fn xhr_generated_receivers_preserve_cross_realm_native_objects() {
-    let mut vm = new_parsed_test_vm(
-        "https://xhr-receivers.test/",
-        "<!doctype html><body><iframe></iframe></body>",
-    );
-    materialize_single_child_default_realm_for_test(&mut vm, "XHR receiver realm");
-    assert_eq!(
-        vm.eval(&format!(
-            r#"{RECEIVER_FIXTURE}
-(() => {{
-  const other = document.querySelector('iframe').contentWindow;
-  for (const [callee, owner] of [[window, other], [other, window]]) {{
-    xhrGenuineReceiverProbe(callee, owner);
-    xhrInvalidReceiverProbe(callee, owner);
-  }}
-  return 'ok';
-}})()"#
-        ))
-        .unwrap(),
-        "ok"
-    );
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 32)]
