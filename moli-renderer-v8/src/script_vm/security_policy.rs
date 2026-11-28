@@ -1,6 +1,10 @@
 use anyhow::Result;
 
 use super::ScriptVm;
+#[cfg(any(test, feature = "test-support"))]
+use crate::document_runtime::DocumentProcessingAction;
+#[cfg(any(test, feature = "test-support"))]
+use crate::page_task_queue::{PostParseLifecycleWork, PostParsePageOwnedWork};
 use crate::{
     context_bootstrap::{TrustedTypesCodeGenerationCheck, trusted_types_code_generation_check},
     document_runtime::DocumentContentSecurityPolicyViolation,
@@ -19,6 +23,33 @@ pub(super) enum ContentSecurityPolicyViolationBodyExecution {
 }
 
 impl ScriptVm {
+    #[cfg(any(test, feature = "test-support"))]
+    pub(crate) fn drain_pre_domcontentloaded_content_security_policy_violation_tasks_for_test(
+        &mut self,
+    ) -> usize {
+        let mut task_count = 0;
+        while let Some(action) = self
+            .document_runtime
+            .pop_parser_owned_pre_domcontentloaded_action()
+        {
+            let DocumentProcessingAction::PostParsePageOwnedWork(work) = action else {
+                panic!("focused CSP task runner must not consume script work: {action:?}");
+            };
+            let PostParsePageOwnedWork::Lifecycle(work) = *work else {
+                panic!("focused CSP task runner must not consume document script work");
+            };
+            let PostParseLifecycleWork::DispatchContentSecurityPolicyViolation(task) = *work else {
+                panic!(
+                    "focused CSP task runner must not consume unrelated lifecycle work: {work:?}"
+                );
+            };
+            self.dispatch_content_security_policy_violation_event_page_task_best_effort(&task);
+            self.drain_deferred_page_tasks_best_effort();
+            task_count += 1;
+        }
+        task_count
+    }
+
     pub(crate) fn module_fetch_csp_context_for_child_owner(
         &self,
         owner: crate::frame_owner_model::FrameDocumentOwner,
@@ -97,7 +128,7 @@ impl ScriptVm {
         })
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(super) fn dispatch_content_security_policy_violation_event_page_task_best_effort(
         &mut self,
         task: &ContentSecurityPolicyViolationEventTask,
@@ -110,7 +141,7 @@ impl ScriptVm {
         }
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     fn dispatch_content_security_policy_violation_event_page_task(
         &mut self,
         task: &ContentSecurityPolicyViolationEventTask,

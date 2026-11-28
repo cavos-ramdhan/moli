@@ -129,6 +129,11 @@ impl ScriptVmFixture {
             .set_response_content_security_policies(policies);
     }
 
+    pub fn drain_content_security_policy_violation_tasks(&mut self) -> usize {
+        self.harness
+            .drain_pre_domcontentloaded_content_security_policy_violation_tasks_for_test()
+    }
+
     pub fn set_process_locale(&self, locale: Option<&str>) -> Result<(), FixtureError> {
         self.process_environment
             .set_locale(locale)
