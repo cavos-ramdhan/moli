@@ -8,8 +8,18 @@ fn new_parsed_test_vm(url: &str, markup: &str) -> ScriptVmFixture {
     ScriptVmFixture::new_html_at(url, markup).unwrap()
 }
 
+fn new_storage_html_test_vm(url: &str) -> ScriptVmFixture {
+    ScriptVmFixture::new_html_at(
+        url,
+        "<!doctype html><html><head></head><body></body></html>",
+    )
+    .unwrap()
+}
+
 #[path = "script_vm_dom_io/detached.rs"]
 mod detached;
+#[path = "script_vm_dom_io/event_range_storage.rs"]
+mod event_range_storage;
 #[path = "script_vm_dom_io/event_storage_surface.rs"]
 mod event_storage_surface;
 #[path = "script_vm_dom_io/fetch_byte_streams_and_observers.rs"]

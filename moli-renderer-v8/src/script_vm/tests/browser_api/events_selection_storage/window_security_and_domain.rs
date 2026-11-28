@@ -1965,65 +1965,6 @@ async fn window_post_message_array_second_argument_uses_options_defaults_without
 }
 
 #[test]
-fn lightweight_blank_popup_document_domain_uses_its_inherited_origin() {
-    let mut vm = new_storage_test_vm("https://sub.example.test/creator");
-    assert_eq!(
-        vm.eval(
-            r#"(()=>{
-        const popup=open('about:blank','child');const doc=popup.document;
-        const initial=doc.domain;doc.domain='sub.example.test';
-        return JSON.stringify([initial,doc.domain]);
-    })()"#
-        )
-        .unwrap(),
-        r#"["sub.example.test","sub.example.test"]"#
-    );
-}
-
-#[test]
-fn opaque_top_document_domain_cannot_use_the_document_urls_host() {
-    let mut vm = new_storage_test_vm("data:text/html,opaque");
-    assert_eq!(
-        vm.eval(
-            r#"(()=>{
-        const initial=document.domain;let result;
-        try{document.domain='example.test';result='accepted'}catch(e){result=e.name}
-        return JSON.stringify([initial,result]);
-    })()"#
-        )
-        .unwrap(),
-        r#"["","SecurityError"]"#
-    );
-}
-
-#[test]
-fn document_domain_setter_records_explicit_parent_domain() {
-    let mut vm = new_storage_test_vm("https://www.example.com/path");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const initial = document.domain;
-  document.domain = "example.com";
-  const relaxed = document.domain;
-  let invalid;
-  try {
-    document.domain = "other.example";
-    invalid = "no-throw";
-  } catch (error) {
-    invalid = `${error.name}:${error instanceof DOMException}:${error.code}`;
-  }
-  return `${initial}|${relaxed}|${invalid}`;
-})()
-"#,
-        )
-        .expect("document.domain setter probe should evaluate");
-
-    assert_eq!(result, "www.example.com|example.com|SecurityError:true:18");
-}
-
-#[test]
 fn csp_sandbox_disallows_top_document_domain_setter() {
     let mut vm = new_storage_test_vm("https://www.example.com/path");
     vm.set_response_content_security_policies(&["sandbox allow-scripts".to_owned()]);
@@ -2136,36 +2077,6 @@ async fn child_response_csp_sandbox_disallows_document_domain_setter() {
 "#,
         )
         .expect("child response CSP sandbox document.domain probe should evaluate");
-
-    assert_eq!(result, "SecurityError:false:true:18");
-}
-
-#[test]
-fn iframe_sandbox_allow_same_origin_disallows_document_domain_after_document_open() {
-    let mut vm = new_storage_test_vm("https://www.example.com/path");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const frame = document.createElement("iframe");
-  frame.setAttribute("sandbox", "allow-scripts allow-same-origin");
-  (document.body || document.documentElement || document).appendChild(frame);
-  frame.contentDocument.open();
-  frame.contentDocument.write("<!doctype html><title>child</title>");
-  frame.contentDocument.close();
-  const ChildDOMException = frame.contentWindow.DOMException;
-  try {
-    const initial = frame.contentDocument.domain;
-    frame.contentDocument.domain = frame.contentDocument.domain;
-    return `${initial}|${frame.contentDocument.domain}`;
-  } catch (error) {
-    return `${error.name}:${error instanceof DOMException}:${error instanceof ChildDOMException}:${error.code}`;
-  }
-})()
-"#,
-        )
-        .expect("sandbox allow-same-origin document.domain probe should evaluate");
 
     assert_eq!(result, "SecurityError:false:true:18");
 }

@@ -173,39 +173,6 @@ fn child_document_open_retires_window_and_document_event_callbacks() {
 }
 
 #[test]
-fn relative_range_boundaries_share_selection_updates() {
-    let mut vm = new_parsed_test_vm(
-        "https://shared-binding-regression.test/",
-        "<!doctype html><body></body>",
-    );
-    let result = vm
-        .eval(
-            r#"
-      (() => {
-        document.body.innerHTML = '<div><i>a</i><b>b</b><em>c</em></div>';
-        const parent = document.body.firstChild;
-        const selection = getSelection();
-        const results = [];
-        for (const method of ['setStartBefore', 'setStartAfter', 'setEndBefore', 'setEndAfter']) {
-          const range = document.createRange();
-          range.selectNodeContents(parent);
-          selection.removeAllRanges();
-          selection.addRange(range);
-          range[method](parent.children[1]);
-          results.push(selection.anchorNode === range.startContainer,
-            selection.anchorOffset === range.startOffset,
-            selection.focusNode === range.endContainer,
-            selection.focusOffset === range.endOffset);
-        }
-        return results.every(Boolean);
-      })()
-    "#,
-        )
-        .unwrap();
-    assert_eq!(result, "true");
-}
-
-#[test]
 fn selection_endpoints_follow_associated_live_range_mutations() {
     let mut vm = new_storage_test_vm("https://selection-live-mutations.test/");
     assert_eq!(
