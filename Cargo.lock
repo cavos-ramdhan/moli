@@ -5788,6 +5788,7 @@ dependencies = [
 name = "moli-renderer-v8-tests"
 version = "0.0.0"
 dependencies = [
+ "base64 0.22.1",
  "moli-renderer-v8",
  "serde_json",
  "trybuild",

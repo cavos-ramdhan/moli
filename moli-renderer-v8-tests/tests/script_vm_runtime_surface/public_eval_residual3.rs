@@ -1,0 +1,243 @@
+use super::*;
+use base64::Engine;
+
+fn fixture_font_url() -> String {
+    let bytes = include_bytes!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../moli-layout/tests/fixtures/moli-ahem.woff2"
+    ));
+    format!(
+        "data:font/woff2;base64,{}",
+        base64::engine::general_purpose::STANDARD.encode(bytes)
+    )
+}
+
+mod browser_api_fonts_matching {
+    use super::*;
+
+    #[test]
+    fn font_set_queries_normalize_reversed_computed_descriptor_ranges() {
+        let mut vm = new_storage_test_vm("https://font-query-reversed.test/");
+        let url = fixture_font_url();
+        vm.eval_json(&format!(
+            r#"
+            const bytes=Uint8Array.from(atob('{}'),c=>c.charCodeAt(0));
+            globalThis.reversed=[];
+            for(const [property,range,single,request] of [
+              ['weight','900 100','800','700'],
+              ['stretch','125% 75%','120%','expanded'],
+              ['style','oblique 30deg 10deg','oblique 20deg','oblique 15deg'],
+              ['weight','calc(800 + 100) calc(200 - 100)','800','700'],
+              ['stretch','calc(100% + 25%) calc(50% + 25%)','120%','expanded'],
+              ['style','oblique calc(15deg + 15deg) calc(5deg + 5deg)','oblique 20deg','oblique 15deg']
+            ]) {{
+              const family='Reversed'+reversed.length;
+              const good=new FontFace(family,bytes,{{[property]:range}});
+              const bad=new FontFace(family,'url(data:font/ttf;base64,AA==)',{{[property]:single}});
+              bad.loaded.catch(()=>{{}});
+              document.fonts.add(good);document.fonts.add(bad);
+              const result=[good[property],document.fonts.check(request+' 16px '+family,'A')];
+              reversed.push(result);
+              document.fonts.load(request+' 16px '+family,'A').then(
+                faces=>result.push(faces.length,faces[0]===good,bad.status),
+                error=>result.push(error.name));
+            }}
+        "#,
+            url.split_once(',').unwrap().1
+        ))
+        .unwrap();
+        assert_eq!(
+            vm.eval_json("JSON.stringify(reversed)").unwrap(),
+            r#"[["900 100",true,1,true,"unloaded"],["125% 75%",true,1,true,"unloaded"],["oblique 30deg 10deg",true,1,true,"unloaded"],["calc(900) calc(100)",true,1,true,"unloaded"],["calc(125%) calc(75%)",true,1,true,"unloaded"],["oblique calc(30deg) calc(10deg)",true,1,true,"unloaded"]]"#
+        );
+
+        vm.close().unwrap();
+    }
+
+    #[test]
+    fn font_set_queries_resolve_css_calculations_in_requests_and_descriptors() {
+        let mut vm = new_storage_test_vm("https://font-query-calculations.test/");
+        let url = fixture_font_url();
+        vm.eval_json(&format!(r#"
+            const bytes=Uint8Array.from(atob('{}'),c=>c.charCodeAt(0));
+            globalThis.calculations=[];
+            for (const [family,goodDescriptor,badDescriptor,query] of [
+              ['MathWeight',{{weight:'400'}},{{weight:'700'}},'calc(400 + 300) 16px MathWeight'],
+              ['MathStyle',{{style:'oblique 14deg'}},{{style:'oblique 20deg'}},'oblique calc(10deg + 10deg) 16px MathStyle'],
+              ['MathWidth',{{}},{{stretch:'calc(50% + 25%)'}},'16px MathWidth']
+            ]) {{
+              const good=new FontFace(family,bytes,goodDescriptor);
+              const bad=new FontFace(family,'url(data:font/ttf;base64,AA==)',badDescriptor);
+              bad.loaded.catch(()=>{{}});
+              document.fonts.add(good);document.fonts.add(bad);
+              calculations.push(document.fonts.check(query,'A'));
+              document.fonts.load(query,'A').then(
+                faces=>calculations.push([faces.length,faces[0]===good,bad.status]),
+                error=>calculations.push(error.name));
+            }}
+        "#,url.split_once(',').unwrap().1)).unwrap();
+        assert_eq!(
+            vm.eval_json("JSON.stringify(calculations)").unwrap(),
+            r#"[false,false,true,"NetworkError","NetworkError",[1,true,"unloaded"]]"#
+        );
+        vm.eval_json(
+            r#"
+            globalThis.widthCalculations = [document.fonts.check('condensed 16px MathWidth','A')];
+            document.fonts.load('condensed 16px MathWidth','A').then(
+              () => widthCalculations.push('unexpected loaded normal face'),
+              error => widthCalculations.push(error.name));
+        "#,
+        )
+        .unwrap();
+        assert_eq!(
+            vm.eval_json("JSON.stringify(widthCalculations)").unwrap(),
+            r#"[false,"NetworkError"]"#
+        );
+
+        vm.close().unwrap();
+    }
+
+    #[test]
+    fn font_set_queries_select_weight_style_and_stretch_before_loading() {
+        let mut vm = new_storage_test_vm("https://font-query-properties.test/");
+        let url = fixture_font_url();
+        vm.eval_json(&format!(
+            r#"
+            const bytes=Uint8Array.from(atob('{}'),c=>c.charCodeAt(0));
+            globalThis.queryResults={{checks:[],loads:[]}};
+            globalThis.badFaces=[];
+            globalThis.goodFaces=[];
+            for (const [family,descriptor] of [
+              ['WeightMatch',{{weight:'700'}}],['StyleMatch',{{style:'italic'}}],
+              ['WidthMatch',{{stretch:'condensed'}}]
+            ]) {{
+              const good=new FontFace(family,bytes);
+              const bad=new FontFace(family,'url(data:font/ttf;base64,AA==)',descriptor);
+              bad.loaded.catch(()=>{{}});
+              goodFaces.push(good);badFaces.push(bad);
+              document.fonts.add(good);document.fonts.add(bad);
+              queryResults.checks.push(document.fonts.check(`16px ${{family}}`,'A'));
+              document.fonts.load(`16px ${{family}}`,'A').then(
+                faces=>queryResults.loads.push([faces.length,faces[0]===good,bad.status]),
+                error=>queryResults.loads.push(error.name));
+            }}
+        "#,
+            url.split_once(',').unwrap().1
+        ))
+        .unwrap();
+        assert_eq!(
+            vm.eval_json("JSON.stringify(queryResults)").unwrap(),
+            r#"{"checks":[true,true,true],"loads":[[1,true,"unloaded"],[1,true,"unloaded"],[1,true,"unloaded"]]}"#
+        );
+        vm.eval_json(r#"
+            globalThis.selected = [];
+            for (const query of ['bold 16px WeightMatch','italic 16px StyleMatch','condensed 16px WidthMatch']) {
+              selected.push(document.fonts.check(query,'A'));
+              document.fonts.load(query,'A').catch(e=>selected.push(e.name));
+            }
+        "#).unwrap();
+        assert_eq!(
+            vm.eval_json("JSON.stringify(selected)").unwrap(),
+            r#"[false,false,false,"NetworkError","NetworkError","NetworkError"]"#
+        );
+
+        vm.close().unwrap();
+    }
+
+    #[test]
+    fn font_set_queries_select_capabilities_before_unicode_ranges_and_track_descriptor_writes() {
+        let mut vm = new_storage_test_vm("https://font-query-order.test/");
+        let url = fixture_font_url();
+        vm.eval_json(&format!(
+            r#"
+            const bytes=Uint8Array.from(atob('{}'),c=>c.charCodeAt(0));
+            globalThis.normal=new FontFace('RangeWeight',bytes,{{unicodeRange:'U+0042'}});
+            globalThis.bold=new FontFace('RangeWeight','url(data:font/ttf;base64,AA==)',
+              {{weight:'700',unicodeRange:'U+0041'}});
+            bold.loaded.catch(()=>{{}});
+            document.fonts.add(normal);document.fonts.add(bold);
+            globalThis.queryResults=[document.fonts.check('16px RangeWeight','A')];
+            document.fonts.load('16px RangeWeight','A').then(
+              faces=>queryResults.push(faces.length,bold.status),e=>queryResults.push(e.name));
+        "#,
+            url.split_once(',').unwrap().1
+        ))
+        .unwrap();
+        assert_eq!(
+            vm.eval_json("JSON.stringify(queryResults)").unwrap(),
+            r#"[true,0,"unloaded"]"#
+        );
+        vm.eval_json(
+            r#"
+            globalThis.writes=[];
+            normal.unicodeRange='U+0041';
+            writes.push(document.fonts.check('16px RangeWeight','A'));
+            bold.weight='400';
+            writes.push(document.fonts.check('16px RangeWeight','A'));
+            bold.weight='700';
+            writes.push(document.fonts.check('16px RangeWeight','A'));
+            writes.push(document.fonts.check('bolder 16px RangeWeight','A'));
+        "#,
+        )
+        .unwrap();
+        assert_eq!(
+            vm.eval_json("JSON.stringify(writes)").unwrap(),
+            "[true,false,true,false]"
+        );
+
+        vm.close().unwrap();
+    }
+
+    #[test]
+    fn font_set_queries_match_unicode_scalars_and_preserve_family_list_order() {
+        let mut vm = new_storage_test_vm("https://font-query-scalars.test/");
+        let url = fixture_font_url();
+        vm.eval_json(&format!(
+            r#"
+            const bytes=Uint8Array.from(atob('{}'),c=>c.charCodeAt(0));
+            globalThis.first=new FontFace('FirstQueryFamily',bytes);
+            globalThis.second=new FontFace('SecondQueryFamily',bytes);
+            const emoji=new FontFace('EmojiQueryFamily','url(data:font/ttf;base64,AA==)',
+              {{unicodeRange:'U+1F600'}});
+            emoji.loaded.catch(()=>{{}});
+            document.fonts.add(first);document.fonts.add(second);document.fonts.add(emoji);
+            globalThis.queryResults=[document.fonts.check('16px EmojiQueryFamily','😁'),
+              document.fonts.check('16px EmojiQueryFamily','😀')];
+            document.fonts.load('16px SecondQueryFamily, FirstQueryFamily','A').then(
+              faces=>queryResults.push(faces.length,faces[0]===second,faces[1]===first));
+        "#,
+            url.split_once(',').unwrap().1
+        ))
+        .unwrap();
+        assert_eq!(
+            vm.eval_json("JSON.stringify(queryResults)").unwrap(),
+            "[true,false,2,true,true]"
+        );
+
+        vm.close().unwrap();
+    }
+}
+
+mod browser_api_fonts_promises {
+    use super::*;
+
+    #[test]
+    fn loaded_font_face_promise_can_be_observed_after_native_completion() {
+        let mut vm = new_storage_test_vm("https://font-promises.test/");
+        let data = fixture_font_url().split_once(',').unwrap().1.to_owned();
+        vm.eval_json(&format!(
+            r#"
+    globalThis.face = new FontFace('Binary', Uint8Array.from(atob('{data}'), c => c.charCodeAt(0)));
+    globalThis.result = [];
+    face.loaded.then(value => result.push(value === face, face.load() === face.loaded));
+    "#
+        ))
+        .unwrap();
+        assert_eq!(
+            vm.eval_json("JSON.stringify(result)").unwrap(),
+            "[true,true]"
+        );
+
+        vm.close().unwrap();
+    }
+}

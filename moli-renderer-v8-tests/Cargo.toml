@@ -17,6 +17,7 @@ wpt-extensions = ["moli-renderer-v8/wpt-extensions"]
 moli-renderer-v8 = { path = "../moli-renderer-v8", default-features = false, features = ["test-support"] }
 
 [dev-dependencies]
+base64 = "0.22"
 serde_json = { version = "1.0.145", features = ["raw_value"] }
 trybuild = "1.0.114"
 
