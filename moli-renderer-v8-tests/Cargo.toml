@@ -28,5 +28,9 @@ path = "tests/facade_contract.rs"
 name = "script-vm-web-api"
 path = "tests/script_vm_web_api.rs"
 
+[[test]]
+name = "script-vm-dom-io"
+path = "tests/script_vm_dom_io.rs"
+
 [lints]
 workspace = true

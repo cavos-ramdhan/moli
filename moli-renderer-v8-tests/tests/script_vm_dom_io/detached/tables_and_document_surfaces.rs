@@ -5,7 +5,7 @@ fn table_cell_legacy_accessors_use_owner_prototype() {
     let mut vm = new_storage_test_vm("https://table-cell-legacy-prototype.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -89,6 +89,7 @@ fn table_cell_legacy_accessors_use_owner_prototype() {
         .expect("table cell legacy prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -96,7 +97,7 @@ fn detached_table_structural_accessors_use_owner_prototypes() {
     let mut vm = new_storage_test_vm("https://detached-table-structural-prototypes.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -194,6 +195,7 @@ fn detached_table_structural_accessors_use_owner_prototypes() {
         .expect("detached table structural owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -201,7 +203,7 @@ fn detached_html_table_structural_members_reject_incompatible_receivers() {
     let mut vm = new_storage_test_vm("https://detached-table-receiver-brand.test/base/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -323,6 +325,7 @@ fn detached_html_table_structural_members_reject_incompatible_receivers() {
         .expect("detached HTML table structural receiver brand checks should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -330,7 +333,7 @@ fn table_legacy_alignment_accessors_use_owner_prototypes() {
     let mut vm = new_storage_test_vm("https://table-legacy-alignment-prototype.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -444,6 +447,7 @@ fn table_legacy_alignment_accessors_use_owner_prototypes() {
         .expect("table legacy alignment prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -451,7 +455,7 @@ fn legacy_align_accessor_uses_owner_prototypes() {
     let mut vm = new_storage_test_vm("https://legacy-align-prototype.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -540,6 +544,7 @@ fn legacy_align_accessor_uses_owner_prototypes() {
         .expect("legacy align prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -547,7 +552,7 @@ fn detached_element_names_use_element_prototype_accessors() {
     let mut vm = new_storage_test_vm("https://detached-element-names-prototype.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const htmlDoc = document.implementation.createHTMLDocument("");
@@ -602,6 +607,7 @@ fn detached_element_names_use_element_prototype_accessors() {
         result,
         "true:function:true:true:true|true:function:true:true:true|true:function:true:true:true|true:function:true:true:true||tagName:false,localName:false,namespaceURI:false,prefix:false|tagName:false,localName:false,namespaceURI:false,prefix:false|tagName:false,localName:false,namespaceURI:false,prefix:false|tagName:false,localName:false,namespaceURI:false,prefix:false|tagName:false,localName:false,namespaceURI:false,prefix:false||DIV,div,http://www.w3.org/1999/xhtml,|svg:g,g,http://www.w3.org/2000/svg,svg|p:item,item,urn:item,p|SECTION,section,http://www.w3.org/1999/xhtml,|q:live,live,urn:live,q||true,true,true,true||tagName:false,localName:false,namespaceURI:false,prefix:false"
     );
+    vm.close().unwrap();
 }
 
 #[test]
@@ -609,7 +615,7 @@ fn detached_element_declared_prototype_members_are_not_public_own_properties() {
     let mut vm = new_storage_test_vm("https://detached-element-own-property-audit.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -680,6 +686,7 @@ fn detached_element_declared_prototype_members_are_not_public_own_properties() {
         .expect("detached element own-property audit should evaluate");
 
     assert_eq!(result, "ok:120");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -687,7 +694,7 @@ fn legacy_dimension_accessors_use_owner_prototypes() {
     let mut vm = new_storage_test_vm("https://legacy-dimensions-prototype.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -774,6 +781,7 @@ fn legacy_dimension_accessors_use_owner_prototypes() {
         .expect("legacy dimension owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -781,7 +789,7 @@ fn detached_reflected_element_attributes_use_owner_prototype_accessors() {
     let mut vm = new_storage_test_vm("https://detached-reflected-prototype.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -925,6 +933,7 @@ fn detached_reflected_element_attributes_use_owner_prototype_accessors() {
         .expect("detached reflected attribute prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -932,7 +941,7 @@ fn aria_nullable_dom_string_reflection_removes_content_attributes() {
     let mut vm = new_storage_test_vm("https://aria-nullable-reflection.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -1002,6 +1011,7 @@ fn aria_nullable_dom_string_reflection_removes_content_attributes() {
         .expect("nullable ARIA DOMString reflection probe should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1009,7 +1019,7 @@ fn detached_global_html_attributes_use_html_element_prototype_accessors() {
     let mut vm = new_storage_test_vm("https://detached-global-html-attributes.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -1132,6 +1142,7 @@ fn detached_global_html_attributes_use_html_element_prototype_accessors() {
         .expect("detached global HTML attribute prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1139,7 +1150,7 @@ fn specialized_url_surfaces_use_owner_prototype_accessors() {
     let mut vm = new_storage_test_vm("https://specialized-url-prototype.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -1260,6 +1271,7 @@ fn specialized_url_surfaces_use_owner_prototype_accessors() {
         .expect("specialized URL prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1267,7 +1279,7 @@ fn detached_shadow_root_surface_uses_shadow_root_prototype() {
     let mut vm = new_storage_test_vm("https://detached-shadow-root-prototype.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -1385,6 +1397,7 @@ fn detached_shadow_root_surface_uses_shadow_root_prototype() {
         .expect("detached ShadowRoot prototype surface should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1392,7 +1405,7 @@ fn detached_slot_brand_checks_accept_standard_prototype_methods() {
     let mut vm = new_storage_test_vm("https://detached-slot-brand-check.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -1474,6 +1487,7 @@ fn detached_slot_brand_checks_accept_standard_prototype_methods() {
         .expect("detached slot prototype brand checks should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1481,7 +1495,7 @@ fn detached_document_view_uses_document_prototype_accessors() {
     let mut vm = new_storage_test_vm("https://detached-document-view-prototype.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const docs = [
@@ -1531,4 +1545,5 @@ fn detached_document_view_uses_document_prototype_accessors() {
         result,
         "true:function:true:true:true||true||true,undefined,false,false,false,false|true,undefined,false,false,false,false|true,undefined,false,false,false,false||true||true||true||undefined||false||false"
     );
+    vm.close().unwrap();
 }

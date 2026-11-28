@@ -3,7 +3,7 @@ use url::Url;
 use super::FixtureError;
 use crate::{
     JsRuntime, JsRuntimeOwner,
-    dom::native::DomHost,
+    dom::native::{DomHost, NativeDom},
     page_task_queue::PageTaskQueueTestHarness,
     script_vm::{ScriptVmDefaultWorldBootstrap, StandaloneScriptVmHarness},
 };
@@ -20,18 +20,27 @@ impl ScriptVmFixture {
     }
 
     pub fn new_html_at(url: &str, markup: &str) -> Result<Self, FixtureError> {
-        let js_runtime = JsRuntime::initialize();
-        let baseline_live_isolates = js_runtime
-            .document_isolate_accounting_for_diagnostics()
-            .live;
         let document = moli_parser::HtmlParser::SCRIPTING_ENABLED.parse(
             Url::parse(url).map_err(FixtureError::from_display)?,
             markup.to_owned(),
         );
+        Self::from_dom_host(DomHost::from_dom(document))
+    }
+
+    pub fn new_empty_document_at(url: &str) -> Result<Self, FixtureError> {
+        let document = NativeDom::new(Url::parse(url).map_err(FixtureError::from_display)?);
+        Self::from_dom_host(DomHost::from_dom(document))
+    }
+
+    fn from_dom_host(dom_host: DomHost) -> Result<Self, FixtureError> {
+        let js_runtime = JsRuntime::initialize();
+        let baseline_live_isolates = js_runtime
+            .document_isolate_accounting_for_diagnostics()
+            .live;
         let queue = PageTaskQueueTestHarness::new();
         let residence = queue.residence();
         let mut harness = ScriptVmDefaultWorldBootstrap::standalone_from_dom_host_for_test(
-            DomHost::from_dom(document),
+            dom_host,
             queue.owner_attached_runtime_page_task_sender_for_test(),
             queue.parser_boundary_sender(),
         )

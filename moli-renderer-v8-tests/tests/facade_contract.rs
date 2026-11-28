@@ -52,6 +52,21 @@ fn caller_selected_origin_supports_crypto_and_storage() {
 }
 
 #[test]
+fn empty_document_fixture_preserves_native_dom_shape_and_closes() {
+    let mut fixture =
+        ScriptVmFixture::new_empty_document_at("https://detached.example/path").unwrap();
+
+    assert_eq!(
+        fixture
+            .eval_json("JSON.stringify([location.href, document.documentElement, document.body])",)
+            .unwrap(),
+        r#"["https://detached.example/path",null,null]"#
+    );
+
+    fixture.close().unwrap();
+}
+
+#[test]
 fn facade_fields_stay_private() {
     let cases = trybuild::TestCases::new();
     cases.compile_fail("tests/ui/private_fields.rs");

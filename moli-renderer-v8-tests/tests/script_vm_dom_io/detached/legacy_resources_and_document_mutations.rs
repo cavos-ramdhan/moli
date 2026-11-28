@@ -5,7 +5,7 @@ fn detached_marquee_numeric_attributes_follow_legacy_reflection() {
     let mut vm = new_storage_test_vm("https://detached-marquee-numeric.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r##"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -84,6 +84,7 @@ fn detached_marquee_numeric_attributes_follow_legacy_reflection() {
         .expect("detached marquee numeric reflection should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -91,7 +92,7 @@ fn detached_body_legacy_accessors_use_owner_prototype() {
     let mut vm = new_storage_test_vm("https://detached-body-legacy-prototype.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -173,6 +174,7 @@ fn detached_body_legacy_accessors_use_owner_prototype() {
         .expect("detached body legacy owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -180,7 +182,7 @@ fn detached_global_event_handler_accessors_use_owner_prototypes() {
     let mut vm = new_storage_test_vm("https://detached-global-event-handlers.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -243,6 +245,7 @@ fn detached_global_event_handler_accessors_use_owner_prototypes() {
         .expect("detached global event handler owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -250,7 +253,7 @@ fn detached_media_accessors_use_owner_prototypes() {
     let mut vm = new_storage_test_vm("https://detached-media-prototypes.test/base/page.html");
 
     let result = vm
-        .eval(
+        .eval_json(
             r##"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -304,6 +307,7 @@ fn detached_media_accessors_use_owner_prototypes() {
         .expect("detached media owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -311,7 +315,7 @@ fn detached_html_media_element_accessors_use_owner_prototypes() {
     let mut vm = new_storage_test_vm("https://detached-html-media-element-prototypes.test/base/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r##"
 (() => {
   const assert = (condition, message) => {
@@ -437,6 +441,7 @@ fn detached_html_media_element_accessors_use_owner_prototypes() {
         .expect("detached HTML media element owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -444,7 +449,7 @@ fn detached_html_media_element_accessors_reject_incompatible_receivers() {
     let mut vm = new_storage_test_vm("https://detached-media-receiver-brand.test/base/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r##"
 (() => {
   const assert = (condition, message) => {
@@ -551,6 +556,7 @@ fn detached_html_media_element_accessors_reject_incompatible_receivers() {
         .expect("detached HTML media element receiver brand checks should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -558,7 +564,7 @@ fn detached_text_reflection_uses_owner_prototypes() {
     let mut vm = new_storage_test_vm("https://detached-text-reflection.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -600,6 +606,7 @@ fn detached_text_reflection_uses_owner_prototypes() {
         .expect("detached text reflection prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -607,7 +614,7 @@ fn detached_specialized_url_resource_properties_use_owner_prototypes() {
     let mut vm = new_storage_test_vm("https://detached-specialized-url-resource.test/page.html");
 
     let result = vm
-        .eval(
+        .eval_json(
             r##"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -737,6 +744,7 @@ fn detached_specialized_url_resource_properties_use_owner_prototypes() {
         .expect("detached specialized URL/resource prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -744,7 +752,7 @@ fn hyperlink_stringifiers_use_native_href_and_enforce_owner_brand() {
     let mut vm = new_storage_test_vm("https://hyperlink-stringifier.test/base/page.html");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -798,6 +806,7 @@ fn hyperlink_stringifiers_use_native_href_and_enforce_owner_brand() {
         .expect("hyperlink stringifiers should enforce their owner interface");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -805,7 +814,7 @@ fn detached_canvas_image_state_accessors_use_owner_prototypes() {
     let mut vm = new_storage_test_vm("https://detached-canvas-image-resource.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -903,6 +912,7 @@ fn detached_canvas_image_state_accessors_use_owner_prototypes() {
         .expect("canvas and image state prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -910,7 +920,7 @@ fn detached_resource_template_accessors_use_owner_prototypes() {
     let mut vm = new_storage_test_vm("https://detached-resource-template.test/base/page.html");
 
     let result = vm
-        .eval(
+        .eval_json(
             r##"
 (() => {
   const assert = (condition, message) => {
@@ -1072,6 +1082,7 @@ fn detached_resource_template_accessors_use_owner_prototypes() {
         .expect("detached resource template owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1079,7 +1090,7 @@ fn detached_node_tree_accessors_use_standard_prototypes() {
     let mut vm = new_storage_test_vm("https://detached-node-tree-accessors.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r##"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -1203,6 +1214,7 @@ fn detached_node_tree_accessors_use_standard_prototypes() {
         .expect("detached Node and DOM mixin prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1210,7 +1222,7 @@ fn detached_pointer_capture_methods_use_element_prototype_no_frame_behavior() {
     let mut vm = new_storage_test_vm("https://detached-pointer-capture.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -1265,6 +1277,7 @@ fn detached_pointer_capture_methods_use_element_prototype_no_frame_behavior() {
         result,
         "OK:undefined|OK:undefined|OK:false|OK:undefined|OK:undefined|OK:false"
     );
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1272,7 +1285,7 @@ fn detached_label_accessors_use_html_label_element_prototype() {
     let mut vm = new_storage_test_vm("https://detached-label-accessors.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -1333,13 +1346,14 @@ fn detached_label_accessors_use_html_label_element_prototype() {
         .expect("detached label prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
 fn detached_document_title_getter_and_setter_walk_full_tree() {
     let mut vm = new_storage_test_vm("https://detached-title.test/");
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   // createHTMLDocument flows through the detached_surface accessor path that
@@ -1376,6 +1390,7 @@ fn detached_document_title_getter_and_setter_walk_full_tree() {
         result,
         "initial=ORIG|updated=UPDATED|headStillWins=UPDATED|replacedBody=REPLACED_BODY|afterHeadGone="
     );
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1383,7 +1398,7 @@ fn detached_native_remove_dispatches_through_runtime_pipeline() {
     let mut vm = new_storage_test_vm("https://detached-remove-runtime-pipeline.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -1413,6 +1428,7 @@ fn detached_native_remove_dispatches_through_runtime_pipeline() {
         .expect("detached native remove runtime pipeline timing should evaluate");
 
     assert_eq!(result, r#"["false:true:0"]|true|0"#);
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1420,7 +1436,7 @@ fn detached_document_state_accessors_preserve_prototype_and_location_placement()
     let mut vm = new_storage_test_vm("https://detached-document-state-accessors.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const parser = new DOMParser();
@@ -1541,6 +1557,7 @@ fn detached_document_state_accessors_preserve_prototype_and_location_placement()
             "false,false,false,false,false,false,false,false,true,true,true,true"
         )
     );
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1548,7 +1565,7 @@ fn detached_document_creation_brand_checks_accept_standard_prototype_methods() {
     let mut vm = new_storage_test_vm("https://detached-document-creation-brand-check.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const parser = new DOMParser();
@@ -1642,4 +1659,5 @@ fn detached_document_creation_brand_checks_accept_standard_prototype_methods() {
         result,
         r#"{"htmlElement":"true,SECTION,true,false","htmlElementNs":"true,x,article,http://www.w3.org/1999/xhtml","xmlElement":"true,Mixed,null","xmlElementNs":"true,p,item,urn:test","characterNodes":"true,txt,true,note,true,2,true,pi","attrs":"true,data-x,true,p,flag,urn:test","importAdopt":"true,p,item,true,true","documentOwn":"false,false,false,false,false"}"#
     );
+    vm.close().unwrap();
 }

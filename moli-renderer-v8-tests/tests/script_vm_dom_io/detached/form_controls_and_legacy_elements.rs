@@ -5,7 +5,7 @@ fn detached_input_submitter_override_accessors_reject_incompatible_receivers() {
     let mut vm = new_storage_test_vm("https://detached-input-submit-overrides-brand.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -46,6 +46,7 @@ fn detached_input_submitter_override_accessors_reject_incompatible_receivers() {
         .expect("detached input submitter override receiver checks should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -53,7 +54,7 @@ fn detached_input_reflected_accessors_reject_incompatible_receivers() {
     let mut vm = new_storage_test_vm("https://detached-input-reflected-brand.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -116,6 +117,7 @@ fn detached_input_reflected_accessors_reject_incompatible_receivers() {
         .expect("detached input reflected receiver checks should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -123,7 +125,7 @@ fn detached_simple_control_accessors_use_owner_prototypes() {
     let mut vm = new_storage_test_vm("https://detached-simple-control-prototypes.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r##"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -224,6 +226,7 @@ fn detached_simple_control_accessors_use_owner_prototypes() {
         .expect("detached simple control owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -231,7 +234,7 @@ fn detached_simple_control_accessors_reject_incompatible_receivers() {
     let mut vm = new_storage_test_vm("https://detached-simple-control-receiver-brand.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -328,6 +331,7 @@ fn detached_simple_control_accessors_reject_incompatible_receivers() {
         .expect("detached simple control receiver checks should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -335,7 +339,7 @@ fn detached_popover_accessor_uses_html_element_prototype() {
     let mut vm = new_storage_test_vm("https://detached-popover-prototype.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -380,6 +384,7 @@ fn detached_popover_accessor_uses_html_element_prototype() {
         .expect("detached popover prototype accessor should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -387,7 +392,7 @@ fn detached_popover_methods_use_html_element_prototype_brand_checks() {
     let mut vm = new_storage_test_vm("https://detached-popover-methods.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const own = (object, name) => Object.prototype.hasOwnProperty.call(object, name);
@@ -455,6 +460,7 @@ fn detached_popover_methods_use_html_element_prototype_brand_checks() {
         result,
         r#"{"shapes":"true:function:0:true:true|true:function:0:true:true|true:function:0:true:true","own":"false,false,false","elementOwn":"false,false,false","svgTypes":"undefined,undefined,undefined","direct":"ERR:NotSupportedError:9|ERR:InvalidStateError:11|ERR:InvalidStateError:11|ERR:InvalidStateError:11","prototype":"ERR:NotSupportedError:9|ERR:InvalidStateError:11|ERR:InvalidStateError:11|ERR:InvalidStateError:11"}"#
     );
+    vm.close().unwrap();
 }
 
 #[test]
@@ -463,7 +469,7 @@ fn detached_button_and_textarea_accessors_use_owner_prototypes() {
         new_storage_test_vm("https://detached-button-textarea-prototypes.test/base/page.html");
 
     let result = vm
-        .eval(
+        .eval_json(
             r##"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -613,6 +619,7 @@ fn detached_button_and_textarea_accessors_use_owner_prototypes() {
         .expect("detached button/textarea owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -620,7 +627,7 @@ fn detached_button_submitter_override_accessors_reject_incompatible_receivers() 
     let mut vm = new_storage_test_vm("https://detached-button-submit-overrides-brand.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -661,6 +668,7 @@ fn detached_button_submitter_override_accessors_reject_incompatible_receivers() 
         .expect("detached button submitter override receiver checks should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -668,7 +676,7 @@ fn detached_button_reflected_accessors_reject_incompatible_receivers() {
     let mut vm = new_storage_test_vm("https://detached-button-reflected-brand.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -716,6 +724,7 @@ fn detached_button_reflected_accessors_reject_incompatible_receivers() {
         .expect("detached button reflected receiver checks should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -723,7 +732,7 @@ fn detached_textarea_reflected_accessors_reject_incompatible_receivers() {
     let mut vm = new_storage_test_vm("https://detached-textarea-reflected-brand.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -797,6 +806,7 @@ fn detached_textarea_reflected_accessors_reject_incompatible_receivers() {
         .expect("detached textarea reflected receiver checks should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -805,7 +815,7 @@ fn detached_object_param_and_data_accessors_use_owner_prototypes() {
         new_storage_test_vm("https://detached-object-param-data-prototypes.test/page.html");
 
     let result = vm
-        .eval(
+        .eval_json(
             r##"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -932,6 +942,7 @@ fn detached_object_param_and_data_accessors_use_owner_prototypes() {
         .expect("detached object/param/data owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -939,7 +950,7 @@ fn detached_html_media_quote_mod_time_accessors_use_owner_prototypes() {
     let mut vm = new_storage_test_vm("https://detached-html-media-quote-mod-time.test/page.html");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -1055,6 +1066,7 @@ fn detached_html_media_quote_mod_time_accessors_use_owner_prototypes() {
         .expect("detached HTML/media/quote/mod/time owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1062,7 +1074,7 @@ fn detached_label_accessors_use_owner_prototypes() {
     let mut vm = new_storage_test_vm("https://detached-label-owner-prototypes.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -1125,6 +1137,7 @@ fn detached_label_accessors_use_owner_prototypes() {
         .expect("detached label owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1132,7 +1145,7 @@ fn detached_simple_structural_accessors_use_owner_prototypes() {
     let mut vm = new_storage_test_vm("https://detached-simple-structural-owner-prototypes.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -1247,6 +1260,7 @@ fn detached_simple_structural_accessors_use_owner_prototypes() {
         .expect("detached simple structural owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1254,7 +1268,7 @@ fn detached_simple_specialized_accessors_reject_incompatible_receivers() {
     let mut vm = new_storage_test_vm("https://detached-simple-specialized-receiver-brand.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -1321,6 +1335,7 @@ fn detached_simple_specialized_accessors_reject_incompatible_receivers() {
         .expect("detached simple specialized receiver brand checks should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1328,7 +1343,7 @@ fn detached_frame_legacy_accessors_use_owner_prototypes() {
     let mut vm = new_storage_test_vm("https://detached-frame-legacy-prototypes.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -1404,6 +1419,7 @@ fn detached_frame_legacy_accessors_use_owner_prototypes() {
         .expect("detached frame legacy owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1411,7 +1427,7 @@ fn detached_obsolete_element_reflectors_use_owner_prototypes() {
     let mut vm = new_storage_test_vm("https://detached-obsolete-reflectors.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -1486,6 +1502,7 @@ fn detached_obsolete_element_reflectors_use_owner_prototypes() {
         .expect("detached obsolete element reflectors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1494,7 +1511,7 @@ fn detached_resource_legacy_accessors_use_owner_prototypes() {
         new_storage_test_vm("https://detached-resource-legacy-prototypes.test/base/page.html");
 
     let result = vm
-        .eval(
+        .eval_json(
             r##"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -1585,6 +1602,7 @@ fn detached_resource_legacy_accessors_use_owner_prototypes() {
         .expect("detached resource legacy owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1592,7 +1610,7 @@ fn detached_legacy_dimension_and_color_accessors_use_owner_prototypes() {
     let mut vm = new_storage_test_vm("https://detached-legacy-dimension-color-prototypes.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r##"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -1708,4 +1726,5 @@ fn detached_legacy_dimension_and_color_accessors_use_owner_prototypes() {
         .expect("detached legacy dimension and color owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }

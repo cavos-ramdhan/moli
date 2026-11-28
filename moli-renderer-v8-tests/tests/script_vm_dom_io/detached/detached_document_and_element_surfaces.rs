@@ -3,13 +3,14 @@ use super::*;
 #[test]
 fn detached_document_shallow_clones_are_empty_and_accept_a_new_root() {
     let mut vm = new_storage_test_vm("https://document-shallow-clone.test/");
-    let fixture = include_str!("../../../../../tests/fixtures/document-shallow-clone.js");
+    let fixture = include_str!("../fixtures/document-shallow-clone.js");
     let result = vm
-        .eval(&format!("JSON.stringify({fixture})"))
+        .eval_json(&format!("JSON.stringify({fixture})"))
         .expect("Document shallow clone probe should evaluate");
     let result: serde_json::Value = serde_json::from_str(&result).unwrap();
     assert_eq!(result["failures"], serde_json::json!([]), "{result}");
     assert_eq!(result["checks"], 273);
+    vm.close().unwrap();
 }
 
 #[test]
@@ -17,7 +18,7 @@ fn detached_domparser_parses_noscript_with_scripting_disabled() {
     let mut vm = new_storage_test_vm("https://detached-domparser-noscript.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const doc = new DOMParser().parseFromString(
@@ -59,6 +60,7 @@ fn detached_domparser_parses_noscript_with_scripting_disabled() {
             "<noscript>&lt;em&gt;fallback&amp;&lt;/em&gt;</noscript>"
         )
     );
+    vm.close().unwrap();
 }
 
 #[test]
@@ -66,7 +68,7 @@ fn template_contents_serialize_noscript_with_the_inert_node_document() {
     let mut vm = new_storage_test_vm("https://template-noscript-serialization.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const template = document.createElement("template");
@@ -100,6 +102,7 @@ fn template_contents_serialize_noscript_with_the_inert_node_document() {
             "&lt;em&gt;fallback&amp;&lt;/em&gt;|true|false"
         )
     );
+    vm.close().unwrap();
 }
 
 #[test]
@@ -107,7 +110,7 @@ fn detached_document_write_preserves_existing_noscript_text() {
     let mut vm = new_storage_test_vm("https://detached-write-noscript-serialization.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -135,6 +138,7 @@ fn detached_document_write_preserves_existing_noscript_text() {
             "true|&lt;em&gt;fallback&amp;&lt;/em&gt;|true|span"
         )
     );
+    vm.close().unwrap();
 }
 
 #[test]
@@ -142,7 +146,7 @@ fn obsolete_document_and_window_event_methods_are_branded_noops() {
     let mut vm = new_storage_test_vm("https://obsolete-noop-methods.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const html = document.implementation.createHTMLDocument("");
@@ -198,6 +202,7 @@ fn obsolete_document_and_window_event_methods_are_branded_noops() {
         result,
         "function:clear:0:true:true:true|undefined|undefined|undefined|TypeError|function:captureEvents:0:true:true:true|undefined|undefined|undefined|TypeError|function:releaseEvents:0:true:true:true|undefined|undefined|undefined|TypeError|function:captureEvents:0:true:true:true|undefined|TypeError|TypeError|TypeError|function:releaseEvents:0:true:true:true|undefined|TypeError|TypeError|TypeError|true|true"
     );
+    vm.close().unwrap();
 }
 
 #[test]
@@ -205,7 +210,7 @@ fn detached_domparser_query_and_element_collections_use_native_handles() {
     let mut vm = new_storage_test_vm("https://detached-domparser-query.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r##"
 (() => {
   const doc = new DOMParser().parseFromString(
@@ -236,6 +241,7 @@ fn detached_domparser_query_and_element_collections_use_native_handles() {
         result,
         r#"{"host":true,"queryIsHost":true,"paragraphsType":"[object HTMLCollection]","paragraphsLength":2,"allLength":3,"classType":"[object HTMLCollection]","classLength":1,"classIsSecond":true}"#
     );
+    vm.close().unwrap();
 }
 
 #[test]
@@ -243,7 +249,7 @@ fn adopted_xml_cdata_uses_html_fragment_serialization() {
     let mut vm = new_storage_test_vm("https://adopted-xml-cdata.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const parsed = new DOMParser().parseFromString(
@@ -271,6 +277,7 @@ fn adopted_xml_cdata_uses_html_fragment_serialization() {
         result,
         r#"{"before":"<svg xmlns=\"http://www.w3.org/2000/svg\"><![CDATA[<img>]]></svg>","after":"<svg xmlns=\"http://www.w3.org/2000/svg\">&lt;img&gt;</svg>","declarationValue":"http://www.w3.org/2000/svg","cdataNodeType":4}"#
     );
+    vm.close().unwrap();
 }
 
 #[test]
@@ -278,7 +285,7 @@ fn detached_query_brand_checks_accept_standard_prototype_methods() {
     let mut vm = new_storage_test_vm("https://detached-query-brand-check.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r##"
 (() => {
   const doc = new DOMParser().parseFromString(
@@ -315,6 +322,7 @@ fn detached_query_brand_checks_accept_standard_prototype_methods() {
         result,
         r#"{"docGetSame":true,"closestSame":true,"querySame":true,"allType":"[object NodeList]","allSame":true,"tagType":"[object HTMLCollection]","tagSame":true,"classType":"[object HTMLCollection]","classSame":true,"docGetOwn":false,"closestOwn":false}"#
     );
+    vm.close().unwrap();
 }
 
 #[test]
@@ -322,7 +330,7 @@ fn detached_insert_adjacent_brand_checks_accept_standard_prototype_methods() {
     let mut vm = new_storage_test_vm("https://detached-insert-adjacent-brand-check.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r##"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -398,6 +406,7 @@ fn detached_insert_adjacent_brand_checks_accept_standard_prototype_methods() {
         result,
         r##"{"returnedSame":true,"order":"b,div,i","hostText":"text","hostChildren":"#text,span,em","htmlSame":true,"elementOwn":false,"textOwn":false,"htmlOwn":false,"owners":"Element,Element,Element","shapes":"true:function:2:true:true:true|true:function:2:true:true:true|true:function:2:true:true:true","looseBefore":"null","documentBefore":"HierarchyRequestError","invalidPosition":"SyntaxError","invalidNode":"TypeError"}"##
     );
+    vm.close().unwrap();
 }
 
 #[test]
@@ -405,7 +414,7 @@ fn detached_attribute_node_brand_checks_accept_standard_prototype_methods() {
     let mut vm = new_storage_test_vm("https://detached-attr-node-brand-check.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -477,6 +486,7 @@ fn detached_attribute_node_brand_checks_accept_standard_prototype_methods() {
         result,
         r#"{"firstNull":true,"secondNull":true,"byNameSame":true,"byNsSame":true,"removedSame":true,"missingAfterRemove":true,"nsStillPresent":true,"getOwn":false,"setOwn":false,"removeOwn":false,"owners":"Element,Element,Element,Element,Element","shapes":"true:function:1:true:true:true|true:function:2:true:true:true|true:function:1:true:true:true|true:function:1:true:true:true|true:function:1:true:true:true"}"#
     );
+    vm.close().unwrap();
 }
 
 #[test]
@@ -484,7 +494,7 @@ fn detached_interaction_brand_checks_accept_standard_prototype_methods() {
     let mut vm = new_storage_test_vm("https://detached-interaction-brand-check.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -569,6 +579,7 @@ fn detached_interaction_brand_checks_accept_standard_prototype_methods() {
         result,
         r#"{"rootType":"[object ShadowRoot]","rootSame":true,"rectType":"[object DOMRect]","rectWidthType":"number","rectsType":"[object DOMRectList]","activeAfterFocus":true,"activeAfterBlur":true,"events":"focus,click,blur","attachOwn":false,"boundingOwn":false,"rectsOwn":false,"focusOwn":false,"blurOwn":false,"clickOwn":false,"elementOwners":"Element,Element,Element,Element,Element,Element,Element,Element","elementShapes":"true:function:1:true:true:true|true:function:0:true:true:true|true:function:0:true:true:true|true:function:1:true:true:true|true:function:1:true:true:true|true:function:1:true:true:true|true:function:2:true:true:true|true:function:1:true:true:true","actionOwners":"HTMLElement,HTMLElement,HTMLElement","actionShapes":"true:function:0:true:true:true|true:function:0:true:true:true|true:function:0:true:true:true"}"#
     );
+    vm.close().unwrap();
 }
 
 #[test]
@@ -576,7 +587,7 @@ fn detached_scroll_offsets_use_element_prototype_accessors_and_methods() {
     let mut vm = new_storage_test_vm("https://detached-scroll-offsets.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -656,6 +667,7 @@ fn detached_scroll_offsets_use_element_prototype_accessors_and_methods() {
         .expect("detached scroll offset prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -663,7 +675,7 @@ fn detached_specialized_method_brand_checks_accept_standard_prototype_methods() 
     let mut vm = new_storage_test_vm("https://detached-specialized-method-brand-check.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const doc = document.implementation.createHTMLDocument("");
@@ -745,6 +757,7 @@ fn detached_specialized_method_brand_checks_accept_standard_prototype_methods() 
         result,
         r#"{"afterStepUp":"3","afterStepDown":"1","invalidCustom":true,"invalidForm":true,"validControl":true,"validForm":true,"submitEvents":"true","textareaValue":"abXYf","textareaSelection":"0,5","pausedAfterPlay":false,"pausedAfterPause":true,"mediaEvents":"play,pause,emptied","inputOwn":false,"textareaOwn":false,"formOwn":false,"mediaOwn":false}"#
     );
+    vm.close().unwrap();
 }
 
 #[test]
@@ -752,7 +765,7 @@ fn detached_element_attribute_methods_parse_webidl_arguments() {
     let mut vm = new_storage_test_vm("https://detached-attribute-webidl.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r##"
 (() => {
   const doc = new DOMParser().parseFromString('<html><body><div></div></body></html>', 'text/html');
@@ -826,6 +839,7 @@ fn detached_element_attribute_methods_parse_webidl_arguments() {
         result,
         "undefined|undefined|true|throw:TypeError|throw:TypeError|throw:TypeError|throw:TypeError|throw:TypeError|false|Element,Element,Element,Element,Element,Element,Element,Element,Element|true:function:1:true:true:true|true:function:2:true:true:true|true:function:0:true:true:true|true:function:1:true:true:true|true:function:2:true:true:true|true:function:2:true:true:true|true:function:3:true:true:true|true:function:1:true:true:true|true:function:2:true:true:true"
     );
+    vm.close().unwrap();
 }
 
 #[test]
@@ -833,7 +847,7 @@ fn detached_element_get_attribute_preserves_empty_string_values() {
     let mut vm = new_storage_test_vm("https://detached-empty-attribute.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r##"
 (() => {
   const createdDocument = document.implementation.createHTMLDocument("");
@@ -865,6 +879,7 @@ fn detached_element_get_attribute_preserves_empty_string_values() {
         .expect("detached empty attribute probe should evaluate");
 
     assert_eq!(result, "true:true:true:true:true|true:true:true:true:true");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -872,7 +887,7 @@ fn detached_element_attribute_name_validation_matches_chromium() {
     let mut vm = new_storage_test_vm("https://detached-attribute-validation.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const doc = new DOMParser().parseFromString('<html><body><div></div></body></html>', 'text/html');
@@ -945,6 +960,7 @@ fn detached_element_attribute_name_validation_matches_chromium() {
         result,
         "true|true|true|throw:InvalidCharacterError,throw:InvalidCharacterError,throw:InvalidCharacterError,throw:InvalidCharacterError,throw:InvalidCharacterError,throw:InvalidCharacterError|throw:InvalidCharacterError,throw:InvalidCharacterError,throw:InvalidCharacterError,throw:InvalidCharacterError,throw:InvalidCharacterError,throw:InvalidCharacterError|undefined:1,undefined:1,undefined:1,undefined:1,undefined:1,undefined:1"
     );
+    vm.close().unwrap();
 }
 
 #[test]
@@ -952,7 +968,7 @@ fn detached_element_outer_text_setter_throws() {
     let mut vm = new_storage_test_vm("https://detached-outer-text.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r##"
 (() => {
   const node = document.createElement("span");
@@ -972,6 +988,7 @@ fn detached_element_outer_text_setter_throws() {
         .expect("detached outerText setter should evaluate");
 
     assert_eq!(result, "NoModificationAllowedError|7|true");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -979,7 +996,7 @@ fn detached_inner_outer_text_use_html_element_prototype_accessors() {
     let mut vm = new_storage_test_vm("https://detached-inner-outer-text-prototype.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r##"
 (() => {
   const assert = (condition, message) => {
@@ -1022,6 +1039,7 @@ fn detached_inner_outer_text_use_html_element_prototype_accessors() {
         .expect("detached innerText/outerText prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1029,7 +1047,7 @@ fn detached_html_serialization_uses_element_prototype_accessors() {
     let mut vm = new_storage_test_vm("https://detached-html-serialization-prototype.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const doc = new DOMParser().parseFromString(
@@ -1080,6 +1098,7 @@ fn detached_html_serialization_uses_element_prototype_accessors() {
         result,
         "true|function|function|true|function|function|false|false|<h1>Title</h1><p><strong>Body</strong></p>|Title||<template><span>inside</span></template><article id=\"done\"><em>Done</em></article>||<span>inside</span>||span||article||<em>Done</em>||false||false"
     );
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1087,7 +1106,7 @@ fn script_inner_html_uses_element_prototype_accessor() {
     let mut vm = new_storage_test_vm("https://script-inner-html-prototype.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -1129,6 +1148,7 @@ fn script_inner_html_uses_element_prototype_accessor() {
         .expect("script innerHTML prototype accessor should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1136,7 +1156,7 @@ fn script_standard_accessors_use_html_script_element_prototype() {
     let mut vm = new_storage_test_vm("https://script-standard-prototype.test/base/page.html");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -1227,6 +1247,7 @@ fn script_standard_accessors_use_html_script_element_prototype() {
         .expect("script standard prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1234,7 +1255,7 @@ fn nonce_mixin_preserves_hidden_values_for_html_svg_and_mathml_elements() {
     let mut vm = new_storage_test_vm("https://nonce-mixin.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const html = document.documentElement || document.appendChild(document.createElement("html"));
@@ -1288,6 +1309,7 @@ fn nonce_mixin_preserves_hidden_values_for_html_svg_and_mathml_elements() {
         .expect("nonce mixin probe should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1295,7 +1317,7 @@ fn referrer_policy_accessors_use_owner_prototypes() {
     let mut vm = new_storage_test_vm("https://referrer-policy-prototypes.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -1351,6 +1373,7 @@ fn referrer_policy_accessors_use_owner_prototypes() {
         .expect("referrerPolicy prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1358,7 +1381,7 @@ fn cross_origin_and_loading_accessors_use_owner_prototypes() {
     let mut vm = new_storage_test_vm("https://cross-origin-loading-prototypes.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -1434,6 +1457,7 @@ fn cross_origin_and_loading_accessors_use_owner_prototypes() {
         .expect("crossOrigin/loading prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1441,7 +1465,7 @@ fn hyperlink_metadata_accessors_use_owner_prototypes() {
     let mut vm = new_storage_test_vm("https://hyperlink-metadata-prototypes.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -1527,6 +1551,7 @@ fn hyperlink_metadata_accessors_use_owner_prototypes() {
         .expect("hyperlink metadata prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1534,7 +1559,7 @@ fn hyperlink_legacy_accessors_use_owner_prototypes() {
     let mut vm = new_storage_test_vm("https://hyperlink-legacy-prototypes.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -1634,6 +1659,7 @@ fn hyperlink_legacy_accessors_use_owner_prototypes() {
         .expect("hyperlink legacy prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1641,7 +1667,7 @@ fn text_legacy_dom_string_reflectors_use_owner_prototypes() {
     let mut vm = new_storage_test_vm("https://text-legacy-dom-string-reflectors.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -1698,6 +1724,7 @@ fn text_legacy_dom_string_reflectors_use_owner_prototypes() {
         .expect("text legacy DOMString reflectors should evaluate");
 
     assert_eq!(result, "ok");
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1705,7 +1732,7 @@ fn domparser_html_preserves_quirks_mode_and_parses_with_scripting_disabled() {
     let mut vm = new_storage_test_vm("https://domparser-html-mode.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const parser = new DOMParser();
@@ -1736,4 +1763,5 @@ fn domparser_html_preserves_quirks_mode_and_parses_with_scripting_disabled() {
         result,
         r#"{"quirks":"BackCompat","standards":"CSS1Compat","noscriptChildren":["first","second"]}"#
     );
+    vm.close().unwrap();
 }
