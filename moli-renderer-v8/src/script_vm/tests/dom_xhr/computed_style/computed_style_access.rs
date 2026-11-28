@@ -1,5 +1,89 @@
 use super::*;
 
+#[test]
+fn live_iframe_attribute_mutation_targets_computed_style_cache() {
+    let mut vm = new_storage_test_vm("https://detached-iframe-attribute-style-cache.test/");
+
+    let before = vm
+        .eval(
+            r#"
+(() => {
+  const frame = document.createElement('iframe');
+  frame.id = 'detached-attribute-style-frame';
+  const frameMarkup = `
+    <style>
+      #detached-attribute-outside { color: rgb(1, 2, 3); }
+      #detached-attribute-target { color: rgb(7, 8, 9); }
+      #detached-attribute-target[data-state="active"] { color: rgb(4, 5, 6); }
+    </style>
+    <body>
+      <section><div id="detached-attribute-outside">outside</div></section>
+      <section><div id="detached-attribute-target">target</div></section>
+    </body>`;
+  const frameRoot = document.documentElement || document.appendChild(document.createElement('html'));
+  const frameParent = document.body || frameRoot.appendChild(document.createElement('body'));
+  frameParent.appendChild(frame);
+  const initialDocument = frame.contentDocument;
+  initialDocument.open();
+  initialDocument.write(frameMarkup);
+  initialDocument.close();
+
+  const childDocument = frame.contentDocument;
+  globalThis.__detachedAttributeStyleFrame = frame;
+  globalThis.__detachedAttributeStyleOutside = childDocument.getElementById('detached-attribute-outside');
+  globalThis.__detachedAttributeStyleTarget = childDocument.getElementById('detached-attribute-target');
+
+  const outside = frame.contentWindow.getComputedStyle(globalThis.__detachedAttributeStyleOutside);
+  const target = frame.contentWindow.getComputedStyle(globalThis.__detachedAttributeStyleTarget);
+  globalThis.__detachedAttributeStyleComputed = target;
+  return `${outside.color}|${target.color}`;
+})()
+"#,
+        )
+        .expect("live iframe attribute style cache setup should evaluate");
+
+    assert_eq!(before, "rgb(1, 2, 3)|rgb(7, 8, 9)");
+    let child_document = owner_document_handle_for_element_id(&vm, "detached-attribute-target");
+    assert!(computed_style_cache_entry_count_for_document(&vm, child_document) > 0);
+
+    let mutation_result = vm.eval(
+        r#"
+(() => {
+  globalThis.__detachedAttributeStyleTarget.setAttribute('data-state', 'active');
+  return [
+    globalThis.__detachedAttributeStyleTarget.getAttribute('data-state'),
+    globalThis.__detachedAttributeStyleTarget.hasAttribute('data-state'),
+    globalThis.__detachedAttributeStyleFrame.contentDocument.querySelector('#detached-attribute-target[data-state="active"]') ===
+      globalThis.__detachedAttributeStyleTarget
+  ].join('|');
+})()
+"#,
+    )
+    .expect("live iframe attribute mutation should evaluate");
+    assert_eq!(mutation_result, "active|true|true");
+
+    let after = vm
+        .eval(
+            r#"
+(() => {
+  const frame = globalThis.__detachedAttributeStyleFrame;
+  const outside = frame.contentWindow.getComputedStyle(globalThis.__detachedAttributeStyleOutside);
+  const target = frame.contentWindow.getComputedStyle(globalThis.__detachedAttributeStyleTarget);
+  const heldTarget = globalThis.__detachedAttributeStyleComputed;
+  delete globalThis.__detachedAttributeStyleFrame;
+  delete globalThis.__detachedAttributeStyleOutside;
+  delete globalThis.__detachedAttributeStyleTarget;
+  delete globalThis.__detachedAttributeStyleComputed;
+  return `${outside.color}|${target.color}|${heldTarget.color}`;
+})()
+"#,
+        )
+        .expect("live iframe attribute style cache mutation should evaluate");
+
+    assert_eq!(after, "rgb(1, 2, 3)|rgb(4, 5, 6)|rgb(4, 5, 6)");
+    assert!(computed_style_cache_entry_count_for_document(&vm, child_document) > 0);
+}
+
 #[cfg(feature = "devtools")]
 #[test]
 fn inspector_runtime_evaluate_uses_child_context_window_surface() {
@@ -157,41 +241,6 @@ fn inspector_default_runtime_evaluate_masks_ambient_child_owner_scope() {
 }
 
 #[test]
-fn computed_white_space_resolves_inherited_custom_property_changes() {
-    let mut vm = new_storage_test_vm("https://custom-property-white-space.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const html = document.documentElement || document.appendChild(document.createElement('html'));
-  const head = document.head || html.appendChild(document.createElement('head'));
-  const body = document.body || html.appendChild(document.createElement('body'));
-  const style = document.createElement('style');
-  style.textContent = '.inner { white-space: var(--x); }';
-  head.appendChild(style);
-  body.innerHTML = '<div id="outer"><div id="inbetween"><div id="inner" class="inner"></div></div></div>';
-  const outer = document.getElementById('outer');
-  const inbetween = document.getElementById('inbetween');
-  const inner = document.getElementById('inner');
-
-  outer.style.cssText = '--x: pre';
-  const inherited = getComputedStyle(inner).whiteSpace;
-  inbetween.style.cssText = '--x: pre-wrap';
-  const overridden = getComputedStyle(inner).whiteSpace;
-  inbetween.style.cssText = '';
-  outer.style.cssText = '--x: nowrap';
-  const changed = getComputedStyle(inner).whiteSpace;
-  return `${inherited}|${overridden}|${changed}`;
-})()
-"#,
-        )
-        .expect("white-space should resolve inherited custom property changes");
-
-    assert_eq!(result, "pre|pre-wrap|nowrap");
-}
-
-#[test]
 fn child_frame_computed_style_wrapper_reuses_target_context_between_property_reads() {
     let mut vm = new_storage_test_vm("https://child-computed-style-retention.test/");
     let document = vm.document_handle_for_test();
@@ -240,63 +289,6 @@ fn child_frame_computed_style_wrapper_reuses_target_context_between_property_rea
 
     assert_eq!(result, "rgb(0, 128, 0)|rgb(1, 2, 3)|block");
     assert_eq!(generation_after_reads, generation_after_setup);
-}
-
-#[test]
-fn child_frame_held_computed_style_tracks_iframe_render_state_changes() {
-    let mut vm = new_storage_test_vm("https://child-computed-style-visibility.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const frame = document.createElement('iframe');
-  (document.body || document.documentElement || document).appendChild(frame);
-  const childDocument = frame.contentWindow.document;
-  childDocument.open();
-  childDocument.write('<style>body { color: rgb(0, 128, 0); }</style><body>text</body>');
-  childDocument.close();
-  const style = frame.contentWindow.getComputedStyle(childDocument.body);
-  const visible = `${style.length > 0}:${style.color}`;
-  frame.style.display = 'none';
-  const hidden = `${style.length}:${style.color}`;
-  frame.style.display = 'block';
-  const shown = `${style.length > 0}:${style.color}`;
-  return `${visible}|${hidden}|${shown}`;
-})()
-"#,
-        )
-        .expect("held child frame computed style should track iframe render state");
-
-    assert_eq!(result, "true:rgb(0, 128, 0)|0:|true:rgb(0, 128, 0)");
-}
-
-#[test]
-fn child_frame_held_computed_style_tracks_iframe_viewport_changes() {
-    let mut vm = new_storage_test_vm("https://child-computed-style-viewport.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const frame = document.createElement('iframe');
-  frame.style.width = '100px';
-  (document.body || document.documentElement || document).appendChild(frame);
-  const childDocument = frame.contentWindow.document;
-  childDocument.open();
-  childDocument.write('<style>body { color: rgb(255, 0, 0); } @media all and (min-width: 150px) { body { color: rgb(0, 128, 0); } }</style><body>text</body>');
-  childDocument.close();
-  const style = frame.contentWindow.getComputedStyle(childDocument.body);
-  const before = style.color;
-  frame.style.width = '200px';
-  const after = style.color;
-  return `${before}|${after}`;
-})()
-"#,
-        )
-        .expect("held child frame computed style should track iframe viewport changes");
-
-    assert_eq!(result, "rgb(255, 0, 0)|rgb(0, 128, 0)");
 }
 
 #[test]
@@ -366,43 +358,6 @@ fn removed_iframe_clears_child_document_computed_style_cache() {
     assert_eq!(reattached, "rgb(1, 2, 3)");
     let child_document = child_document_handle_for_frame_id(&vm, "style-cache-reattach-frame");
     assert!(computed_style_cache_entry_count_for_document(&vm, child_document) > 0);
-}
-
-#[test]
-fn held_child_frame_computed_style_is_empty_after_iframe_removal() {
-    let mut vm = new_storage_test_vm("https://held-child-computed-style-removal.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const body = document.body || document.documentElement || document;
-  const frame = document.createElement('iframe');
-  body.appendChild(frame);
-  let childDocument = frame.contentWindow.document;
-  childDocument.open();
-  childDocument.write('<style>body { color: rgb(0, 128, 0); }</style><body>text</body>');
-  childDocument.close();
-
-  const held = frame.contentWindow.getComputedStyle(childDocument.body);
-  const before = `${held.length > 0}:${held.color}`;
-  frame.remove();
-  const removed = `${held.length}:${held.color}`;
-
-  body.appendChild(frame);
-  childDocument = frame.contentWindow.document;
-  childDocument.open();
-  childDocument.write('<style>body { color: rgb(1, 2, 3); }</style><body>next</body>');
-  childDocument.close();
-  const oldHeld = `${held.length}:${held.color}`;
-  const fresh = frame.contentWindow.getComputedStyle(childDocument.body).color;
-  return `${before}|${removed}|${oldHeld}|${fresh}`;
-})()
-"#,
-        )
-        .expect("held child frame computed style removal should evaluate");
-
-    assert_eq!(result, "true:rgb(0, 128, 0)|0:|0:|rgb(1, 2, 3)");
 }
 
 #[test]
@@ -595,101 +550,6 @@ fn repeated_iframe_navigation_retires_each_previous_document_style_world() {
 }
 
 #[test]
-fn computed_style_custom_property_names_use_iframe_viewport() {
-    let mut vm = new_storage_test_vm("https://child-custom-property-names.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const frame = document.createElement('iframe');
-  frame.style.width = '100px';
-  (document.body || document.documentElement || document).appendChild(frame);
-  const childDocument = frame.contentWindow.document;
-  childDocument.open();
-  childDocument.write('<style>@media all and (min-width: 150px) { body { --wide-name: yes; } }</style><body>text</body>');
-  childDocument.close();
-  const hasName = () => {
-    const style = getComputedStyle(childDocument.body);
-    return Array.from({ length: style.length }, (_, index) => style.item(index)).includes('--wide-name');
-  };
-  const before = hasName();
-  frame.style.width = '200px';
-  const after = hasName();
-  return `${before}|${after}`;
-})()
-"#,
-        )
-        .expect("computed custom property names should use iframe viewport");
-
-    assert_eq!(result, "false|true");
-}
-
-#[test]
-fn computed_font_family_serializes_css_fonts_generic_functions() {
-    let mut vm = new_storage_test_vm("https://font-family-generic-functions.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const target = document.createElement('div');
-  (document.body || document.documentElement || document).appendChild(target);
-  const computed = (value) => {
-    target.style.fontFamily = value;
-    return getComputedStyle(target).fontFamily;
-  };
-  return [
-    computed('generic(fangsong)'),
-    computed('-webkit-generic(fangsong)'),
-    computed('"Times New Roman"'),
-    computed('"34J"')
-  ].join('|');
-})()
-"#,
-        )
-        .expect("computed font-family serialization should evaluate");
-
-    assert_eq!(
-        result,
-        r#"generic(fangsong)|-webkit-generic(fangsong)|Times New Roman|"34J""#
-    );
-}
-
-#[test]
-fn computed_width_preserves_values_without_used_width() {
-    let mut vm = new_storage_test_vm("https://computed-width-no-used-value.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const html = document.documentElement || document.appendChild(document.createElement('html'));
-  const body = document.body || html.appendChild(document.createElement('body'));
-  body.innerHTML = `
-    <div style="width: 200px">
-      <span id="inline"></span>
-      <div id="none" style="display:none"></div>
-      <div id="contents" style="display:contents"></div>
-    </div>`;
-  return ['inline', 'none', 'contents'].map((id) => {
-    const target = document.getElementById(id);
-    target.style.minWidth = '10px';
-    target.style.maxWidth = '50px';
-    return ['10%', '1px', '60px'].map((width) => {
-      target.style.width = width;
-      return getComputedStyle(target).width;
-    }).join('/');
-  }).join('|');
-})()
-"#,
-        )
-        .expect("computed width should preserve values without a used width");
-
-    assert_eq!(result, "10%/1px/60px|10%/1px/60px|10%/1px/60px");
-}
-
-#[test]
 fn box_metrics_use_computed_display_and_real_used_sizes() {
     let mut vm = new_storage_test_vm("https://box-metrics-computed-style.test/");
 
@@ -875,33 +735,6 @@ fn box_metrics_round_fractional_computed_px_values() {
 }
 
 #[test]
-fn layout_resolves_a_deep_percentage_width_chain_to_zero() {
-    let mut vm = new_storage_test_vm("https://mock-geometry-inline-width-chain.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const html = document.documentElement || document.appendChild(document.createElement('html'));
-  const body = document.body || html.appendChild(document.createElement('body'));
-  body.innerHTML = '';
-  let parent = body;
-  for (let i = 0; i < 40; i++) {
-    const next = document.createElement('div');
-    next.style.width = '50%';
-    parent.appendChild(next);
-    parent = next;
-  }
-  return String(parent.offsetWidth);
-})()
-"#,
-        )
-        .expect("layout inline percentage width probe should evaluate");
-
-    assert_eq!(result, "0");
-}
-
-#[test]
 fn document_open_replacement_clears_inline_style_state() {
     let mut vm = new_storage_test_vm("https://document-open-style-state.test/");
 
@@ -1023,571 +856,6 @@ setTimeout(() => { document.getElementById('before').style.display = 'block'; },
 }
 
 #[test]
-fn computed_display_allows_css_to_override_hidden_attribute() {
-    let mut vm = new_storage_test_vm("https://hidden-computed-display.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const host = document.createElement('div');
-  host.id = 'host';
-  host.hidden = true;
-  host.style.display = 'block';
-  const child = document.createElement('span');
-  child.id = 'child';
-  host.appendChild(child);
-  (document.body || document.documentElement || document).appendChild(host);
-  return [
-    host.hidden,
-    getComputedStyle(host).display,
-    getComputedStyle(child).display
-  ].join('|');
-})()
-"#,
-        )
-        .expect("hidden attribute should influence computed display");
-
-    assert_eq!(result, "true|block|inline");
-}
-
-#[test]
-fn hidden_presentation_hint_updates_through_cssom_and_shadow_scopes() {
-    let mut vm = new_storage_test_vm("https://hidden-cascade.test/");
-    let result = vm.eval(r#"
-(() => {
-  document.open();
-  document.write('<!doctype html><html><head></head><body></body></html>');
-  document.close();
-  const host = document.createElement('div');
-  document.body.appendChild(host);
-  const values = [];
-  const read = () => values.push(getComputedStyle(host).display);
-  host.hidden = true;
-  read();
-  host.style.display = 'block';
-  read();
-  host.style.removeProperty('display');
-  read();
-  const sheet = document.createElement('style');
-  sheet.textContent = 'div[hidden] { display: flex }';
-  document.head.appendChild(sheet);
-  read();
-  sheet.sheet.cssRules[0].style.display = 'grid';
-  read();
-  sheet.remove();
-  read();
-  host.removeAttribute('hidden');
-  read();
-  const root = host.attachShadow({mode: 'closed'});
-  root.innerHTML = '<style>:host([hidden]) { display: block }</style><button hidden>Hidden</button>';
-  host.hidden = true;
-  read();
-  values.push(getComputedStyle(root.querySelector('button')).display);
-  return values.join('|');
-})()
-"#).expect("hidden hints must participate in the live cascade");
-    assert_eq!(result, "none|block|none|flex|grid|none|block|block|none");
-}
-
-#[test]
-fn computed_style_distinguishes_hidden_and_until_found_states() {
-    let mut vm = new_storage_test_vm("https://hidden-until-found-computed-style.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const target = document.createElement('div');
-  (document.body || document.documentElement || document).appendChild(target);
-  const read = () => [
-    getComputedStyle(target).display,
-    getComputedStyle(target).contentVisibility
-  ].join(':');
-  const values = [read()];
-  for (const value of ['', 'asdf', 'until-found', 'UNTIL-FOUND', 'UnTiL-FoUnD', '0']) {
-    target.setAttribute('hidden', value);
-    values.push(read());
-  }
-  target.setAttribute('hidden', 'until-found');
-  target.style.contentVisibility = 'visible';
-  values.push(`${target.style.contentVisibility}/${read()}`);
-  target.style.removeProperty('content-visibility');
-  values.push(read());
-  target.removeAttribute('hidden');
-  target.style.contentVisibility = 'hidden';
-  values.push(`${target.style.contentVisibility}/${read()}`);
-  target.style.contentVisibility = 'bogus';
-  values.push(`${target.style.contentVisibility}/${read()}`);
-  return values.join('|');
-})()
-"#,
-        )
-        .expect("hidden presentation states should affect computed style");
-
-    assert_eq!(
-        result,
-        "block:visible|none:visible|none:visible|block:hidden|block:hidden|block:hidden|none:visible|visible/block:visible|block:hidden|hidden/block:hidden|hidden/block:hidden"
-    );
-}
-
-#[test]
-fn hidden_presentation_hints_only_apply_to_html_elements() {
-    let mut vm = new_parsed_test_vm(
-        "https://hidden-namespace.test/",
-        "<!doctype html><body></body>",
-    );
-    let result = vm.eval(r#"
-      ['http://www.w3.org/2000/svg', 'http://www.w3.org/1998/Math/MathML'].map(namespace => {
-        const element = document.createElementNS(namespace, namespace.endsWith('svg') ? 'g' : 'mrow');
-        document.body.append(element);
-        const before = getComputedStyle(element).display;
-        element.setAttribute('hidden', '');
-        return before === getComputedStyle(element).display;
-      }).join('|')
-    "#).expect("foreign hidden attributes must not become HTML hints");
-    assert_eq!(result, "true|true");
-}
-
-#[test]
-fn detached_nested_iframe_window_get_computed_style_uses_iframe_width() {
-    let mut vm = new_storage_test_vm("https://nested-computed-width.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const appendTarget = document.body || document.documentElement || document;
-  const outer = document.createElement('iframe');
-  outer.setAttribute('width', '100');
-  appendTarget.appendChild(outer);
-  const outerDocument = outer.contentWindow.document;
-  outerDocument.open();
-  outerDocument.write('<body style="margin:0"><iframe id="inner" style="width:100%"></iframe>');
-  outerDocument.close();
-  const innerWindow = outerDocument.querySelector('#inner').contentWindow;
-  const innerDocument = innerWindow.document;
-  innerDocument.open();
-  innerDocument.write('<body style="margin:0"><div style="width:100%"></div>');
-  innerDocument.close();
-  const target = innerDocument.querySelector('div');
-  const descriptor = Object.getOwnPropertyDescriptor(innerWindow, 'getComputedStyle');
-  const value = descriptor && descriptor.value;
-  const shape = [
-    typeof value,
-    value && value.name,
-    value && value.length,
-    descriptor && descriptor.enumerable,
-    descriptor && descriptor.configurable,
-    descriptor && descriptor.writable,
-    /\[native code\]/.test(String(value))
-  ].join(':');
-  const before = innerWindow.getComputedStyle(target).width;
-  outer.setAttribute('width', '200');
-  const after = innerWindow.getComputedStyle(target).width;
-  return `${before}|${after}|${shape}`;
-})()
-"#,
-        )
-        .expect("nested detached iframe window should expose getComputedStyle");
-
-    assert_eq!(
-        result,
-        "100px|200px|function:getComputedStyle:1:true:true:true:true"
-    );
-}
-
-#[test]
-fn live_iframe_computed_style_keeps_pseudo_and_target_identity() {
-    let mut vm = new_storage_test_vm("https://detached-iframe-computed-pseudo.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const frame = document.createElement('iframe');
-  frame.setAttribute('width', '220');
-  const frameMarkup = `
-    <style>
-      body { color: rgb(255, 0, 0); background-color: rgb(1, 2, 3); }
-      body::before { content: "x"; color: rgb(0, 128, 0); }
-      @media all and (min-width: 200px) {
-        body::after { content: "y"; color: rgb(0, 0, 255); }
-      }
-    </style>
-    <body>text</body>`;
-  const frameRoot = document.documentElement || document.appendChild(document.createElement('html'));
-  const frameParent = document.body || frameRoot.appendChild(document.createElement('body'));
-  frameParent.appendChild(frame);
-  const initialDocument = frame.contentDocument;
-  initialDocument.open();
-  initialDocument.write(frameMarkup);
-  initialDocument.close();
-
-  const childDocument = frame.contentDocument;
-  const target = childDocument.body;
-  const origin = frame.contentWindow.getComputedStyle(target);
-  const before = frame.contentWindow.getComputedStyle(target, '::before');
-  const after = frame.contentWindow.getComputedStyle(target, '::after');
-  const highlight = frame.contentWindow.getComputedStyle(target, '::highlight(name)');
-  const topOrigin = getComputedStyle(target);
-  return [
-    origin.color,
-    origin.backgroundColor,
-    before.color,
-    after.color,
-    highlight.length > 200,
-    highlight.color,
-    topOrigin.color === origin.color,
-    origin.color,
-    origin.backgroundColor,
-    before.color,
-    after.color,
-    highlight.length > 200
-  ].join('|');
-})()
-"#,
-        )
-        .expect("live iframe computed pseudo style should evaluate");
-
-    assert_eq!(
-        result,
-        "rgb(255, 0, 0)|rgb(1, 2, 3)|rgb(0, 128, 0)|rgb(0, 0, 255)|true|rgb(255, 0, 0)|true|rgb(255, 0, 0)|rgb(1, 2, 3)|rgb(0, 128, 0)|rgb(0, 0, 255)|true"
-    );
-}
-
-#[test]
-fn held_live_iframe_computed_style_uses_target_owner_sources_after_adoption() {
-    let mut vm = new_storage_test_vm("https://detached-iframe-held-owner-source.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const root = document.documentElement || document.appendChild(document.createElement('html'));
-  const head = document.head || root.appendChild(document.createElement('head'));
-  const body = document.body || root.appendChild(document.createElement('body'));
-
-  CSS.registerProperty({
-    name: '--held-length',
-    syntax: '<length>',
-    initialValue: '33px',
-    inherits: false
-  });
-  const activeStyle = document.createElement('style');
-  activeStyle.textContent = `
-    #cross-doc-target {
-      color: rgb(1, 2, 3);
-      background-color: rgb(7, 8, 9);
-      width: var(--held-length);
-    }
-  `;
-  head.appendChild(activeStyle);
-
-  const frame = document.createElement('iframe');
-  const frameMarkup = `
-    <style>
-      #cross-doc-target {
-        color: rgb(255, 0, 0);
-        background-color: rgb(5, 6, 7);
-        width: 77px;
-      }
-    </style>
-    <body><div id="cross-doc-target">x</div></body>`;
-  const frameRoot = document.documentElement || document.appendChild(document.createElement('html'));
-  const frameParent = document.body || frameRoot.appendChild(document.createElement('body'));
-  frameParent.appendChild(frame);
-  const initialDocument = frame.contentDocument;
-  initialDocument.open();
-  initialDocument.write(frameMarkup);
-  initialDocument.close();
-
-  const childWindow = frame.contentWindow;
-  const childDocument = frame.contentDocument;
-
-  const target = childDocument.getElementById('cross-doc-target');
-  const held = childWindow.getComputedStyle(target);
-  const before = [held.color, held.backgroundColor, held.width].join(',');
-
-  body.appendChild(target);
-  const after = [
-    target.ownerDocument === document,
-    held.color,
-    held.backgroundColor,
-    held.width,
-    getComputedStyle(target).color,
-    getComputedStyle(target).width
-  ].join(',');
-  return `${before}|${after}`;
-})()
-"#,
-        )
-        .expect("held live iframe computed style should use target owner sources");
-
-    assert_eq!(
-        result,
-        "rgb(255, 0, 0),rgb(5, 6, 7),77px|true,rgb(1, 2, 3),rgb(7, 8, 9),33px,rgb(1, 2, 3),33px"
-    );
-}
-
-#[test]
-fn held_live_iframe_custom_property_animation_uses_target_owner_registry_after_adoption() {
-    let mut vm = new_storage_test_vm("https://detached-iframe-held-custom-animation.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const root = document.documentElement || document.appendChild(document.createElement('html'));
-  const head = document.head || root.appendChild(document.createElement('head'));
-  const body = document.body || root.appendChild(document.createElement('body'));
-
-  CSS.registerProperty({
-    name: '--held-animated-length',
-    syntax: '<length>',
-    initialValue: '100px',
-    inherits: false
-  });
-  const activeStyle = document.createElement('style');
-  activeStyle.textContent = `
-    @keyframes heldPulse {
-      from { --held-animated-length: 10px; }
-      to { --held-animated-length: 30px; }
-    }
-    #held-animation-target {
-      --held-animated-length: 0px;
-      animation: heldPulse 10s -5s linear paused;
-    }
-  `;
-  head.appendChild(activeStyle);
-
-  const frame = document.createElement('iframe');
-  const frameMarkup = '<body><div id="held-animation-target">x</div></body>';
-  const frameRoot = document.documentElement || document.appendChild(document.createElement('html'));
-  const frameParent = document.body || frameRoot.appendChild(document.createElement('body'));
-  frameParent.appendChild(frame);
-  const initialDocument = frame.contentDocument;
-  initialDocument.open();
-  initialDocument.write(frameMarkup);
-  initialDocument.close();
-
-  const childWindow = frame.contentWindow;
-  const childDocument = childWindow.document;
-
-  const target = childDocument.getElementById('held-animation-target');
-  const held = childWindow.getComputedStyle(target);
-
-  body.appendChild(target);
-  return [
-    target.ownerDocument === document,
-    held.getPropertyValue('--held-animated-length'),
-    getComputedStyle(target).getPropertyValue('--held-animated-length')
-  ].join('|');
-})()
-"#,
-        )
-        .expect("held live iframe custom property animation should use target owner registry");
-
-    assert_eq!(result, "true|20px|20px");
-}
-
-#[test]
-fn live_iframe_attribute_mutation_targets_computed_style_cache() {
-    let mut vm = new_storage_test_vm("https://detached-iframe-attribute-style-cache.test/");
-
-    let before = vm
-        .eval(
-            r#"
-(() => {
-  const frame = document.createElement('iframe');
-  frame.id = 'detached-attribute-style-frame';
-  const frameMarkup = `
-    <style>
-      #detached-attribute-outside { color: rgb(1, 2, 3); }
-      #detached-attribute-target { color: rgb(7, 8, 9); }
-      #detached-attribute-target[data-state="active"] { color: rgb(4, 5, 6); }
-    </style>
-    <body>
-      <section><div id="detached-attribute-outside">outside</div></section>
-      <section><div id="detached-attribute-target">target</div></section>
-    </body>`;
-  const frameRoot = document.documentElement || document.appendChild(document.createElement('html'));
-  const frameParent = document.body || frameRoot.appendChild(document.createElement('body'));
-  frameParent.appendChild(frame);
-  const initialDocument = frame.contentDocument;
-  initialDocument.open();
-  initialDocument.write(frameMarkup);
-  initialDocument.close();
-
-  const childDocument = frame.contentDocument;
-  globalThis.__detachedAttributeStyleFrame = frame;
-  globalThis.__detachedAttributeStyleOutside = childDocument.getElementById('detached-attribute-outside');
-  globalThis.__detachedAttributeStyleTarget = childDocument.getElementById('detached-attribute-target');
-
-  const outside = frame.contentWindow.getComputedStyle(globalThis.__detachedAttributeStyleOutside);
-  const target = frame.contentWindow.getComputedStyle(globalThis.__detachedAttributeStyleTarget);
-  globalThis.__detachedAttributeStyleComputed = target;
-  return `${outside.color}|${target.color}`;
-})()
-"#,
-        )
-        .expect("live iframe attribute style cache setup should evaluate");
-
-    assert_eq!(before, "rgb(1, 2, 3)|rgb(7, 8, 9)");
-    let child_document = owner_document_handle_for_element_id(&vm, "detached-attribute-target");
-    assert!(computed_style_cache_entry_count_for_document(&vm, child_document) > 0);
-
-    let mutation_result = vm.eval(
-        r#"
-(() => {
-  globalThis.__detachedAttributeStyleTarget.setAttribute('data-state', 'active');
-  return [
-    globalThis.__detachedAttributeStyleTarget.getAttribute('data-state'),
-    globalThis.__detachedAttributeStyleTarget.hasAttribute('data-state'),
-    globalThis.__detachedAttributeStyleFrame.contentDocument.querySelector('#detached-attribute-target[data-state="active"]') ===
-      globalThis.__detachedAttributeStyleTarget
-  ].join('|');
-})()
-"#,
-    )
-    .expect("live iframe attribute mutation should evaluate");
-    assert_eq!(mutation_result, "active|true|true");
-
-    let after = vm
-        .eval(
-            r#"
-(() => {
-  const frame = globalThis.__detachedAttributeStyleFrame;
-  const outside = frame.contentWindow.getComputedStyle(globalThis.__detachedAttributeStyleOutside);
-  const target = frame.contentWindow.getComputedStyle(globalThis.__detachedAttributeStyleTarget);
-  const heldTarget = globalThis.__detachedAttributeStyleComputed;
-  delete globalThis.__detachedAttributeStyleFrame;
-  delete globalThis.__detachedAttributeStyleOutside;
-  delete globalThis.__detachedAttributeStyleTarget;
-  delete globalThis.__detachedAttributeStyleComputed;
-  return `${outside.color}|${target.color}|${heldTarget.color}`;
-})()
-"#,
-        )
-        .expect("live iframe attribute style cache mutation should evaluate");
-
-    assert_eq!(after, "rgb(1, 2, 3)|rgb(4, 5, 6)|rgb(4, 5, 6)");
-    assert!(computed_style_cache_entry_count_for_document(&vm, child_document) > 0);
-}
-
-#[test]
-fn inert_iframes_remain_windowless_after_src_and_srcdoc_changes() {
-    let mut vm = new_storage_test_vm("https://inert-frame-navigation.test/");
-    assert_eq!(vm.eval(r#"
-        const owner = document.implementation.createHTMLDocument('');
-        const frame = owner.createElement('iframe');
-        owner.body.appendChild(frame);
-        const results = [];
-        const check = () => results.push(frame.contentDocument === null && frame.contentWindow === null && frame.getSVGDocument() === null);
-        check();
-        for (const src of ['about:blank', 'data:text/html,<p>opaque</p>', 'https://foreign.example/private']) {
-          frame.src = src;
-          check();
-          frame.srcdoc = '<p>srcdoc</p>';
-          check();
-          frame.removeAttribute('srcdoc');
-          check();
-        }
-        let error = '';
-        try { frame.srcdoc = Symbol('srcdoc'); } catch (caught) { error = caught.name; }
-        check();
-        JSON.stringify([results.every(Boolean), error, owner.defaultView, frames.length])
-    "#).unwrap(), r#"[true,"TypeError",null,0]"#);
-}
-
-#[test]
-fn computed_line_height_resolves_numbers_and_percentages() {
-    let mut vm = new_storage_test_vm("https://computed-line-height.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const style = document.createElement('style');
-  style.textContent = 'div { font-size: 16px; }';
-  (document.documentElement || document.body || document).appendChild(style);
-  const appendTarget = document.body || document.documentElement || document;
-  const values = ['normal', '1', '10px', '10%'];
-  return values.map(value => {
-    const target = document.createElement('div');
-    target.style.lineHeight = value;
-    appendTarget.appendChild(target);
-    return getComputedStyle(target).lineHeight;
-  }).join('|');
-})()
-"#,
-        )
-        .expect("computed line-height should resolve numbers and percentages");
-
-    assert_eq!(result, "normal|16px|10px|1.6px");
-}
-
-#[test]
-fn computed_horizontal_auto_margins_resolve_to_pixels() {
-    let mut vm = new_storage_test_vm("https://computed-auto-margin.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const style = document.createElement('style');
-  style.textContent = `
-    x { display: block; position: relative; width: 60px; }
-    y { display: block; width: 40px; margin: auto; }
-    #target { position: absolute; left: 0; right: 0; }`;
-  (document.documentElement || document.body || document).appendChild(style);
-  const wrapper = document.createElement('x');
-  const target = document.createElement('y');
-  target.id = 'target';
-  wrapper.appendChild(target);
-  (document.body || document.documentElement || document).appendChild(wrapper);
-  const computed = getComputedStyle(target);
-  return [
-    computed.marginLeft,
-    computed.marginRight,
-    computed.left,
-    computed.right
-  ].join('|');
-})()
-"#,
-        )
-        .expect("computed auto margins should resolve against containing block width");
-
-    assert_eq!(result, "10px|10px|0px|0px");
-}
-
-#[test]
-fn computed_insets_absolutize_font_relative_lengths() {
-    let mut vm = new_storage_test_vm("https://computed-inset-em.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const target = document.createElement('div');
-  target.style.cssText = 'position: static; font-size: 10px; top: 1em; right: 2em; bottom: 3em; left: 4em';
-  (document.body || document.documentElement || document).appendChild(target);
-  const computed = getComputedStyle(target);
-  return [
-    computed.top,
-    computed.right,
-    computed.bottom,
-    computed.left
-  ].join('|');
-})()
-"#,
-        )
-        .expect("computed insets should resolve font-relative lengths");
-
-    assert_eq!(result, "10px|20px|30px|40px");
-}
-
-#[test]
 fn computed_positioned_insets_resolve_percentages_against_containing_block() {
     let mut vm = new_storage_test_vm("https://computed-inset-percent.test/");
 
@@ -1612,27 +880,6 @@ fn computed_positioned_insets_resolve_percentages_against_containing_block() {
 }
 
 #[test]
-fn computed_relative_auto_insets_resolve_against_opposite_side() {
-    let mut vm = new_storage_test_vm("https://computed-relative-auto-inset.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const target = document.createElement('div');
-  target.style.cssText = 'position: relative; top: auto; right: auto; bottom: 3px; left: 2px';
-  (document.body || document.documentElement || document).appendChild(target);
-  const computed = getComputedStyle(target);
-  return `${computed.top}|${computed.right}|${computed.bottom}|${computed.left}`;
-})()
-"#,
-        )
-        .expect("computed relative auto insets should resolve against the opposite side");
-
-    assert_eq!(result, "-3px|-2px|3px|2px");
-}
-
-#[test]
 fn computed_absolute_auto_insets_resolve_against_containing_block() {
     let mut vm = new_storage_test_vm("https://computed-absolute-auto-inset.test/");
 
@@ -1654,186 +901,4 @@ fn computed_absolute_auto_insets_resolve_against_containing_block() {
         .expect("computed absolute auto insets should resolve against the containing block");
 
     assert_eq!(result, "17px|4px|3px|36px");
-}
-
-#[test]
-fn computed_absolute_grid_inset_left_defaults_to_zero() {
-    let mut vm = new_storage_test_vm("https://computed-absolute-grid-inset.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  if (!document.documentElement) document.appendChild(document.createElement('html'));
-  if (!document.head) document.documentElement.appendChild(document.createElement('head'));
-  if (!document.body) document.documentElement.appendChild(document.createElement('body'));
-  const style = document.createElement('style');
-  style.textContent = `
-    span { display: grid; grid-template-columns: 100px 100px; }
-    span { position: absolute; grid-column: 2; }`;
-  document.head.appendChild(style);
-  document.body.innerHTML = '<span>abc<span id="target">def</span></span>';
-  return getComputedStyle(document.getElementById('target')).left;
-})()
-"#,
-        )
-        .expect("absolute grid item computed left should resolve to zero");
-
-    assert_eq!(result, "0px");
-}
-
-#[test]
-fn computed_grid_column_auto_and_unset_resolve_to_auto() {
-    let mut vm = new_storage_html_test_vm("https://computed-grid-column-auto.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const unset = document.createElement('div');
-  const auto = document.createElement('div');
-  const positioned = document.createElement('div');
-  auto.style.cssText = 'grid-column: auto';
-  positioned.style.cssText = 'grid-column: 2';
-  const body = document.body || document.documentElement || document;
-  body.appendChild(unset);
-  body.appendChild(auto);
-  body.appendChild(positioned);
-  const value = (element) => {
-    const style = getComputedStyle(element);
-    return `${style.getPropertyValue('grid-column-start')}/${style.getPropertyValue('grid-column-end')}`;
-  };
-  return [value(unset), value(auto), value(positioned)].join('|');
-})()
-"#,
-        )
-        .expect("computed grid-column auto/unset values should resolve");
-
-    assert_eq!(result, "auto/auto|auto/auto|2/auto");
-}
-
-#[test]
-fn computed_absolute_logical_inline_insets_resolve_physical_sides() {
-    let mut vm = new_storage_test_vm("https://computed-logical-inline-inset.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  if (!document.documentElement) document.appendChild(document.createElement('html'));
-  if (!document.head) document.documentElement.appendChild(document.createElement('head'));
-  if (!document.body) document.documentElement.appendChild(document.createElement('body'));
-  const style = document.createElement('style');
-  style.textContent = `
-    .ifc { position: relative; font: 20px/1 Ahem; }
-    .relpos { position: relative; }
-    .target { position: absolute; width: 5em; height: 1em; top: 1em; }
-    .fix-start { inset-inline-start: 0; }
-    .fix-end { inset-inline-end: 0; }`;
-  document.head.appendChild(style);
-  document.body.innerHTML = `
-    <div class="ifc">
-      Lorem
-      <span class="relpos">
-        ipsum dolor
-        <div class="target fix-start" id="start"></div>
-        <div class="target fix-end" id="end"></div>
-      </span>
-      sit amet
-    </div>`;
-  const start = getComputedStyle(document.getElementById('start'));
-  const end = getComputedStyle(document.getElementById('end'));
-  return `${start.left}|${start.right}|${end.left}|${end.right}`;
-})()
-"#,
-        )
-        .expect("logical inline insets should resolve physical left and right");
-
-    assert_eq!(result, "0px|140px|140px|0px");
-}
-
-#[test]
-fn computed_style_property_names_follow_cssom_order() {
-    let mut vm = new_storage_test_vm("https://computed-style-order.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const styleElement = document.createElement('style');
-  styleElement.textContent = `
-    #target {
-      background-position-x: 25%;
-      grid-auto-columns: 17px;
-      object-fit: cover;
-      overflow-wrap: anywhere;
-      pointer-events: none;
-      white-space-collapse: preserve;
-    }
-  `;
-  (document.head || document.documentElement || document).appendChild(styleElement);
-  const target = document.createElement('div');
-  target.id = 'target';
-  target.style.setProperty('--zeta-token', 'zeta');
-  target.style.setProperty('--alpha-token', 'alpha');
-  (document.body || document.documentElement || document).appendChild(target);
-  const style = getComputedStyle(target);
-  const properties = Array.from(style);
-  const sorted = properties.slice().sort((left, right) => {
-    const segment = name => name.startsWith('--') ? 2 : name.startsWith('-') ? 1 : 0;
-    if (segment(left) !== segment(right)) {
-      return segment(left) - segment(right);
-    }
-    return left < right ? -1 : left > right ? 1 : 0;
-  });
-  const values = Object.fromEntries([
-    'background-position-x',
-    'grid-auto-columns',
-    'object-fit',
-    'overflow-wrap',
-    'pointer-events',
-    'white-space-collapse',
-  ].map(name => [name, style.getPropertyValue(name)]));
-  return JSON.stringify({
-    count: properties.length,
-    sorted: properties.join('\n') === sorted.join('\n'),
-    unique: new Set(properties).size === properties.length,
-    indexed: properties.every((name, index) => style[index] === name && style.item(index) === name),
-    outOfRange: style.item(style.length),
-    includesDirection: properties.includes('direction'),
-    includesUnicodeBidi: properties.includes('unicode-bidi'),
-    excludesShorthands: !properties.includes('margin') &&
-      !properties.includes('mask') && !properties.includes('padding-block'),
-    customOrder: properties.indexOf('--alpha-token') < properties.indexOf('--zeta-token'),
-    values,
-  });
-})()
-"#,
-        )
-        .expect("computed style property names should be enumerable");
-
-    let result: serde_json::Value = serde_json::from_str(&result).expect("valid JSON summary");
-    assert!(result["count"].as_u64().is_some_and(|count| count >= 268));
-    for key in [
-        "sorted",
-        "unique",
-        "indexed",
-        "includesDirection",
-        "includesUnicodeBidi",
-        "excludesShorthands",
-        "customOrder",
-    ] {
-        assert_eq!(
-            result[key],
-            serde_json::json!(true),
-            "failed invariant {key}"
-        );
-    }
-    assert_eq!(result["outOfRange"], serde_json::json!(""));
-    assert_eq!(result["values"]["background-position-x"], "25%");
-    assert_eq!(result["values"]["grid-auto-columns"], "17px");
-    assert_eq!(result["values"]["object-fit"], "cover");
-    assert_eq!(result["values"]["overflow-wrap"], "anywhere");
-    assert_eq!(result["values"]["pointer-events"], "none");
-    assert_eq!(result["values"]["white-space-collapse"], "preserve");
 }

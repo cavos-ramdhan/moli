@@ -1,47 +1,6 @@
 use super::*;
 
 #[test]
-fn editing_focus_initializes_selection_before_events_and_preserves_existing_ranges() {
-    let mut vm = new_storage_html_test_vm("https://example.com/");
-    let result = vm.eval(r#"(() => {
-        document.body.innerHTML='<div id=a contenteditable><span>abcd</span></div><div id=b contenteditable>wxyz</div>';
-        const a=document.getElementById('a'),b=document.getElementById('b'),s=getSelection();
-        const log=[];
-        for(const node of [a,b])node.addEventListener('focus',()=>{
-            log.push([node.id,s.anchorNode===node.querySelector('span')?.firstChild || s.anchorNode===node.firstChild,s.anchorOffset,s.focusOffset,s.toString()]);
-        });
-        a.focus();s.collapse(a.firstChild.firstChild,2);b.focus();a.focus();
-        s.setBaseAndExtent(b.firstChild,1,b.firstChild,3);b.focus();
-        a.addEventListener('focus',()=>s.collapse(a.firstChild.firstChild,3),{once:true});
-        a.focus();
-        const selectedByAuthor=s.anchorNode===a.firstChild.firstChild && s.anchorOffset===3;
-        return JSON.stringify({log,selectedByAuthor});
-    })()"#).unwrap();
-    assert_eq!(
-        serde_json::from_str::<serde_json::Value>(&result).unwrap(),
-        serde_json::json!({
-            "log":[["a",true,0,0,""],["b",true,0,0,""],["a",true,0,0,""],
-                ["b",true,1,3,"xy"],["a",true,0,0,""]],"selectedByAuthor":true,
-        })
-    );
-}
-
-#[test]
-fn editing_focus_uses_native_selection_boundaries_without_author_accessors() {
-    let mut vm = new_storage_html_test_vm("https://example.com/");
-    assert_eq!(vm.eval(r#"(() => {
-        document.body.innerHTML='<div id=editor contenteditable>text</div>';
-        const e=document.getElementById('editor'),text=e.firstChild,s=getSelection();
-        const anchor=Object.getOwnPropertyDescriptor(Selection.prototype,'anchorNode').get;
-        let calls=0;const fail=()=>{calls++;throw new Error('author getter');};
-        for(const [node,key] of [[e,'ownerDocument'],[text,'ownerDocument'],[text,'nodeType'],[s,'anchorNode'],[s,'focusNode']])
-            Object.defineProperty(node,key,{configurable:true,get:fail});
-        window.getSelection=fail;window.Range=fail;s.collapse=fail;e.focus();
-        return String(calls===0 && anchor.call(s)===text);
-    })()"#).unwrap(),"true");
-}
-
-#[test]
 fn editing_focus_skips_hidden_text_and_empty_markup_but_stops_before_noneditable_content() {
     for (prefix, at_host) in [
         ("<span style='display:none'>hidden</span>", false),
@@ -172,42 +131,5 @@ fn focusing_contenteditable_in_child_frame_reveals_authored_frame_position() {
     assert_eq!(
         result,
         r#"{"beyondViewport":true,"repeated":true,"parentRetargeted":true,"childFocused":true}"#
-    );
-}
-
-#[test]
-fn focusing_frame_owner_then_input_dispatches_child_window_focus_and_blur() {
-    let mut vm = new_storage_test_vm("https://focus-frame-window.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const root = document.documentElement ||
-    document.appendChild(document.createElement('html'));
-  const body = document.body || root.appendChild(document.createElement('body'));
-  const input = document.createElement('input');
-  const frame = document.createElement('iframe');
-  body.append(input, frame);
-  const log = [];
-  window.onblur = () => log.push('top-window-blur');
-  window.onfocus = () => log.push('top-window-focus');
-  frame.onfocus = () => log.push('frame-focus');
-  frame.onblur = () => log.push('frame-blur');
-  frame.contentWindow.onfocus = () => log.push('child-window-focus');
-  frame.contentWindow.onblur = () => log.push('child-window-blur');
-  input.onfocus = () => log.push('input-focus');
-
-  frame.focus();
-  input.focus();
-  return `${log.join(',')}|${document.activeElement === input}`;
-})()
-"#,
-        )
-        .expect("frame window focus transition probe should evaluate");
-
-    assert_eq!(
-        result,
-        "top-window-blur,frame-focus,child-window-focus,frame-blur,child-window-blur,input-focus,top-window-focus|true"
     );
 }

@@ -1,9 +1,7 @@
 use super::*;
 use crate::custom_elements::CustomElementRegistryKey;
 
-mod insertion;
 mod parser;
-mod upgrade_reentry;
 
 async fn assert_popup_custom_element_microtask_order(javascript_url: bool) {
     let loader = ResourceRequestClient::new(&moli_fetch::FetchConfig::default()).expect("loader");

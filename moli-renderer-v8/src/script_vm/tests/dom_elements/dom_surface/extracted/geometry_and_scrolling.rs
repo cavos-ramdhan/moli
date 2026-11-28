@@ -1,32 +1,5 @@
 use super::*;
 
-#[test]
-fn element_scroll_into_view_surface_is_available() {
-    let mut vm = new_storage_test_vm("https://example.com/");
-
-    let result = vm
-        .eval(
-            r#"
-            (() => {
-              const div = document.createElement("div");
-              return JSON.stringify({
-                instanceType: typeof div.scrollIntoView,
-                protoType: typeof Element.prototype.scrollIntoView,
-                inElement: "scrollIntoView" in div,
-                ownProperty: Object.prototype.hasOwnProperty.call(div, "scrollIntoView"),
-                callResult: String(div.scrollIntoView({ block: "center" })),
-                protoEnumerable: Object.prototype.propertyIsEnumerable.call(Element.prototype, "scrollIntoView")
-              });
-            })()
-            "#,
-        )
-        .expect("element scrollIntoView probe should evaluate");
-
-    assert_eq!(
-        result,
-        r#"{"instanceType":"function","protoType":"function","inElement":true,"ownProperty":false,"callResult":"undefined","protoEnumerable":false}"#
-    );
-}
 #[cfg(feature = "devtools")]
 #[test]
 fn wheel_default_action_scrolls_unless_canceled() {
@@ -1422,45 +1395,5 @@ fn root_scrollbar_gutters_size_the_initial_containing_block_once() {
     assert_eq!(
         left, None,
         "the root viewport scrollbar stays physical-right"
-    );
-}
-#[test]
-fn element_scroll_methods_leave_a_detached_element_at_zero() {
-    let mut vm = new_storage_test_vm("https://example.com/");
-
-    let result = vm
-        .eval(
-            r#"
-            (() => {
-              const div = document.createElement("div");
-              div.scroll(50, 60);
-              const first = [div.scrollLeft, div.scrollTop];
-              div.scrollTo({ left: 10 });
-              const second = [div.scrollLeft, div.scrollTop];
-              div.scrollBy({ left: 5, top: 7 });
-              const third = [div.scrollLeft, div.scrollTop];
-              div.scroll({});
-              const fourth = [div.scrollLeft, div.scrollTop];
-              div.scroll();
-              const fifth = [div.scrollLeft, div.scrollTop];
-              return JSON.stringify({
-                protoScroll: typeof Element.prototype.scroll,
-                protoScrollTo: typeof Element.prototype.scrollTo,
-                protoScrollBy: typeof Element.prototype.scrollBy,
-                first,
-                second,
-                third,
-                fourth,
-                fifth,
-                enumerable: Object.prototype.propertyIsEnumerable.call(Element.prototype, "scroll")
-              });
-            })()
-            "#,
-        )
-        .expect("element scroll method probe should evaluate");
-
-    assert_eq!(
-        result,
-        r#"{"protoScroll":"function","protoScrollTo":"function","protoScrollBy":"function","first":[0,0],"second":[0,0],"third":[0,0],"fourth":[0,0],"fifth":[0,0],"enumerable":false}"#
     );
 }

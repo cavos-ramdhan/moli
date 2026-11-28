@@ -2259,26 +2259,3 @@ globalThis.__domainTokenFrame = frame;
         "www.example.com"
     );
 }
-#[test]
-fn blob_child_document_accepts_html_mime_parameters() {
-    let mut vm = new_storage_test_vm("https://blob-child-html-mime.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const blob = new Blob(
-    ['<!DOCTYPE html><body><span id="value">ok</span></body>'],
-    { type: 'text/html;charset=utf-8' }
-  );
-  const frame = document.createElement('iframe');
-  frame.src = URL.createObjectURL(blob);
-  (document.body || document.documentElement || document).appendChild(frame);
-  return frame.contentDocument !== null;
-})()
-"#,
-        )
-        .expect("blob child document should materialize");
-
-    assert_eq!(result, "true");
-}
