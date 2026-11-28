@@ -90,51 +90,6 @@ fn canvas_text_metrics_keep_the_isolated_world_realm() {
     );
 }
 
-#[test]
-fn html_canvas_to_data_url_tracks_canvas_dimensions() {
-    let mut vm = new_storage_test_vm("https://canvas-data-url-dimensions.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const base = document.createElement('canvas');
-  const small = document.createElement('canvas');
-  small.width = 17;
-  small.height = 9;
-  const large = document.createElement('canvas');
-  large.width = 32;
-  large.height = 18;
-  return JSON.stringify({
-    base: base.toDataURL(),
-    small: small.toDataURL(),
-    large: large.toDataURL(),
-    empty: (() => {
-      const zero = document.createElement('canvas');
-      zero.width = 0;
-      zero.height = 0;
-      return zero.toDataURL();
-    })()
-  });
-})()
-"#,
-        )
-        .expect("canvas data urls should evaluate");
-
-    let value: serde_json::Value =
-        serde_json::from_str(&result).expect("canvas data urls should be valid json");
-    let base = value["base"].as_str().expect("base data url");
-    let small = value["small"].as_str().expect("small data url");
-    let large = value["large"].as_str().expect("large data url");
-    let empty = value["empty"].as_str().expect("empty data url");
-
-    assert_eq!(decode_png_dimensions_from_data_url(base), (300, 150));
-    assert_ne!(small, large);
-    assert_eq!(decode_png_dimensions_from_data_url(small), (17, 9));
-    assert_eq!(decode_png_dimensions_from_data_url(large), (32, 18));
-    assert_eq!(empty, "data:,");
-}
-
 #[tokio::test]
 async fn html_canvas_draw_image_reads_data_url_image_pixels() {
     let loader = ResourceRequestClient::new(&moli_fetch::FetchConfig::default()).expect("loader");

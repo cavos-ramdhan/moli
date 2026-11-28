@@ -429,33 +429,7 @@ async fn blob_stream_is_native_readable_stream_and_response_consumes_bytes() {
         r#"{"streamIsReadable":true,"streamPrototype":true,"streamKeys":[],"streamOwnNames":[],"readerIsDefault":true,"readerPrototype":true,"firstDone":false,"firstValue":"hello 世界!","secondDone":true,"responseText":"hello 世界!"}"#
     );
 }
-#[test]
-fn zhihu_probe_navigator_profile_is_chromium_like() {
-    let mut vm = new_storage_test_vm("https://example.com/");
 
-    let result = vm
-        .eval(
-            r#"
-            JSON.stringify({
-              userAgent: navigator.userAgent,
-              appVersion: navigator.appVersion,
-              appCodeName: navigator.appCodeName,
-              vendor: navigator.vendor,
-              vendorSub: navigator.vendorSub,
-              product: navigator.product,
-              productSub: navigator.productSub
-            })
-            "#,
-        )
-        .expect("navigator profile probe should evaluate");
-
-    let expected = format!(
-        r#"{{"userAgent":"{}","appVersion":"{}","appCodeName":"Mozilla","vendor":"Google Inc.","vendorSub":"","product":"Gecko","productSub":"20030107"}}"#,
-        DEFAULT_USER_AGENT,
-        navigator_app_version(DEFAULT_USER_AGENT)
-    );
-    assert_eq!(result, expected);
-}
 #[test]
 fn opfs_root_directory_and_file_handles_share_partition_service() {
     let mut vm = new_storage_page_task_executor_test_vm("https://opfs-basic.test/");

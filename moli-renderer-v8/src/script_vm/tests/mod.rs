@@ -2185,18 +2185,6 @@ fn collect_probe_error_paths(value: &serde_json::Value, path: &str, out: &mut Ve
     }
 }
 
-fn decode_png_dimensions_from_data_url(data_url: &str) -> (u32, u32) {
-    let encoded = data_url
-        .strip_prefix("data:image/png;base64,")
-        .expect("png data url prefix");
-    let bytes = base64::Engine::decode(&base64::engine::general_purpose::STANDARD, encoded)
-        .expect("valid base64 png");
-    let decoder = png::Decoder::new(std::io::Cursor::new(bytes));
-    let reader = decoder.read_info().expect("png header should decode");
-    let info = reader.info();
-    (info.width, info.height)
-}
-
 mod audio_buffer_interfaces;
 mod audio_channel_node_interfaces;
 mod audio_node_interfaces;

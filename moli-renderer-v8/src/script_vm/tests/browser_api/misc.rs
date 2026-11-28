@@ -14,9 +14,7 @@ fn native_element_handle_by_id(vm: &ScriptVm, id: &str) -> DomHandle {
         })
         .unwrap_or_else(|| panic!("element #{id} should have a native handle"))
 }
-use moli_browser_profile::{
-    DEFAULT_USER_AGENT, DEFAULT_WINDOW_SURFACE_PROFILE, navigator_app_version,
-};
+use moli_browser_profile::{DEFAULT_USER_AGENT, DEFAULT_WINDOW_SURFACE_PROFILE};
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
     net::TcpListener,

@@ -1,60 +1,6 @@
 use super::*;
 
 #[test]
-fn navigator_runtime_data_slot_ignores_reflection_and_spoofing() {
-    let mut vm = new_storage_test_vm("https://navigator-private-slots.test/");
-
-    let result = vm
-        .eval(
-            r#"
-            (() => {
-              const proto = Object.getPrototypeOf(navigator);
-              const ua = Object.getOwnPropertyDescriptor(proto, "userAgent");
-              const webdriver = Object.getOwnPropertyDescriptor(proto, "webdriver");
-              const languages = Object.getOwnPropertyDescriptor(proto, "languages");
-              const internalNamesBefore = Object.getOwnPropertyNames(navigator)
-                .filter(name => name.startsWith("__moliNavigator"))
-                .sort();
-              navigator.__moliNavigatorRuntimeData = {
-                userAgent: "spoofed",
-                webdriver: true,
-                languages: ["zz-ZZ"]
-              };
-              const fake = {
-                __moliNavigatorRuntimeData: {
-                  userAgent: "fake",
-                  webdriver: true,
-                  languages: ["fake"]
-                }
-              };
-              const callGetter = getter => {
-                try {
-                  return String(getter.call(fake));
-                } catch (error) {
-                  return `throw:${error && error.name}`;
-                }
-              };
-              return JSON.stringify({
-                internalNamesBefore,
-                userAgent: navigator.userAgent,
-                webdriver: navigator.webdriver,
-                languages: Array.from(navigator.languages).join(","),
-                fakeUserAgent: callGetter(ua.get),
-                fakeWebdriver: callGetter(webdriver.get),
-                fakeLanguages: callGetter(languages.get)
-              });
-            })()
-            "#,
-        )
-        .expect("navigator private slot spoofing probe should evaluate");
-
-    let expected = format!(
-        r#"{{"internalNamesBefore":[],"userAgent":"{}","webdriver":false,"languages":"en-US,en","fakeUserAgent":"throw:TypeError","fakeWebdriver":"throw:TypeError","fakeLanguages":"throw:TypeError"}}"#,
-        DEFAULT_USER_AGENT
-    );
-    assert_eq!(result, expected);
-}
-#[test]
 fn navigator_permissions_background_sync_defaults_granted_and_tracks_overrides() {
     let mut vm = new_storage_test_vm("https://navigator-background-sync-permission.test/");
 

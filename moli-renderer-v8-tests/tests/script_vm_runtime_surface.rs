@@ -28,5 +28,8 @@ mod public_eval_residual2;
 #[path = "script_vm_runtime_surface/public_eval_residual3.rs"]
 mod public_eval_residual3;
 
+#[path = "script_vm_runtime_surface/public_eval_residual4.rs"]
+mod public_eval_residual4;
+
 #[path = "script_vm_runtime_surface/streams.rs"]
 mod streams;
