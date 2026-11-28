@@ -64,25 +64,6 @@ fn native_touch_events_preserve_coordinates_identity_and_ignore_public_construct
 }
 
 #[test]
-fn touch_events_use_typed_dictionaries_native_sequences_and_receivers() {
-    let mut vm = new_parsed_test_vm(
-        "https://touch-event-webidl.test/",
-        "<!doctype html><body><iframe></iframe></body>",
-    );
-    vm.eval(include_str!("touch_event_webidl.js")).unwrap();
-    assert_eq!(
-        vm.eval("__touchEventWebIdlResults.complete").unwrap(),
-        "true"
-    );
-    assert_eq!(vm.eval("__touchEventWebIdlResults.total").unwrap(), "1046");
-    assert_eq!(
-        vm.eval("JSON.stringify(__touchEventWebIdlResults.checks.filter(row => !row.passed))")
-            .unwrap(),
-        "[]"
-    );
-}
-
-#[test]
 fn touch_native_proxies_retain_identity_while_author_proxies_are_rejected() {
     let mut vm = new_storage_html_test_vm("https://touch-native.test/");
     vm.eval("document.body.innerHTML='<iframe></iframe>';globalThis.child=document.querySelector('iframe').contentWindow;globalThis.touch=new Touch({identifier:7,target:document,clientX:2.5});globalThis.event=new TouchEvent('touchstart',{touches:[touch],altKey:true,modifierAltGraph:true});globalThis.list=event.touches;")

@@ -40,5 +40,9 @@ path = "tests/script_vm_runtime_surface.rs"
 name = "script-vm-statement-surface"
 path = "tests/script_vm_statement_surface.rs"
 
+[[test]]
+name = "script-vm-fixture-surface"
+path = "tests/script_vm_fixture_surface.rs"
+
 [lints]
 workspace = true

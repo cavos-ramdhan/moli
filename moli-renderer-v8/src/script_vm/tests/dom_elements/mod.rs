@@ -1,7 +1,5 @@
 use super::*;
 
-mod ping_namespaces;
-
 mod custom_elements;
 mod detached;
 mod dom_surface;

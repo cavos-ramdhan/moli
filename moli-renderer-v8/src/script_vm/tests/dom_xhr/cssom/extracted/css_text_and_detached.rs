@@ -1,16 +1,6 @@
 use super::*;
 
 #[test]
-fn cssom_preparsed_write_preserves_mutations_and_custom_element_observations() {
-    let mut vm = new_storage_test_vm("https://cssom-preparsed-write.test/");
-    assert_eq!(
-        vm.eval(include_str!("cssom_preparsed_write.js"))
-            .expect("CSSOM writes should preserve callback-visible state"),
-        "ok"
-    );
-}
-
-#[test]
 fn inline_cssom_defers_text_through_style_resolution_and_observation() {
     let mut vm = new_parsed_test_vm(
         "https://deferred-inline-style.test/",

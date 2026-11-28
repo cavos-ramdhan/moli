@@ -1,27 +1,6 @@
 use super::*;
 
 #[test]
-fn range_contextual_fragments_use_native_context_and_preserve_receiver_realm() {
-    let mut vm = new_parsed_test_vm(
-        "https://range-contextual-fragments.test/",
-        "<!doctype html><iframe id=child></iframe>",
-    );
-    let result = vm
-        .eval(include_str!(
-            "../../../../tests/fixtures/range-contextual-fragment-native-context.js"
-        ))
-        .expect("Contextual fragment context matrix should complete");
-    assert_eq!(vm.eval("__uiEventResults.total").unwrap(), "420");
-    assert_eq!(
-        result,
-        "true",
-        "{}",
-        vm.eval("JSON.stringify(__uiEventResults.rows.filter(row => !row.passed))")
-            .unwrap(),
-    );
-}
-
-#[test]
 fn range_default_fragment_context_adds_only_the_normal_parser_nodes() {
     let mut vm = new_parsed_test_vm("https://range-fragment-nodes.test/", "<!doctype html>");
     for markup in ["", "<span>x</span>"] {
@@ -49,27 +28,6 @@ fn range_default_fragment_context_adds_only_the_normal_parser_nodes() {
             "the default context should allocate the same nodes as a body context for {markup:?}"
         );
     }
-}
-
-#[test]
-fn range_members_validate_native_receivers_before_argument_conversion() {
-    let mut vm = new_parsed_test_vm(
-        "https://range-native-receivers.test/",
-        "<!doctype html><iframe id=child></iframe>",
-    );
-    let result = vm
-        .eval(include_str!(
-            "../../../../tests/fixtures/range-native-receivers.js"
-        ))
-        .expect("Range receiver matrix should complete");
-    assert_eq!(vm.eval("__uiEventResults.total").unwrap(), "2380");
-    assert_eq!(
-        result,
-        "true",
-        "{}",
-        vm.eval("JSON.stringify(__uiEventResults.rows.filter(row => !row.passed))")
-            .unwrap(),
-    );
 }
 
 #[test]
@@ -207,27 +165,6 @@ fn range_registered_native_proxies_share_boundaries_and_selection_identity() {
       }
       return true;
     })()"#).unwrap(), "true");
-}
-
-#[test]
-fn range_arguments_use_webidl_interface_conversion_and_native_node_state() {
-    let mut vm = new_parsed_test_vm(
-        "https://range-native-arguments.test/",
-        "<!doctype html><iframe id=child></iframe>",
-    );
-    let result = vm
-        .eval(include_str!(
-            "../../../../tests/fixtures/range-native-arguments.js"
-        ))
-        .expect("Range argument matrix should complete");
-    assert_eq!(vm.eval("__uiEventResults.total").unwrap(), "2776");
-    assert_eq!(
-        result,
-        "true",
-        "{}",
-        vm.eval("JSON.stringify(__uiEventResults.rows.filter(row => !row.passed))")
-            .unwrap(),
-    );
 }
 
 #[test]

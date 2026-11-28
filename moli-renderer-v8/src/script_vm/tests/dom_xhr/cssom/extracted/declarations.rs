@@ -347,15 +347,6 @@ async fn committed_child_xml_inline_style_has_associated_sheet() {
 }
 
 #[test]
-fn removing_all_clears_detached_and_rule_declarations() {
-    let mut vm = new_parsed_test_vm(
-        "https://css-all-removal.test/",
-        "<!doctype html><body><iframe id=child></iframe>",
-    );
-    assert_eq!(vm.eval(include_str!("css_all_removal.js")).unwrap(), "true");
-}
-
-#[test]
 fn inline_style_sheet_getter_does_not_reparse_unchanged_cssom_source() {
     let mut vm = new_storage_test_vm("https://inline-sheet-getter-cache.test/");
 

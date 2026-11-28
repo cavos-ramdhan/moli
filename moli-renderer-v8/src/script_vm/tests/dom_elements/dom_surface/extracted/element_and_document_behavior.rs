@@ -1,18 +1,6 @@
 use super::*;
 
 #[test]
-fn svg_create_rect_supports_capability_detection_and_detached_float_values() {
-    let mut vm = new_storage_test_vm("https://svg-rect.test/");
-    assert_eq!(
-        vm.eval(include_str!(
-            "../../../../../../tests/fixtures/svg-create-rect.js"
-        ))
-        .expect("SVGRect contract should pass"),
-        "svg-create-rect:ok"
-    );
-}
-
-#[test]
 fn vertical_block_flow_uses_writing_mode_instead_of_inline_direction_for_x_anchor() {
     let mut vm = new_storage_test_vm("https://vertical-block-flow-anchor.test/");
     vm.eval(

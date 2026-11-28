@@ -293,18 +293,6 @@ fn pointer_event_sequences_preserve_identity_and_secure_context_exposure() {
 }
 
 #[test]
-fn live_ranges_survive_initialization_of_child_and_sibling_realms() {
-    let mut vm = new_storage_test_vm("https://range-realm-lifetime.test/");
-    assert_eq!(
-        vm.eval(include_str!(
-            "../../../../../tests/fixtures/range-realm-lifetime.js"
-        ))
-        .expect("new realms must preserve live ranges in existing documents"),
-        ""
-    );
-}
-
-#[test]
 fn selection_record_handle_ignores_legacy_slot_name_property() {
     let mut vm = new_storage_test_vm("https://selection-record-internal-field.test/");
 

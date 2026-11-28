@@ -735,18 +735,6 @@ fn navigator_scalar_access_does_not_materialize_unused_same_object_children() {
 }
 
 #[test]
-fn navigator_languages_are_frozen() {
-    let mut vm = new_storage_test_vm("https://navigator-languages.test/");
-    assert_eq!(
-        vm.eval(include_str!(
-            "../../../tests/fixtures/navigator-languages.js"
-        ))
-        .expect("Navigator.languages must satisfy the FrozenArray contract"),
-        "ok"
-    );
-}
-
-#[test]
 fn borrowed_navigator_getters_materialize_subobjects_in_the_receiver_realm() {
     let mut vm = new_storage_test_vm("https://lazy-navigator-borrowed-getter.test/");
     vm.eval(

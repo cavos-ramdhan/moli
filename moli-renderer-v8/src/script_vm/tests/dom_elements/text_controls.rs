@@ -455,17 +455,3 @@ async fn text_control_selectionchange_bubbles_within_shadow_and_exec_delete_targ
         "0|document"
     );
 }
-
-#[test]
-fn exec_command_insert_html_matches_chromium_text_control_matrix() {
-    let mut vm = new_storage_test_vm("https://exec-command-insert-html-matrix.test/");
-    let failures = vm
-        .eval(include_str!(
-            "../../../../tests/fixtures/exec-command-insert-html.js"
-        ))
-        .expect("InsertHTML text control matrix should evaluate");
-    assert_eq!(
-        failures, "[]",
-        "InsertHTML compatibility failures: {failures}"
-    );
-}

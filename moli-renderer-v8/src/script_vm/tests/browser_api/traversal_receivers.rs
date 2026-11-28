@@ -1,27 +1,6 @@
 use super::*;
 
 #[test]
-fn traversal_receivers_preserve_native_state_across_realms_and_document_types() {
-    let mut vm = new_parsed_test_vm(
-        "https://traversal-receivers.test/",
-        "<!doctype html><iframe id=child></iframe>",
-    );
-    let result = vm
-        .eval(include_str!(
-            "../../../../tests/fixtures/traversal-receivers.js"
-        ))
-        .expect("traversal receiver matrix should complete");
-    assert_eq!(vm.eval("__uiEventResults.total").unwrap(), "1102");
-    assert_eq!(
-        result,
-        "true",
-        "{}",
-        vm.eval("JSON.stringify(__uiEventResults.rows.filter(row => !row.passed))")
-            .unwrap(),
-    );
-}
-
-#[test]
 fn traversal_receivers_accept_registered_native_proxies_without_author_traps() {
     let mut vm = new_parsed_test_vm(
         "https://traversal-native-proxies.test/",

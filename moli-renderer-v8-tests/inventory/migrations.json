@@ -1,7 +1,31 @@
 {
+  "moli-renderer-v8::lib::script_vm::tests::attr_accessors::attr_accessors_share_branded_prototypes_and_node_value_operations": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::attr_accessors::attr_accessors_share_branded_prototypes_and_node_value_operations",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/attr_accessors.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/attr_accessors.js"
+    }
+  },
+  "moli-renderer-v8::lib::script_vm::tests::attr_node_references::attr_node_methods_use_native_identity_across_documents_and_realms": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::attr_node_references::attr_node_methods_use_native_identity_across_documents_and_realms",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/attr_node_references.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/attr_node_references.js"
+    }
+  },
+  "moli-renderer-v8::lib::script_vm::tests::attr_node_references::attr_node_references_preserve_removal_identity_attached_values_and_clone_realms": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::attr_node_references::attr_node_references_preserve_removal_identity_attached_values_and_clone_realms",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/attr_node_reference_regressions.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/attr_node_reference_regressions.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::audio_param_native_receivers::audio_param_native_receivers_reject_forgery_before_conversion_in_the_callee_realm": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::audio_param_native_receivers::audio_param_native_receivers_reject_forgery_before_conversion_in_the_callee_realm",
   "moli-renderer-v8::lib::script_vm::tests::audio_value_owner_interface_exposure_interfaces::audio_value_owner_interface_exposure_interfaces_have_realm_local_constructors_and_exposure": "moli-renderer-v8-tests::script-vm-statement-surface::audio_value_owner_interface_exposure_interfaces::audio_value_owner_interface_exposure_interfaces_have_realm_local_constructors_and_exposure",
   "moli-renderer-v8::lib::script_vm::tests::bitmap_rendering_context_interface_interfaces::bitmap_rendering_context_interface_interfaces_have_realm_local_constructors_and_exposure": "moli-renderer-v8-tests::script-vm-statement-surface::bitmap_rendering_context_interface_interfaces::bitmap_rendering_context_interface_interfaces_have_realm_local_constructors_and_exposure",
+  "moli-renderer-v8::lib::script_vm::tests::browser_api::abort_controller_receivers::abort_controller_receivers_use_native_brands_and_callee_realms": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::browser_api_abort_controller_receivers::abort_controller_receivers_use_native_brands_and_callee_realms",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/abort-controller-receivers.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/abort-controller-receivers.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::browser_api::abort_signal_statics::abort_signal_static_factories_use_intrinsics_and_webidl_arguments": {
     "destination": "moli-renderer-v8-tests::script-vm-web-api::abort_signal_statics::abort_signal_static_factories_use_intrinsics_and_webidl_arguments",
     "fixtures": {
@@ -119,8 +143,26 @@
       "moli-renderer-v8/tests/fixtures/document-node-factory-realms.js": "moli-renderer-v8-tests/tests/script_vm_web_api/fixtures/document-node-factory-realms.js"
     }
   },
+  "moli-renderer-v8::lib::script_vm::tests::browser_api::event_constructor_type::event_constructors_preserve_dom_string_code_units_and_conversion_order": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::browser_api_event_constructor_type::event_constructors_preserve_dom_string_code_units_and_conversion_order",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/browser_api/event_constructor_type.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/browser_api/event_constructor_type.js"
+    }
+  },
+  "moli-renderer-v8::lib::script_vm::tests::browser_api::event_handlers::added_window_and_dom_handler_properties_share_native_registration": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::browser_api_event_handlers::added_window_and_dom_handler_properties_share_native_registration",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/browser_api/event_handlers/native_surface_split.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/browser_api/event_handlers/native_surface_split.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::browser_api::event_handlers::body_and_frameset_onerror_handlers_use_window_handler_source_text": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_event_handlers::body_and_frameset_onerror_handlers_use_window_handler_source_text",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::event_handlers::child_window_onerror_return_values_use_native_cancellation": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_event_handlers::child_window_onerror_return_values_use_native_cancellation",
+  "moli-renderer-v8::lib::script_vm::tests::browser_api::event_handlers::device_window_handler_properties_follow_secure_context_exposure": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::browser_api_event_handlers::device_window_handler_properties_follow_secure_context_exposure",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/browser_api/event_handlers/native_secure_split.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/browser_api/event_handlers/native_secure_split.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::browser_api::event_handlers::document_visibility_handler_is_native_and_can_be_cleared": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_event_handlers::document_visibility_handler_is_native_and_can_be_cleared",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::event_handlers::event_attribute_handlers_use_html_scope_chain_and_report_compile_errors": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_event_handlers::event_attribute_handlers_use_html_scope_chain_and_report_compile_errors",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::event_handlers::native_mouse_event_coordinate_accessors": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_event_handlers::native_mouse_event_coordinate_accessors",
@@ -128,12 +170,24 @@
   "moli-renderer-v8::lib::script_vm::tests::browser_api::event_handlers::native_wheel_event_delta_accessors": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_event_handlers::native_wheel_event_delta_accessors",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::event_handlers::node_compilation::handler_parse_errors_report_native_details_without_author_stack_hooks": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_event_handlers_node_compilation::handler_parse_errors_report_native_details_without_author_stack_hooks",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::event_handlers::parser_inserted_frameset_window_event_handlers_reflect_on_window": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_event_handlers::parser_inserted_frameset_window_event_handlers_reflect_on_window",
+  "moli-renderer-v8::lib::script_vm::tests::browser_api::event_handlers::pointer_raw_update_handler_properties_follow_secure_context_exposure": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::browser_api_event_handlers::pointer_raw_update_handler_properties_follow_secure_context_exposure",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/browser_api/event_handlers/pointer_raw_update_secure_split.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/browser_api/event_handlers/pointer_raw_update_secure_split.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::browser_api::event_handlers::popup::popup_content_handler_compile_errors_report_to_the_popup_and_preserve_reentry": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_event_handlers_popup::popup_content_handler_compile_errors_report_to_the_popup_and_preserve_reentry",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::event_handlers::popup::popup_content_handlers_use_their_window_document_form_and_element_scopes": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_event_handlers_popup::popup_content_handlers_use_their_window_document_form_and_element_scopes",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::event_prototype_attributes::event_prototype_attributes_use_native_interface_brands_and_private_state": {
     "destination": "moli-renderer-v8-tests::script-vm-web-api::event_prototype_attributes::event_prototype_attributes_use_native_interface_brands_and_private_state",
     "fixtures": {
       "moli-renderer-v8/src/script_vm/tests/browser_api/event_prototype_attributes.js": "moli-renderer-v8-tests/tests/script_vm_web_api/event_prototype_attributes.js"
+    }
+  },
+  "moli-renderer-v8::lib::script_vm::tests::browser_api::event_target_prototype::event_target_prototype_methods_preserve_native_state_and_realm_semantics": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::browser_api_event_target_prototype::event_target_prototype_methods_preserve_native_state_and_realm_semantics",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/event-target-prototype.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/event-target-prototype.js"
     }
   },
   "moli-renderer-v8::lib::script_vm::tests::browser_api::event_target_prototype::simple_event_target_registry_reuse_preserves_reentrant_listener_mutations": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_event_target_prototype::simple_event_target_registry_reuse_preserves_reentrant_listener_mutations",
@@ -150,6 +204,12 @@
   "moli-renderer-v8::lib::script_vm::tests::browser_api::events_selection_storage::event_classes_ranges_and_selection::event_timestamp_uses_performance_origin_and_safe_resolution": "moli-renderer-v8-tests::script-vm-dom-io::event_range_storage::event_timestamp_uses_performance_origin_and_safe_resolution",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::events_selection_storage::event_classes_ranges_and_selection::legacy_event_init_methods_short_circuit_for_all_wpt_event_classes": "moli-renderer-v8-tests::script-vm-dom-io::event_range_storage::legacy_event_init_methods_short_circuit_for_all_wpt_event_classes",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::events_selection_storage::event_classes_ranges_and_selection::legacy_event_init_methods_short_circuit_while_dispatching": "moli-renderer-v8-tests::script-vm-dom-io::event_range_storage::legacy_event_init_methods_short_circuit_while_dispatching",
+  "moli-renderer-v8::lib::script_vm::tests::browser_api::events_selection_storage::event_classes_ranges_and_selection::live_ranges_survive_initialization_of_child_and_sibling_realms": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::browser_api_events_selection_storage_event_classes_ranges_and_selection::live_ranges_survive_initialization_of_child_and_sibling_realms",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/range-realm-lifetime.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/range-realm-lifetime.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::browser_api::events_selection_storage::event_classes_ranges_and_selection::mouse_event_exposes_pointer_lock_movement_dictionary_members": "moli-renderer-v8-tests::script-vm-dom-io::event_range_storage::mouse_event_exposes_pointer_lock_movement_dictionary_members",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::events_selection_storage::event_classes_ranges_and_selection::performance_entry_accessors_return_entries_sorted_by_start_time": "moli-renderer-v8-tests::script-vm-dom-io::event_range_storage::performance_entry_accessors_return_entries_sorted_by_start_time",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::events_selection_storage::event_classes_ranges_and_selection::pointer_event_converts_tilt_and_spherical_angles": "moli-renderer-v8-tests::script-vm-dom-io::event_range_storage::pointer_event_converts_tilt_and_spherical_angles",
@@ -181,6 +241,18 @@
   "moli-renderer-v8::lib::script_vm::tests::browser_api::events_selection_storage::event_dispatch_and_targets::legacy_text_event_is_illegal_to_construct_and_uses_idl_initializer_defaults": "moli-renderer-v8-tests::script-vm-dom-io::event_storage_surface::legacy_text_event_is_illegal_to_construct_and_uses_idl_initializer_defaults",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::events_selection_storage::event_dispatch_and_targets::lwc_related_target_getter_capture_matches_chromium": "moli-renderer-v8-tests::script-vm-dom-io::event_storage_surface::lwc_related_target_getter_capture_matches_chromium",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::events_selection_storage::event_dispatch_and_targets::relative_range_boundaries_share_selection_updates": "moli-renderer-v8-tests::script-vm-dom-io::event_range_storage::relative_range_boundaries_share_selection_updates",
+  "moli-renderer-v8::lib::script_vm::tests::browser_api::events_selection_storage::event_dispatch_and_targets::selection_endpoints_follow_associated_live_range_mutations": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::browser_api_events_selection_storage_event_dispatch_and_targets::selection_endpoints_follow_associated_live_range_mutations",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/selection-live-range-mutations.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/selection-live-range-mutations.js"
+    }
+  },
+  "moli-renderer-v8::lib::script_vm::tests::browser_api::events_selection_storage::event_dispatch_and_targets::selection_tracks_associated_range_document_across_realms": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::browser_api_events_selection_storage_event_dispatch_and_targets::selection_tracks_associated_range_document_across_realms",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/selection-range-ownership.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/selection-range-ownership.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::browser_api::events_selection_storage::event_dispatch_and_targets::simple_event_target_routing_slot_ignores_reflection_and_spoofing": "moli-renderer-v8-tests::script-vm-dom-io::event_storage_surface::simple_event_target_routing_slot_ignores_reflection_and_spoofing",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::events_selection_storage::event_dispatch_and_targets::stop_propagation_at_target_capture_skips_target_bubble_listeners": "moli-renderer-v8-tests::script-vm-dom-io::event_storage_surface::stop_propagation_at_target_capture_skips_target_bubble_listeners",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::events_selection_storage::event_dispatch_and_targets::storage_event_constructor_matches_wpt_cross_surface": "moli-renderer-v8-tests::script-vm-dom-io::event_storage_surface::storage_event_constructor_matches_wpt_cross_surface",
@@ -201,6 +273,12 @@
   "moli-renderer-v8::lib::script_vm::tests::browser_api::events_selection_storage::postmessage_selection_and_errors::selection_get_composed_ranges_static_range_init_ignores_prototype_setters": "moli-renderer-v8-tests::script-vm-dom-io::event_range_storage::selection_get_composed_ranges_static_range_init_ignores_prototype_setters",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::events_selection_storage::postmessage_selection_and_errors::selection_get_composed_ranges_tracks_associated_range_updates": "moli-renderer-v8-tests::script-vm-dom-io::event_range_storage::selection_get_composed_ranges_tracks_associated_range_updates",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::events_selection_storage::postmessage_selection_and_errors::selection_get_range_at_returns_shadow_collapsed_range_for_cross_root_selection": "moli-renderer-v8-tests::script-vm-dom-io::event_range_storage::selection_get_range_at_returns_shadow_collapsed_range_for_cross_root_selection",
+  "moli-renderer-v8::lib::script_vm::tests::browser_api::events_selection_storage::postmessage_selection_and_errors::selection_range_membership_uses_native_document_relationships": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::browser_api_events_selection_storage_postmessage_selection_and_errors::selection_range_membership_uses_native_document_relationships",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/selection-native-membership.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/selection-native-membership.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::browser_api::events_selection_storage::postmessage_selection_and_errors::selection_range_methods_require_actual_range_objects": "moli-renderer-v8-tests::script-vm-dom-io::event_range_storage::selection_range_methods_require_actual_range_objects",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::events_selection_storage::postmessage_selection_and_errors::selection_set_base_and_extent_orders_descendant_boundary_before_ancestor_after_child": "moli-renderer-v8-tests::script-vm-dom-io::event_range_storage::selection_set_base_and_extent_orders_descendant_boundary_before_ancestor_after_child",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::events_selection_storage::postmessage_selection_and_errors::selection_set_base_and_extent_to_earlier_shadow_root_collapses_to_anchor": "moli-renderer-v8-tests::script-vm-dom-io::event_range_storage::selection_set_base_and_extent_to_earlier_shadow_root_collapses_to_anchor",
@@ -285,10 +363,22 @@
       "moli-renderer-v8/tests/fixtures/input-range-dispatch.js": "moli-renderer-v8-tests/tests/script_vm_web_api/fixtures/input-range-dispatch.js"
     }
   },
+  "moli-renderer-v8::lib::script_vm::tests::browser_api::insert_adjacent_element_conversion::insert_adjacent_element_converts_interfaces_before_dom_validation": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::browser_api_insert_adjacent_element_conversion::insert_adjacent_element_converts_interfaces_before_dom_validation",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/insert-adjacent-element-conversion.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/insert-adjacent-element-conversion.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::browser_api::keyboard_event_init::keyboard_event_initializers_preserve_dom_strings_and_convert_complete_dictionaries": {
     "destination": "moli-renderer-v8-tests::script-vm-web-api::keyboard_event_init::keyboard_event_initializers_preserve_dom_strings_and_convert_complete_dictionaries",
     "fixtures": {
       "moli-renderer-v8/src/script_vm/tests/browser_api/keyboard_event_init.js": "moli-renderer-v8-tests/tests/script_vm_web_api/keyboard_event_init.js"
+    }
+  },
+  "moli-renderer-v8::lib::script_vm::tests::browser_api::legacy_event_init::legacy_event_initializers_preserve_creation_state_and_convert_before_dispatch_guard": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::browser_api_legacy_event_init::legacy_event_initializers_preserve_creation_state_and_convert_before_dispatch_guard",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/browser_api/legacy_event_init.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/browser_api/legacy_event_init.js"
     }
   },
   "moli-renderer-v8::lib::script_vm::tests::browser_api::legacy_event_init::legacy_mouse_initializer_synchronizes_flags_and_resets_extended_modifiers": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_legacy_event_init::legacy_mouse_initializer_synchronizes_flags_and_resets_extended_modifiers",
@@ -398,6 +488,12 @@
   "moli-renderer-v8::lib::script_vm::tests::browser_api::misc::extracted::fonts::document_fonts_updates_only_the_changed_owner_contribution": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_misc_extracted_fonts::document_fonts_updates_only_the_changed_owner_contribution",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::misc::extracted::fonts::font_face_binary_source_union_rejects_invalid_font_data": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_misc_extracted_fonts::font_face_binary_source_union_rejects_invalid_font_data",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::misc::extracted::fonts::font_face_declared_slots_ignore_prototype_spoofing": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_misc_extracted_fonts::font_face_declared_slots_ignore_prototype_spoofing",
+  "moli-renderer-v8::lib::script_vm::tests::browser_api::misc::extracted::fonts::font_face_set_bindings_share_event_target_and_validate_native_receivers": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::browser_api_misc_extracted_fonts::font_face_set_bindings_share_event_target_and_validate_native_receivers",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/fontfaceset-bindings.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/fontfaceset-bindings.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::browser_api::misc::extracted::fonts::font_face_set_declared_slots_ignore_prototype_spoofing": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_misc_extracted_fonts::font_face_set_declared_slots_ignore_prototype_spoofing",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::misc::extracted::fonts::font_face_set_listeners_use_event_listener_callback_interface_semantics": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_misc_extracted_fonts::font_face_set_listeners_use_event_listener_callback_interface_semantics",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::misc::extracted::fonts::font_face_variation_settings_use_stylo_descriptor_serialization": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_misc_extracted_fonts::font_face_variation_settings_use_stylo_descriptor_serialization",
@@ -420,7 +516,25 @@
   "moli-renderer-v8::lib::script_vm::tests::browser_api::misc::extracted::misc_platform::showing_autofocus_popover_uses_focus_delegation": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_misc_extracted_misc_platform::showing_autofocus_popover_uses_focus_delegation",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::misc::extracted::misc_platform::showing_popover_throws_when_force_close_removes_opening_popover": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_misc_extracted_misc_platform::showing_popover_throws_when_force_close_removes_opening_popover",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::misc::extracted::misc_platform::url_hostname_setter_updates_href": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_misc_extracted_misc_platform::url_hostname_setter_updates_href",
+  "moli-renderer-v8::lib::script_vm::tests::browser_api::misc::extracted::navigator_devices::media_capabilities_codec_colors_constrain_support_without_rejecting_the_dictionary": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::browser_api_misc_extracted_navigator_devices::media_capabilities_codec_colors_constrain_support_without_rejecting_the_dictionary",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/browser_api/misc/extracted/media_capabilities_codec_color.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/browser_api/misc/extracted/media_capabilities_codec_color.js"
+    }
+  },
+  "moli-renderer-v8::lib::script_vm::tests::browser_api::misc::extracted::navigator_devices::media_capabilities_mime_rules_distinguish_containers_and_rtp_codecs": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::browser_api_misc_extracted_navigator_devices::media_capabilities_mime_rules_distinguish_containers_and_rtp_codecs",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/browser_api/misc/extracted/media_capabilities_mime.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/browser_api/misc/extracted/media_capabilities_mime.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::browser_api::misc::extracted::navigator_devices::media_capabilities_nested_dictionaries_validate_null_before_later_getters": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_misc_extracted_navigator_devices::media_capabilities_nested_dictionaries_validate_null_before_later_getters",
+  "moli-renderer-v8::lib::script_vm::tests::browser_api::misc::extracted::navigator_devices::media_capabilities_video_members_apply_to_the_declared_query_type": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::browser_api_misc_extracted_navigator_devices::media_capabilities_video_members_apply_to_the_declared_query_type",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/browser_api/misc/extracted/media_capabilities_video_options.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/browser_api/misc/extracted/media_capabilities_video_options.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::browser_api::misc::extracted::navigator_devices::navigator_media_capabilities_rejects_insecure_encrypted_queries_as_promises": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_misc_extracted_navigator_devices::navigator_media_capabilities_rejects_insecure_encrypted_queries_as_promises",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::misc::extracted::navigator_devices::navigator_media_capabilities_resolves_normalized_headless_results": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_misc_extracted_navigator_devices::navigator_media_capabilities_resolves_normalized_headless_results",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::misc::extracted::platform_compat::webassembly_runtime_exposes_type_reflection_surface": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_misc_extracted_platform_compat::webassembly_runtime_exposes_type_reflection_surface",
@@ -499,6 +613,12 @@
   "moli-renderer-v8::lib::script_vm::tests::browser_api::misc::extracted::window_surface::zhihu_probe_window_blur_and_find_match_browser_shape": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_misc_extracted_window_surface::zhihu_probe_window_blur_and_find_match_browser_shape",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::misc::extracted::window_surface::zhihu_probe_window_capabilities_exist_on_global_scope": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_misc_extracted_window_surface::zhihu_probe_window_capabilities_exist_on_global_scope",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::misc::extracted::window_surface::zhihu_window_own_surface_descriptors_match_browser_shape": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_misc_extracted_window_surface::zhihu_window_own_surface_descriptors_match_browser_shape",
+  "moli-renderer-v8::lib::script_vm::tests::browser_api::named_node_map_receivers::named_node_map_receivers_validate_native_identity_before_attr_conversion": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::browser_api_named_node_map_receivers::named_node_map_receivers_validate_native_identity_before_attr_conversion",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/named-node-map-receivers.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/named-node-map-receivers.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::browser_api::navigation::history_api::history_activity_is_checked_after_argument_conversion": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_navigation_history_api::history_activity_is_checked_after_argument_conversion",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::navigation::history_api::history_argument_errors_precede_inactive_document_errors": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_navigation_history_api::history_argument_errors_precede_inactive_document_errors",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::navigation::history_api::history_mutation_empty_url_preserves_current_document_url": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_navigation_history_api::history_mutation_empty_url_preserves_current_document_url",
@@ -545,6 +665,24 @@
       "moli-renderer-v8/tests/fixtures/navigation-event-dictionary.js": "moli-renderer-v8-tests/tests/script_vm_web_api/fixtures/navigation-event-dictionary.js"
     }
   },
+  "moli-renderer-v8::lib::script_vm::tests::browser_api::node_tree_mutation_bindings::node_tree_mutations_preserve_author_properties_and_deep_native_identity": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::browser_api_node_tree_mutation_bindings::node_tree_mutations_preserve_author_properties_and_deep_native_identity",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/node-tree-author-properties.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/node-tree-author-properties.js"
+    }
+  },
+  "moli-renderer-v8::lib::script_vm::tests::browser_api::node_tree_mutation_bindings::node_tree_mutations_validate_arguments_before_hierarchy_across_realms": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::browser_api_node_tree_mutation_bindings::node_tree_mutations_validate_arguments_before_hierarchy_across_realms",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/node-tree-mutation-bindings.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/node-tree-mutation-bindings.js"
+    }
+  },
+  "moli-renderer-v8::lib::script_vm::tests::browser_api::node_tree_mutation_bindings::rejected_node_tree_mutations_preserve_source_document_and_parent": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::browser_api_node_tree_mutation_bindings::rejected_node_tree_mutations_preserve_source_document_and_parent",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/node-tree-validation-atomicity.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/node-tree-validation-atomicity.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::browser_api::notification_init::notification_constructor_converts_complete_options_before_materialization": {
     "destination": "moli-renderer-v8-tests::script-vm-web-api::notification_init::notification_constructor_converts_complete_options_before_materialization",
     "fixtures": {
@@ -575,13 +713,43 @@
       "moli-renderer-v8/tests/fixtures/pointing-event-dictionaries.js": "moli-renderer-v8-tests/tests/script_vm_web_api/fixtures/pointing-event-dictionaries.js"
     }
   },
+  "moli-renderer-v8::lib::script_vm::tests::browser_api::popup_hyperlinks::synthetic_clicks_match_pointer_identity_across_realms_and_adoption": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::browser_api_popup_hyperlinks::synthetic_clicks_match_pointer_identity_across_realms_and_adoption",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/browser_api/synthetic_click_realms.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/browser_api/synthetic_click_realms.js"
+    }
+  },
+  "moli-renderer-v8::lib::script_vm::tests::browser_api::popup_hyperlinks::windowless_synthetic_clicks_have_null_views_without_changing_event_realms": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::browser_api_popup_hyperlinks::windowless_synthetic_clicks_have_null_views_without_changing_event_realms",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/browser_api/windowless_click_view.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/browser_api/windowless_click_view.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::browser_api::promise_rejection::detached_child_dynamic_import_rejection_is_not_reported_to_parent_window": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_promise_rejection::detached_child_dynamic_import_rejection_is_not_reported_to_parent_window",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::promise_rejection::detached_child_late_handler_does_not_dispatch_rejectionhandled_to_parent_window": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_promise_rejection::detached_child_late_handler_does_not_dispatch_rejectionhandled_to_parent_window",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::promise_rejection::handler_added_during_unhandled_rejection_does_not_dispatch_rejectionhandled": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_promise_rejection::handler_added_during_unhandled_rejection_does_not_dispatch_rejectionhandled",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::promise_rejection::live_child_rejectionhandled_dispatches_only_to_child_window": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_promise_rejection::live_child_rejectionhandled_dispatches_only_to_child_window",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::promise_rejection::live_child_unhandled_rejection_dispatches_only_to_child_window": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_promise_rejection::live_child_unhandled_rejection_dispatches_only_to_child_window",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::promise_rejection::main_window_unhandled_rejection_dispatches_to_main_window": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_promise_rejection::main_window_unhandled_rejection_dispatches_to_main_window",
+  "moli-renderer-v8::lib::script_vm::tests::browser_api::range_bindings::range_arguments_use_webidl_interface_conversion_and_native_node_state": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::browser_api_range_bindings::range_arguments_use_webidl_interface_conversion_and_native_node_state",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/range-native-arguments.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/range-native-arguments.js"
+    }
+  },
+  "moli-renderer-v8::lib::script_vm::tests::browser_api::range_bindings::range_contextual_fragments_use_native_context_and_preserve_receiver_realm": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::browser_api_range_bindings::range_contextual_fragments_use_native_context_and_preserve_receiver_realm",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/range-contextual-fragment-native-context.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/range-contextual-fragment-native-context.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::browser_api::range_bindings::range_default_fragment_context_uses_the_owner_document_default_registry": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_range_bindings::range_default_fragment_context_uses_the_owner_document_default_registry",
+  "moli-renderer-v8::lib::script_vm::tests::browser_api::range_bindings::range_members_validate_native_receivers_before_argument_conversion": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::browser_api_range_bindings::range_members_validate_native_receivers_before_argument_conversion",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/range-native-receivers.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/range-native-receivers.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::browser_api::range_bindings::svg_length_specified_units_use_restricted_float_conversion": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_range_bindings::svg_length_specified_units_use_restricted_float_conversion",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::retained_simple_targets::simple_event_targets_dispatch_retained_objects_using_listener_realms": {
     "destination": "moli-renderer-v8-tests::script-vm-web-api::retained_simple_targets::simple_event_targets_dispatch_retained_objects_using_listener_realms",
@@ -664,6 +832,12 @@
   "moli-renderer-v8::lib::script_vm::tests::browser_api::traversal::traversal_sibling_walk_descends_through_non_reject_filter_results": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_traversal::traversal_sibling_walk_descends_through_non_reject_filter_results",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::traversal::tree_walker_previous_node_handles_regrafted_current_node": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_traversal::tree_walker_previous_node_handles_regrafted_current_node",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::traversal::tree_walker_uses_child_document_wrappers_for_child_document_roots": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_traversal::tree_walker_uses_child_document_wrappers_for_child_document_roots",
+  "moli-renderer-v8::lib::script_vm::tests::browser_api::traversal_receivers::traversal_receivers_preserve_native_state_across_realms_and_document_types": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::browser_api_traversal_receivers::traversal_receivers_preserve_native_state_across_realms_and_document_types",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/traversal-receivers.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/traversal-receivers.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::browser_api::trusted_types::trusted_type_policy_callbacks_follow_webidl_dictionary_and_callback_rules": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::browser_api_trusted_types::trusted_type_policy_callbacks_follow_webidl_dictionary_and_callback_rules",
   "moli-renderer-v8::lib::script_vm::tests::browser_api::value_event_init::value_event_dictionaries_convert_inherited_members_before_payload_state": {
     "destination": "moli-renderer-v8-tests::script-vm-web-api::value_event_init::value_event_dictionaries_convert_inherited_members_before_payload_state",
@@ -718,6 +892,12 @@
     "destination": "moli-renderer-v8-tests::script-vm-web-api::worker_options::worker_constructors_convert_inherited_options_before_launch",
     "fixtures": {
       "moli-renderer-v8/tests/fixtures/worker-options-dictionary.js": "moli-renderer-v8-tests/tests/script_vm_web_api/fixtures/worker-options-dictionary.js"
+    }
+  },
+  "moli-renderer-v8::lib::script_vm::tests::browser_api::xpath_result_bindings::xpath_result_members_validate_receivers_and_convert_indices_before_algorithms": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::browser_api_xpath_result_bindings::xpath_result_members_validate_receivers_and_convert_indices_before_algorithms",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/xpath-result-native-bindings.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/xpath-result-native-bindings.js"
     }
   },
   "moli-renderer-v8::lib::script_vm::tests::cache_interfaces::cache_interface_globals_require_a_secure_window": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::cache_interfaces::cache_interface_globals_require_a_secure_window",
@@ -780,11 +960,35 @@
   "moli-renderer-v8::lib::script_vm::tests::canvas_webgl::webgl_handle_placeholders_use_declared_private_state": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::canvas_webgl::webgl_handle_placeholders_use_declared_private_state",
   "moli-renderer-v8::lib::script_vm::tests::canvas_webgl::webgl_shader_pipeline_cleanup_and_uniform_methods_are_available": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::canvas_webgl::webgl_shader_pipeline_cleanup_and_uniform_methods_are_available",
   "moli-renderer-v8::lib::script_vm::tests::canvas_webgl::webgl_vector_uniforms_and_buffer_cleanup_share_webidl_bindings": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::canvas_webgl::webgl_vector_uniforms_and_buffer_cleanup_share_webidl_bindings",
+  "moli-renderer-v8::lib::script_vm::tests::canvas_webgl::webgl_viewport_state_matches_chromium_on_html_and_offscreen_contexts": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::canvas_webgl::webgl_viewport_state_matches_chromium_on_html_and_offscreen_contexts",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/webgl-viewport.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/webgl-viewport.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::credential_interface_exposure_interfaces::credential_interface_exposure_interfaces_have_realm_local_constructors_and_exposure": "moli-renderer-v8-tests::script-vm-statement-surface::credential_interface_exposure_interfaces::credential_interface_exposure_interfaces_have_realm_local_constructors_and_exposure",
   "moli-renderer-v8::lib::script_vm::tests::data_transfer_native_receivers::data_transfer_native_receivers_reject_forgery_before_conversion_in_the_callee_realm": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::data_transfer_native_receivers::data_transfer_native_receivers_reject_forgery_before_conversion_in_the_callee_realm",
   "moli-renderer-v8::lib::script_vm::tests::device_events::device_event_exposure_and_legacy_creation_use_native_realm_metadata": "moli-renderer-v8-tests::script-vm-statement-surface::device_events::device_event_exposure_and_legacy_creation_use_native_realm_metadata",
+  "moli-renderer-v8::lib::script_vm::tests::device_events::device_event_exposure_errors_use_the_callee_realm": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::device_events::device_event_exposure_errors_use_the_callee_realm",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/device_event_realms.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/device_event_realms.js"
+    }
+  },
+  "moli-renderer-v8::lib::script_vm::tests::device_events::device_event_payloads_preserve_webidl_conversions_native_brands_and_realms": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::device_events::device_event_payloads_preserve_webidl_conversions_native_brands_and_realms",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/device_events.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/device_events.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::document_attribute_factory_realms::detached_document_attribute_factories_allocate_in_the_document_realm": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::document_attribute_factory_realms::detached_document_attribute_factories_allocate_in_the_document_realm",
   "moli-renderer-v8::lib::script_vm::tests::document_attribute_factory_realms::document_attribute_factory_realms": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::document_attribute_factory_realms::document_attribute_factory_realms",
+  "moli-renderer-v8::lib::script_vm::tests::document_create_event::document_create_event_preserves_legacy_interfaces_and_native_dispatch": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::document_create_event::document_create_event_preserves_legacy_interfaces_and_native_dispatch",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/document_create_event.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/document_create_event.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::document_create_event::hash_change_event_payload_accessors_use_native_state_and_callee_receiver_checks": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::document_create_event::hash_change_event_payload_accessors_use_native_state_and_callee_receiver_checks",
   "moli-renderer-v8::lib::script_vm::tests::document_create_event::legacy_before_unload_event_retains_dom_string_state_and_native_receiver_checks": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::document_create_event::legacy_before_unload_event_retains_dom_string_state_and_native_receiver_checks",
   "moli-renderer-v8::lib::script_vm::tests::document_implementation_realm::document_implementation_realm": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::document_implementation_realm::document_implementation_realm",
@@ -1166,6 +1370,12 @@
   "moli-renderer-v8::lib::script_vm::tests::dom_elements::dom_surface::extracted::element_and_document_behavior::html_script_element_supports_static_method_matches_supported_type_tokens": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_elements_dom_surface_extracted_element_and_document_behavior::html_script_element_supports_static_method_matches_supported_type_tokens",
   "moli-renderer-v8::lib::script_vm::tests::dom_elements::dom_surface::extracted::element_and_document_behavior::lookup_namespace_uri_handles_non_element_roots_and_attrs": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_elements_dom_surface_extracted_element_and_document_behavior::lookup_namespace_uri_handles_non_element_roots_and_attrs",
   "moli-renderer-v8::lib::script_vm::tests::dom_elements::dom_surface::extracted::element_and_document_behavior::processing_instruction_target_validation_matches_xml_names": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_elements_dom_surface_extracted_element_and_document_behavior::processing_instruction_target_validation_matches_xml_names",
+  "moli-renderer-v8::lib::script_vm::tests::dom_elements::dom_surface::extracted::element_and_document_behavior::svg_create_rect_supports_capability_detection_and_detached_float_values": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::dom_elements_dom_surface_extracted_element_and_document_behavior::svg_create_rect_supports_capability_detection_and_detached_float_values",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/svg-create-rect.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/svg-create-rect.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::dom_elements::dom_surface::extracted::element_and_document_behavior::writing_suggestions_reflects_and_inherits_nearest_ancestor_state": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_elements_dom_surface_extracted_element_and_document_behavior::writing_suggestions_reflects_and_inherits_nearest_ancestor_state",
   "moli-renderer-v8::lib::script_vm::tests::dom_elements::dom_surface::extracted::elements_and_mutations::assigning_document_does_not_replace_legacy_unforgeable_document_alias": "moli-renderer-v8-tests::script-vm-statement-surface::dom_elements_dom_surface_extracted_elements_and_mutations::assigning_document_does_not_replace_legacy_unforgeable_document_alias",
   "moli-renderer-v8::lib::script_vm::tests::dom_elements::dom_surface::extracted::elements_and_mutations::assigning_top_does_not_replace_legacy_unforgeable_top_alias": "moli-renderer-v8-tests::script-vm-statement-surface::dom_elements_dom_surface_extracted_elements_and_mutations::assigning_top_does_not_replace_legacy_unforgeable_top_alias",
@@ -1388,6 +1598,12 @@
   "moli-renderer-v8::lib::script_vm::tests::dom_elements::live_document::legacy_element_surfaces::specialized_structural_accessors_live_on_owner_prototypes": "moli-renderer-v8-tests::script-vm-dom-io::live_document::legacy_element_surfaces::specialized_structural_accessors_live_on_owner_prototypes",
   "moli-renderer-v8::lib::script_vm::tests::dom_elements::live_document::legacy_element_surfaces::table_head_placement_uses_element_children_as_the_reference": "moli-renderer-v8-tests::script-vm-dom-io::live_document::legacy_element_surfaces::table_head_placement_uses_element_children_as_the_reference",
   "moli-renderer-v8::lib::script_vm::tests::dom_elements::live_document::legacy_element_surfaces::title_text_uses_only_direct_text_node_children": "moli-renderer-v8-tests::script-vm-dom-io::live_document::legacy_element_surfaces::title_text_uses_only_direct_text_node_children",
+  "moli-renderer-v8::lib::script_vm::tests::dom_elements::ping_namespaces::hyperlink_ping_reflection_preserves_foreign_namespace_attributes": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::dom_elements_ping_namespaces::hyperlink_ping_reflection_preserves_foreign_namespace_attributes",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/dom_elements/ping_namespaces.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/dom_elements/ping_namespaces.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::dom_elements::text_controls::character_data_constructors_parse_webidl_data": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_elements_text_controls::character_data_constructors_parse_webidl_data",
   "moli-renderer-v8::lib::script_vm::tests::dom_elements::text_controls::character_data_edit_methods_queue_noop_mutation_records": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_elements_text_controls::character_data_edit_methods_queue_noop_mutation_records",
   "moli-renderer-v8::lib::script_vm::tests::dom_elements::text_controls::character_data_methods_parse_webidl_arguments": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_elements_text_controls::character_data_methods_parse_webidl_arguments",
@@ -1396,6 +1612,12 @@
   "moli-renderer-v8::lib::script_vm::tests::dom_elements::text_controls::detached_checkbox_and_radio_activation_omits_input_and_change_events": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_elements_text_controls::detached_checkbox_and_radio_activation_omits_input_and_change_events",
   "moli-renderer-v8::lib::script_vm::tests::dom_elements::text_controls::dispatched_mouse_click_selects_one_activation_target": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_elements_text_controls::dispatched_mouse_click_selects_one_activation_target",
   "moli-renderer-v8::lib::script_vm::tests::dom_elements::text_controls::exec_command_insert_html_enforces_maxlength_in_utf16_units": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_elements_text_controls::exec_command_insert_html_enforces_maxlength_in_utf16_units",
+  "moli-renderer-v8::lib::script_vm::tests::dom_elements::text_controls::exec_command_insert_html_matches_chromium_text_control_matrix": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::dom_elements_text_controls::exec_command_insert_html_matches_chromium_text_control_matrix",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/exec-command-insert-html.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/exec-command-insert-html.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::dom_elements::text_controls::exec_command_insert_text_enforces_maxlength_in_utf16_units": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_elements_text_controls::exec_command_insert_text_enforces_maxlength_in_utf16_units",
   "moli-renderer-v8::lib::script_vm::tests::dom_elements::text_controls::exec_command_text_control_deletion_preserves_surrogate_pairs": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_elements_text_controls::exec_command_text_control_deletion_preserves_surrogate_pairs",
   "moli-renderer-v8::lib::script_vm::tests::dom_elements::text_controls::input_click_activation_state_and_type_change_defaults_match_browser_order": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_elements_text_controls::input_click_activation_state_and_type_change_defaults_match_browser_order",
@@ -1534,7 +1756,43 @@
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::computed_style::cross_document_and_animations::raw_scanners_follow_live_owner_media_attribute_mutations": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_computed_style_cross_document_and_animations::raw_scanners_follow_live_owner_media_attribute_mutations",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::computed_style::cross_document_and_animations::shadow_dir_pseudo_styles_slotted_nodes_from_document_direction": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_computed_style_cross_document_and_animations::shadow_dir_pseudo_styles_slotted_nodes_from_document_direction",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::computed_style::cross_document_and_animations::shadow_styles_scope_and_inherit_host_font_size": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_computed_style_cross_document_and_animations::shadow_styles_scope_and_inherit_host_font_size",
+  "moli-renderer-v8::lib::script_vm::tests::dom_xhr::computed_style::css_computed_background::css_computed_background_preserves_coordinated_layers": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::dom_xhr_computed_style_css_computed_background::css_computed_background_preserves_coordinated_layers",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/dom_xhr/computed_style/css_computed_background.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/dom_xhr/computed_style/css_computed_background.js"
+    }
+  },
+  "moli-renderer-v8::lib::script_vm::tests::dom_xhr::computed_style::css_computed_font::css_computed_font_serializes_resolved_longhands_and_retains_values": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::dom_xhr_computed_style_css_computed_font::css_computed_font_serializes_resolved_longhands_and_retains_values",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/dom_xhr/computed_style/css_computed_font.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/dom_xhr/computed_style/css_computed_font.js"
+    }
+  },
+  "moli-renderer-v8::lib::script_vm::tests::dom_xhr::computed_style::css_computed_font::css_computed_font_size_adjust_uses_native_reset_and_cascade": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::dom_xhr_computed_style_css_computed_font::css_computed_font_size_adjust_uses_native_reset_and_cascade",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/dom_xhr/computed_style/css_computed_font_size_adjust.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/dom_xhr/computed_style/css_computed_font_size_adjust.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::computed_style::css_computed_map_enumeration::css_computed_map_custom_names_follow_unicode_code_point_order": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_computed_style_css_computed_map_enumeration::css_computed_map_custom_names_follow_unicode_code_point_order",
+  "moli-renderer-v8::lib::script_vm::tests::dom_xhr::computed_style::css_computed_map_enumeration::css_computed_map_enumeration_uses_native_declarations_across_all_iterators": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::dom_xhr_computed_style_css_computed_map_enumeration::css_computed_map_enumeration_uses_native_declarations_across_all_iterators",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/dom_xhr/computed_style/css_computed_map_enumeration.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/dom_xhr/computed_style/css_computed_map_enumeration.js"
+    }
+  },
+  "moli-renderer-v8::lib::script_vm::tests::dom_xhr::computed_style::css_variable_fonts::css_variable_fonts_parse_native_declarations_in_live_and_windowless_documents": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::dom_xhr_computed_style_css_variable_fonts::css_variable_fonts_parse_native_declarations_in_live_and_windowless_documents",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/dom_xhr/computed_style/css_variable_font_declarations.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/dom_xhr/computed_style/css_variable_font_declarations.js"
+    }
+  },
+  "moli-renderer-v8::lib::script_vm::tests::dom_xhr::computed_style::css_variable_fonts::css_variable_fonts_resolve_cascade_and_reset_with_font_shorthand": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::dom_xhr_computed_style_css_variable_fonts::css_variable_fonts_resolve_cascade_and_reset_with_font_shorthand",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/dom_xhr/computed_style/css_variable_font_computation.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/dom_xhr/computed_style/css_variable_font_computation.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::computed_style::nested_document_invalidation::checked_state_change_invalidates_held_computed_style": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_computed_style_nested_document_invalidation::checked_state_change_invalidates_held_computed_style",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::computed_style::nested_document_invalidation::computed_style_is_empty_for_detached_and_non_flat_tree_elements": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_computed_style_nested_document_invalidation::computed_style_is_empty_for_detached_and_non_flat_tree_elements",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::computed_style::nested_document_invalidation::computed_style_is_empty_for_detached_document_elements": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_computed_style_nested_document_invalidation::computed_style_is_empty_for_detached_document_elements",
@@ -1595,6 +1853,12 @@
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::attr_invalidation::style_attribute_value_is_shared_by_dom_readers": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_attr_invalidation::style_attribute_value_is_shared_by_dom_readers",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::container_conditions::css_container_rule_conditions_preserve_queries_realms_and_frozen_snapshots": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_container_conditions::css_container_rule_conditions_preserve_queries_realms_and_frozen_snapshots",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::css_text_and_detached::css_descriptor_at_rules_serialize_css_text_without_newlines": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_css_text_and_detached::css_descriptor_at_rules_serialize_css_text_without_newlines",
+  "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::css_text_and_detached::cssom_preparsed_write_preserves_mutations_and_custom_element_observations": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::dom_xhr_cssom_extracted_css_text_and_detached::cssom_preparsed_write_preserves_mutations_and_custom_element_observations",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/dom_xhr/cssom/extracted/cssom_preparsed_write.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/dom_xhr/cssom/extracted/cssom_preparsed_write.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::css_text_and_detached::cssom_text_decoration_longhands_reject_invalid_values_and_normalize_valid_ones": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_css_text_and_detached::cssom_text_decoration_longhands_reject_invalid_values_and_normalize_valid_ones",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::css_text_and_detached::cssom_text_decoration_paint_and_webkit_text_stroke_parse": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_css_text_and_detached::cssom_text_decoration_paint_and_webkit_text_stroke_parse",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::css_text_and_detached::cssom_text_emphasis_properties_parse_and_normalize": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_css_text_and_detached::cssom_text_emphasis_properties_parse_and_normalize",
@@ -1660,6 +1924,12 @@
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::cssom_interfaces::text_emphasis_shorthand_uses_pdb_backing_across_cssom_surfaces": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_cssom_interfaces::text_emphasis_shorthand_uses_pdb_backing_across_cssom_surfaces",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::cssom_interfaces::transition_shorthand_uses_pdb_backing_across_cssom_surfaces": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_cssom_interfaces::transition_shorthand_uses_pdb_backing_across_cssom_surfaces",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::cssom_interfaces::webkit_text_stroke_shorthand_uses_pdb_backing_across_cssom_surfaces": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_cssom_interfaces::webkit_text_stroke_shorthand_uses_pdb_backing_across_cssom_surfaces",
+  "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::declaration_aliases::css_property_shells_keep_supports_and_declarations_consistent": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::dom_xhr_cssom_extracted_declaration_aliases::css_property_shells_keep_supports_and_declarations_consistent",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/dom_xhr/cssom/extracted/css_property_shells.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/dom_xhr/cssom/extracted/css_property_shells.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::declaration_aliases::css_style_declaration_exposes_compat_webkit_aliases": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_declaration_aliases::css_style_declaration_exposes_compat_webkit_aliases",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::declaration_aliases::css_style_declaration_rejects_moz_user_select_compat_alias": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_declaration_aliases::css_style_declaration_rejects_moz_user_select_compat_alias",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::declaration_aliases::css_style_declaration_webkit_aliases_match_css_supports_surface": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_declaration_aliases::css_style_declaration_webkit_aliases_match_css_supports_surface",
@@ -1730,6 +2000,12 @@
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::declarations::live_inline_style_round_trips_escaped_custom_property_names": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_declarations::live_inline_style_round_trips_escaped_custom_property_names",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::declarations::live_inline_style_serializes_border_shorthands": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_declarations::live_inline_style_serializes_border_shorthands",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::declarations::live_inline_style_writes_use_stylo_declaration_block_for_plain_properties": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_declarations::live_inline_style_writes_use_stylo_declaration_block_for_plain_properties",
+  "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::declarations::removing_all_clears_detached_and_rule_declarations": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::dom_xhr_cssom_extracted_declarations::removing_all_clears_detached_and_rule_declarations",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/dom_xhr/cssom/extracted/css_all_removal.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/dom_xhr/cssom/extracted/css_all_removal.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::declarations::windowless_inline_style_tracks_native_attributes_and_adoption": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_declarations::windowless_inline_style_tracks_native_attributes_and_adoption",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::fonts::css_font_face_descriptor_dot_accessors_cover_stylo_descriptors": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_fonts::css_font_face_descriptor_dot_accessors_cover_stylo_descriptors",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::fonts::css_font_face_descriptor_setter_uses_cssom_value_fragment_eof": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_fonts::css_font_face_descriptor_setter_uses_cssom_value_fragment_eof",
@@ -1740,6 +2016,18 @@
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::fonts::css_font_face_style_priority_mutation_preserves_live_stylesheet": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_fonts::css_font_face_style_priority_mutation_preserves_live_stylesheet",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::fonts::css_font_face_survives_stylo_stylesheet_mutations": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_fonts::css_font_face_survives_stylo_stylesheet_mutations",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::fonts::css_font_face_unicode_range_setter_accepts_comments_between_tokens": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_fonts::css_font_face_unicode_range_setter_accepts_comments_between_tokens",
+  "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::fonts::css_font_feature_map_receivers_preserve_cross_realm_native_operations": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::dom_xhr_cssom_extracted_fonts::css_font_feature_map_receivers_preserve_cross_realm_native_operations",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/dom_xhr/cssom/extracted/css_font_feature_map_receivers.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/dom_xhr/cssom/extracted/css_font_feature_map_receivers.js"
+    }
+  },
+  "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::fonts::css_font_feature_rule_receivers_use_native_brands_before_conversion": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::dom_xhr_cssom_extracted_fonts::css_font_feature_rule_receivers_use_native_brands_before_conversion",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/dom_xhr/cssom/extracted/css_font_feature_rule_receivers.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/dom_xhr/cssom/extracted/css_font_feature_rule_receivers.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::fonts::css_font_feature_values_family_setter_matches_chromium_raw_string_contract": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_fonts::css_font_feature_values_family_setter_matches_chromium_raw_string_contract",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::fonts::css_font_feature_values_font_family_mutation_preserves_live_stylesheet": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_fonts::css_font_feature_values_font_family_mutation_preserves_live_stylesheet",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::fonts::css_font_feature_values_map_mutation_preserves_live_stylesheet": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_fonts::css_font_feature_values_map_mutation_preserves_live_stylesheet",
@@ -1758,11 +2046,35 @@
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::grouping_rules::css_grouping_rule_css_text_reset_uses_native_rule_serialization": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_grouping_rules::css_grouping_rule_css_text_reset_uses_native_rule_serialization",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::grouping_rules::css_grouping_rule_insert_delete_materializes_stylo_mutation_children": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_grouping_rules::css_grouping_rule_insert_delete_materializes_stylo_mutation_children",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::grouping_rules::css_grouping_rule_insert_rule_rejects_invalid_or_disallowed_rules": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_grouping_rules::css_grouping_rule_insert_rule_rejects_invalid_or_disallowed_rules",
+  "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::grouping_rules::css_grouping_rule_native_receivers_share_child_lists": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::dom_xhr_cssom_extracted_grouping_rules::css_grouping_rule_native_receivers_share_child_lists",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/dom_xhr/cssom/extracted/css_grouping_receivers.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/dom_xhr/cssom/extracted/css_grouping_receivers.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::grouping_rules::css_media_rule_exposes_mutable_media_list": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_grouping_rules::css_media_rule_exposes_mutable_media_list",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::grouping_rules::css_media_rule_media_mutation_uses_native_rule_serialization": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_grouping_rules::css_media_rule_media_mutation_uses_native_rule_serialization",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::grouping_rules::css_media_rule_serializes_normalized_query_and_block": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_grouping_rules::css_media_rule_serializes_normalized_query_and_block",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::grouping_rules::css_named_container_rule_without_query_exposes_empty_query_string": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_grouping_rules::css_named_container_rule_without_query_exposes_empty_query_string",
+  "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::grouping_rules::css_starting_style_rules_share_native_grouping_lifecycle_and_realms": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::dom_xhr_cssom_extracted_grouping_rules::css_starting_style_rules_share_native_grouping_lifecycle_and_realms",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/dom_xhr/cssom/extracted/css_starting_style.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/dom_xhr/cssom/extracted/css_starting_style.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::rule_interfaces::child_window_exposes_cssom_rule_constructors_for_inserted_rules": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_rule_interfaces::child_window_exposes_cssom_rule_constructors_for_inserted_rules",
+  "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::rule_interfaces::css_font_palette_values_getters_validate_native_receivers_across_realms": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::dom_xhr_cssom_extracted_rule_interfaces::css_font_palette_values_getters_validate_native_receivers_across_realms",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/dom_xhr/cssom/extracted/css_font_palette_receivers.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/dom_xhr/cssom/extracted/css_font_palette_receivers.js"
+    }
+  },
+  "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::rule_interfaces::css_font_palette_values_rules_preserve_native_values_and_lifecycle": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::dom_xhr_cssom_extracted_rule_interfaces::css_font_palette_values_rules_preserve_native_values_and_lifecycle",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/dom_xhr/cssom/extracted/css_font_palette_values.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/dom_xhr/cssom/extracted/css_font_palette_values.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::rule_interfaces::css_namespace_to_string_tag_descriptor_matches_cssom": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_rule_interfaces::css_namespace_to_string_tag_descriptor_matches_cssom",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::rule_interfaces::css_nested_style_assignment_preserves_existing_nested_rules": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_rule_interfaces::css_nested_style_assignment_preserves_existing_nested_rules",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::rule_interfaces::css_page_and_margin_invalid_style_mutation_stays_stylo_canonical": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_rule_interfaces::css_page_and_margin_invalid_style_mutation_stays_stylo_canonical",
@@ -1838,6 +2150,12 @@
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::stylesheets_and_at_rules::css_page_rule_invalid_css_text_reset_keeps_live_stylesheet_owner": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_stylesheets_and_at_rules::css_page_rule_invalid_css_text_reset_keeps_live_stylesheet_owner",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::stylesheets_and_at_rules::css_page_rule_lazy_fields_use_attached_native_rule": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_stylesheets_and_at_rules::css_page_rule_lazy_fields_use_attached_native_rule",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::stylesheets_and_at_rules::css_page_rule_selector_mutation_uses_synced_wrapper_after_css_text_reset": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_stylesheets_and_at_rules::css_page_rule_selector_mutation_uses_synced_wrapper_after_css_text_reset",
+  "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::stylesheets_and_at_rules::css_page_rule_selector_resets_preserve_native_rules_and_wrappers": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::dom_xhr_cssom_extracted_stylesheets_and_at_rules::css_page_rule_selector_resets_preserve_native_rules_and_wrappers",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/dom_xhr/cssom/extracted/css_page_selector_resets.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/dom_xhr/cssom/extracted/css_page_selector_resets.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::stylesheets_and_at_rules::css_page_rule_selector_text_mutation_preserves_live_stylesheet": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_stylesheets_and_at_rules::css_page_rule_selector_text_mutation_preserves_live_stylesheet",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::stylesheets_and_at_rules::css_property_rule_css_text_reset_preserves_live_stylesheet": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_stylesheets_and_at_rules::css_property_rule_css_text_reset_preserves_live_stylesheet",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::cssom::extracted::stylesheets_and_at_rules::css_property_rule_getters_require_native_receivers_in_the_callee_realm": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_cssom_extracted_stylesheets_and_at_rules::css_property_rule_getters_require_native_receivers_in_the_callee_realm",
@@ -2024,6 +2342,18 @@
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::dom::xpath_and_selectors::dom_selector_queries_parse_webidl_strings": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_dom_xpath_and_selectors::dom_selector_queries_parse_webidl_strings",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::dom::xpath_and_selectors::get_elements_by_tag_name_ns_matches_null_namespace_elements": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_dom_xpath_and_selectors::get_elements_by_tag_name_ns_matches_null_namespace_elements",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::dom::xpath_and_selectors::reflected_id_lone_surrogates_use_the_lossy_dom_string_boundary": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_dom_xpath_and_selectors::reflected_id_lone_surrogates_use_the_lossy_dom_string_boundary",
+  "moli-renderer-v8::lib::script_vm::tests::dom_xhr::dom::xpath_and_selectors::xpath_compiled_expressions_preserve_namespaces_brands_and_realms": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::dom_xhr_dom_xpath_and_selectors::xpath_compiled_expressions_preserve_namespaces_brands_and_realms",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/dom_xhr/dom/xpath_compiled_expressions.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/dom_xhr/dom/xpath_compiled_expressions.js"
+    }
+  },
+  "moli-renderer-v8::lib::script_vm::tests::dom_xhr::dom::xpath_and_selectors::xpath_evaluation_uses_context_document_after_resolver_callbacks": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::dom_xhr_dom_xpath_and_selectors::xpath_evaluation_uses_context_document_after_resolver_callbacks",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/dom_xhr/dom/xpath_context_documents.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/dom_xhr/dom/xpath_context_documents.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::dom::xpath_and_selectors::xpath_evaluator_constructor_requires_new": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_dom_xpath_and_selectors::xpath_evaluator_constructor_requires_new",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::dom::xpath_and_selectors::xpath_evaluator_create_ns_resolver_returns_node_identity": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_dom_xpath_and_selectors::xpath_evaluator_create_ns_resolver_returns_node_identity",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::file_input::equal_file_values_keep_the_supplied_filelist_identity": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_file_input::equal_file_values_keep_the_supplied_filelist_identity",
@@ -2181,6 +2511,12 @@
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::shadow_dom::highlight_and_registry_collection_surfaces_use_live_webidl_iteration": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_shadow_dom::highlight_and_registry_collection_surfaces_use_live_webidl_iteration",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::shadow_dom::highlight_registry_highlights_from_point_validates_args_and_child_window_surface": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_shadow_dom::highlight_registry_highlights_from_point_validates_args_and_child_window_surface",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::shadow_dom::html_element_content_editable_and_is_content_editable_reflect_state": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_shadow_dom::html_element_content_editable_and_is_content_editable_reflect_state",
+  "moli-renderer-v8::lib::script_vm::tests::dom_xhr::shadow_dom::html_fragment_replacement_distinguishes_shadow_roots_from_inert_template_contents": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::dom_xhr_shadow_dom::html_fragment_replacement_distinguishes_shadow_roots_from_inert_template_contents",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/dom_xhr/html_fragment_custom_elements.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/dom_xhr/html_fragment_custom_elements.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::shadow_dom::html_slot_element_assign_dispatches_slotchange_as_microtask": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_shadow_dom::html_slot_element_assign_dispatches_slotchange_as_microtask",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::shadow_dom::html_slot_element_assign_tracks_manual_assignments": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_shadow_dom::html_slot_element_assign_tracks_manual_assignments",
   "moli-renderer-v8::lib::script_vm::tests::dom_xhr::shadow_dom::html_slot_element_assigned_node_methods_surface_current_assignments": "moli-renderer-v8-tests::script-vm-dom-io::public_dom_surface::dom_xhr_shadow_dom::html_slot_element_assigned_node_methods_surface_current_assignments",
@@ -2266,6 +2602,24 @@
   "moli-renderer-v8::lib::script_vm::tests::dynamic_inline_scripts::current_script_stays_with_its_execution_document_after_adoption": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::dynamic_inline_scripts::current_script_stays_with_its_execution_document_after_adoption",
   "moli-renderer-v8::lib::script_vm::tests::element_animation_native_receivers::element_animation_native_receivers_reject_forgery_before_conversion_in_the_callee_realm": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::element_animation_native_receivers::element_animation_native_receivers_reject_forgery_before_conversion_in_the_callee_realm",
   "moli-renderer-v8::lib::script_vm::tests::eme_owner_interface_exposure_interfaces::eme_owner_interface_exposure_interfaces_have_realm_local_constructors_and_exposure": "moli-renderer-v8-tests::script-vm-statement-surface::eme_owner_interface_exposure_interfaces::eme_owner_interface_exposure_interfaces_have_realm_local_constructors_and_exposure",
+  "moli-renderer-v8::lib::script_vm::tests::event_receivers::event_bindings_validate_native_receivers_before_conversion_in_the_callee_realm": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::event_receivers::event_bindings_validate_native_receivers_before_conversion_in_the_callee_realm",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/event_receivers.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/event_receivers.js"
+    }
+  },
+  "moli-renderer-v8::lib::script_vm::tests::exception_constructor_strings::exception_constructors_preserve_utf16_and_conversion_order": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::exception_constructor_strings::exception_constructors_preserve_utf16_and_conversion_order",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/exception-constructor-strings.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/exception-constructor-strings.js"
+    }
+  },
+  "moli-renderer-v8::lib::script_vm::tests::exception_constructor_strings::websocket_stream_close_info_stops_at_conversion_failures": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::exception_constructor_strings::websocket_stream_close_info_stops_at_conversion_failures",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/websocket-close-info.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/websocket-close-info.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::exception_utf16_arguments::exception_arguments_keep_lone_surrogates_and_conversion_order": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::exception_utf16_arguments::exception_arguments_keep_lone_surrogates_and_conversion_order",
   "moli-renderer-v8::lib::script_vm::tests::extracted::child_documents::child_document_close_inside_written_script_preserves_insertion_stack": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::extracted_child_documents::child_document_close_inside_written_script_preserves_insertion_stack",
   "moli-renderer-v8::lib::script_vm::tests::extracted::child_documents::child_document_open_revalidates_owner_after_descendant_unload_reentry": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::extracted_child_documents::child_document_open_revalidates_owner_after_descendant_unload_reentry",
@@ -2282,17 +2636,47 @@
   "moli-renderer-v8::lib::script_vm::tests::input_value_native_receivers::input_value_native_receivers_reject_forgery_before_conversion_in_the_callee_realm": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::input_value_native_receivers::input_value_native_receivers_reject_forgery_before_conversion_in_the_callee_realm",
   "moli-renderer-v8::lib::script_vm::tests::lazy_window_surfaces::detached_child_screen_keeps_identity_and_zeros_geometry": "moli-renderer-v8-tests::script-vm-statement-surface::lazy_window_surfaces::detached_child_screen_keeps_identity_and_zeros_geometry",
   "moli-renderer-v8::lib::script_vm::tests::lazy_window_surfaces::eval::bootstrap_eval_remains_intrinsic_with_dom_named_candidates": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::lazy_window_surfaces_eval::bootstrap_eval_remains_intrinsic_with_dom_named_candidates",
+  "moli-renderer-v8::lib::script_vm::tests::lazy_window_surfaces::navigator_languages_are_frozen": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::lazy_window_surfaces::navigator_languages_are_frozen",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/navigator-languages.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/navigator-languages.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::lazy_window_surfaces::url_alias::legacy_url_alias_materializes_in_its_own_window_realm": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::lazy_window_surfaces_url_alias::legacy_url_alias_materializes_in_its_own_window_realm",
   "moli-renderer-v8::lib::script_vm::tests::lazy_window_surfaces::url_alias::url_parse_ignores_a_public_constructor_replaced_during_argument_conversion": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::lazy_window_surfaces_url_alias::url_parse_ignores_a_public_constructor_replaced_during_argument_conversion",
   "moli-renderer-v8::lib::script_vm::tests::location_own_native_receivers::location_own_native_receivers_reject_forgery_before_conversion_in_the_callee_realm": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::location_own_native_receivers::location_own_native_receivers_reject_forgery_before_conversion_in_the_callee_realm",
   "moli-renderer-v8::lib::script_vm::tests::media_source_buffer_interface_exposure_interfaces::media_source_buffer_interface_exposure_interfaces_have_realm_local_constructors_and_exposure": "moli-renderer-v8-tests::script-vm-statement-surface::media_source_buffer_interface_exposure_interfaces::media_source_buffer_interface_exposure_interfaces_have_realm_local_constructors_and_exposure",
+  "moli-renderer-v8::lib::script_vm::tests::native_exception_stack_capture::native_exception_stacks_ignore_mutated_javascript_capture_helpers": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::native_exception_stack_capture::native_exception_stacks_ignore_mutated_javascript_capture_helpers",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/dom-exception-stack-boundaries.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/dom-exception-stack-boundaries.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::node_reflection_native_receivers::node_reflection_native_receivers_reject_forgery_before_conversion_in_the_callee_realm": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::node_reflection_native_receivers::node_reflection_native_receivers_reject_forgery_before_conversion_in_the_callee_realm",
   "moli-renderer-v8::lib::script_vm::tests::node_root_dictionary::node_get_root_options_use_shared_dictionary_conversion": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::node_root_dictionary::node_get_root_options_use_shared_dictionary_conversion",
   "moli-renderer-v8::lib::script_vm::tests::node_root_dictionary::node_namespace_arguments_use_required_nullable_domstring_conversion": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::node_root_dictionary::node_namespace_arguments_use_required_nullable_domstring_conversion",
   "moli-renderer-v8::lib::script_vm::tests::observer_callbacks::performance_observer_disconnect_retires_and_reobserve_restores_delivery": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::observer_callbacks::performance_observer_disconnect_retires_and_reobserve_restores_delivery",
   "moli-renderer-v8::lib::script_vm::tests::observer_callbacks::same_value_meta_set_attribute_records_preserve_xml_case_and_namespace": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::observer_callbacks::same_value_meta_set_attribute_records_preserve_xml_case_and_namespace",
   "moli-renderer-v8::lib::script_vm::tests::observer_callbacks::same_value_namespace_and_dataset_sets_deliver_one_attribute_record": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::observer_callbacks::same_value_namespace_and_dataset_sets_deliver_one_attribute_record",
+  "moli-renderer-v8::lib::script_vm::tests::observer_callbacks::xml_serializer_ordinary_xmlns_preserves_native_attribute_namespace_identity": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::observer_callbacks::xml_serializer_ordinary_xmlns_preserves_native_attribute_namespace_identity",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/ordinary_xmlns_identity.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/ordinary_xmlns_identity.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::offline_audio_float::offline_audio_sample_rate_uses_restricted_float_conversion": "moli-renderer-v8-tests::script-vm-statement-surface::offline_audio_float::offline_audio_sample_rate_uses_restricted_float_conversion",
+  "moli-renderer-v8::lib::script_vm::tests::performance_observer_contract::performance_observer_delivery_follows_registration_order_after_reobserve": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::performance_observer_contract::performance_observer_delivery_follows_registration_order_after_reobserve",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/performance-observer-registration-order.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/performance-observer-registration-order.js"
+    }
+  },
+  "moli-renderer-v8::lib::script_vm::tests::performance_observer_contract::performance_observer_delivery_preserves_batches_and_reentrant_registration": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::performance_observer_contract::performance_observer_delivery_preserves_batches_and_reentrant_registration",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/performance-observer-delivery.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/performance-observer-delivery.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::performance_receiver_consolidation::performance_bindings_validate_native_receivers_before_conversion": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::performance_receiver_consolidation::performance_bindings_validate_native_receivers_before_conversion",
   "moli-renderer-v8::lib::script_vm::tests::performance_timing_interface_exposure_interfaces::event_timing_observer_types_match_interface_exposure_in_each_window": "moli-renderer-v8-tests::script-vm-statement-surface::performance_timing_interface_exposure_interfaces::event_timing_observer_types_match_interface_exposure_in_each_window",
   "moli-renderer-v8::lib::script_vm::tests::performance_timing_interface_exposure_interfaces::performance_timing_interface_exposure_interfaces_have_realm_local_constructors_and_exposure": "moli-renderer-v8-tests::script-vm-statement-surface::performance_timing_interface_exposure_interfaces::performance_timing_interface_exposure_interfaces_have_realm_local_constructors_and_exposure",
@@ -2313,6 +2697,12 @@
   "moli-renderer-v8::lib::script_vm::tests::post_parse::storage_set_item_stringifies_null_key": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::post_parse::storage_set_item_stringifies_null_key",
   "moli-renderer-v8::lib::script_vm::tests::post_parse::storage_symbol_interceptor_values_throw_without_mutating_store": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::post_parse::storage_symbol_interceptor_values_throw_without_mutating_store",
   "moli-renderer-v8::lib::script_vm::tests::post_parse::storage_window_object_cache_ignores_reflection_and_spoofing": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::post_parse::storage_window_object_cache_ignores_reflection_and_spoofing",
+  "moli-renderer-v8::lib::script_vm::tests::queue_microtask::webidl_callback_execution_preserves_api_exception_policies": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::queue_microtask::webidl_callback_execution_preserves_api_exception_policies",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/webidl-callback-execution.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/webidl-callback-execution.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::queue_microtask::window_queue_microtask_separates_target_and_callback_realms": "moli-renderer-v8-tests::script-vm-statement-surface::queue_microtask::window_queue_microtask_separates_target_and_callback_realms",
   "moli-renderer-v8::lib::script_vm::tests::queue_microtask::window_queue_microtask_uses_typed_callback_and_v8_fifo": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::queue_microtask::window_queue_microtask_uses_typed_callback_and_v8_fifo",
   "moli-renderer-v8::lib::script_vm::tests::report_body_interface_exposure::report_body_interface_exposure_have_realm_local_constructors_and_exposure": "moli-renderer-v8-tests::script-vm-statement-surface::report_body_interface_exposure::report_body_interface_exposure_have_realm_local_constructors_and_exposure",
@@ -2325,6 +2715,12 @@
   "moli-renderer-v8::lib::script_vm::tests::svg_image_aspect_ratio_receivers::svg_image_aspect_ratio_receivers_reject_forgery_before_conversion_in_the_callee_realm": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::svg_image_aspect_ratio_receivers::svg_image_aspect_ratio_receivers_reject_forgery_before_conversion_in_the_callee_realm",
   "moli-renderer-v8::lib::script_vm::tests::svg_length_list_native_receivers::svg_length_list_native_receivers_reject_forgery_before_conversion_in_the_callee_realm": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::svg_length_list_native_receivers::svg_length_list_native_receivers_reject_forgery_before_conversion_in_the_callee_realm",
   "moli-renderer-v8::lib::script_vm::tests::svg_length_native_receivers::svg_length_native_receivers_reject_forgery_before_conversion_in_the_callee_realm": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::svg_length_native_receivers::svg_length_native_receivers_reject_forgery_before_conversion_in_the_callee_realm",
+  "moli-renderer-v8::lib::script_vm::tests::svg_length_validation::svg_length_absolute_unit_roundtrips_preserve_float_precision": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::svg_length_validation::svg_length_absolute_unit_roundtrips_preserve_float_precision",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/svg-length-absolute-roundtrip.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/svg-length-absolute-roundtrip.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::svg_length_validation::svg_length_numeric_setters_convert_float_inputs_before_storage_and_reflection": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::svg_length_validation::svg_length_numeric_setters_convert_float_inputs_before_storage_and_reflection",
   "moli-renderer-v8::lib::script_vm::tests::svg_length_validation::svg_length_unit_conversion_keeps_finite_text_beyond_float_range": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::svg_length_validation::svg_length_unit_conversion_keeps_finite_text_beyond_float_range",
   "moli-renderer-v8::lib::script_vm::tests::svg_length_validation::svg_lengths_reject_invalid_mutations_without_changing_the_owner": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::svg_length_validation::svg_lengths_reject_invalid_mutations_without_changing_the_owner",
@@ -2341,6 +2737,12 @@
   "moli-renderer-v8::lib::script_vm::tests::svg_transform_sync_consolidation::svg_transform_sync_retains_members_and_reflects_windowless_mutations": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::svg_transform_sync_consolidation::svg_transform_sync_retains_members_and_reflects_windowless_mutations",
   "moli-renderer-v8::lib::script_vm::tests::svg_value_factories::svg_root_value_factories_create_fresh_native_values_in_the_callee_realm": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::svg_value_factories::svg_root_value_factories_create_fresh_native_values_in_the_callee_realm",
   "moli-renderer-v8::lib::script_vm::tests::text_encoder_utf16_progress::text_encoder_reports_utf16_progress_at_complete_scalar_boundaries": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::text_encoder_utf16_progress::text_encoder_reports_utf16_progress_at_complete_scalar_boundaries",
+  "moli-renderer-v8::lib::script_vm::tests::touch_event_webidl::touch_events_use_typed_dictionaries_native_sequences_and_receivers": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::touch_event_webidl::touch_events_use_typed_dictionaries_native_sequences_and_receivers",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/touch_event_webidl.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/touch_event_webidl.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::touch_native_receivers::touch_lists_protect_native_entries_and_validate_receivers": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::touch_native_receivers::touch_lists_protect_native_entries_and_validate_receivers",
   "moli-renderer-v8::lib::script_vm::tests::touch_native_receivers::touch_native_receivers_reject_forgery_before_conversion_in_the_callee_realm": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::touch_native_receivers::touch_native_receivers_reject_forgery_before_conversion_in_the_callee_realm",
   "moli-renderer-v8::lib::script_vm::tests::web_lock_interface_exposure_interfaces::web_lock_interface_exposure_interfaces_have_realm_local_constructors_and_exposure": "moli-renderer-v8-tests::script-vm-statement-surface::web_lock_interface_exposure_interfaces::web_lock_interface_exposure_interfaces_have_realm_local_constructors_and_exposure",
@@ -2445,6 +2847,12 @@
   "moli-renderer-v8::lib::script_vm::tests::webidl_fetch::webidl_and_transform_streams::stream_constructors_preserve_declared_state_defaults": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::webidl_fetch_webidl_and_transform_streams::stream_constructors_preserve_declared_state_defaults",
   "moli-renderer-v8::lib::script_vm::tests::webidl_fetch::webidl_and_transform_streams::text_codec_constructors_preserve_declared_private_metadata": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::webidl_fetch_webidl_and_transform_streams::text_codec_constructors_preserve_declared_private_metadata",
   "moli-renderer-v8::lib::script_vm::tests::webidl_fetch::webidl_and_transform_streams::text_codec_internal_slots_are_not_page_visible_or_forgeable": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::webidl_fetch_webidl_and_transform_streams::text_codec_internal_slots_are_not_page_visible_or_forgeable",
+  "moli-renderer-v8::lib::script_vm::tests::webidl_fetch::webidl_and_transform_streams::text_codec_runtime_preserves_streaming_bom_and_fatal_errors": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::webidl_fetch_webidl_and_transform_streams::text_codec_runtime_preserves_streaming_bom_and_fatal_errors",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/text-codec-runtime.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/text-codec-runtime.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::webidl_fetch::webidl_and_transform_streams::text_decoder_stream_fatal_errors_reject_write_and_read": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::webidl_fetch_webidl_and_transform_streams::text_decoder_stream_fatal_errors_reject_write_and_read",
   "moli-renderer-v8::lib::script_vm::tests::webidl_fetch::webidl_and_transform_streams::text_decoder_stream_rejects_non_buffer_source_chunks": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::webidl_fetch_webidl_and_transform_streams::text_decoder_stream_rejects_non_buffer_source_chunks",
   "moli-renderer-v8::lib::script_vm::tests::webidl_fetch::webidl_and_transform_streams::text_decoder_stream_uses_encoding_rs_labels_and_streaming_decode": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::webidl_fetch_webidl_and_transform_streams::text_decoder_stream_uses_encoding_rs_labels_and_streaming_decode",
@@ -2491,6 +2899,18 @@
   "moli-renderer-v8::lib::script_vm::tests::webidl_receivers::dom::dom_receiver_templates_preserve_cross_realm_native_identity": "moli-renderer-v8-tests::script-vm-statement-surface::webidl_receivers_dom::dom_receiver_templates_preserve_cross_realm_native_identity",
   "moli-renderer-v8::lib::script_vm::tests::webidl_receivers::dom::dom_receiver_templates_reject_invalid_interfaces_before_conversion": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::webidl_receivers_dom::dom_receiver_templates_reject_invalid_interfaces_before_conversion",
   "moli-renderer-v8::lib::script_vm::tests::webidl_receivers::dom::dom_receiver_templates_whole_text_preserves_cdata_and_utf16": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::webidl_receivers_dom::dom_receiver_templates_whole_text_preserves_cdata_and_utf16",
+  "moli-renderer-v8::lib::script_vm::tests::webidl_receivers::dom::legacy_node_arguments_use_native_brands_and_callee_realms": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::webidl_receivers_dom::legacy_node_arguments_use_native_brands_and_callee_realms",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/webidl_receivers/node_arguments.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/webidl_receivers/node_arguments.js"
+    }
+  },
+  "moli-renderer-v8::lib::script_vm::tests::webidl_receivers::dom::legacy_node_relations_share_native_trees_across_documents": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::webidl_receivers_dom::legacy_node_relations_share_native_trees_across_documents",
+    "fixtures": {
+      "moli-renderer-v8/src/script_vm/tests/webidl_receivers/node_relations.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/src/script_vm/tests/webidl_receivers/node_relations.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::webidl_receivers::webidl_receiver_checks_precede_canvas_and_fontface_setter_conversion": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::webidl_receivers::webidl_receiver_checks_precede_canvas_and_fontface_setter_conversion",
   "moli-renderer-v8::lib::script_vm::tests::webidl_receivers::webidl_receiver_checks_preserve_native_values_and_cross_realm_receivers": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::webidl_receivers::webidl_receiver_checks_preserve_native_values_and_cross_realm_receivers",
   "moli-renderer-v8::lib::script_vm::tests::webidl_receivers::webidl_receiver_checks_reject_prototypes_plain_objects_and_forged_instances": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::webidl_receivers::webidl_receiver_checks_reject_prototypes_plain_objects_and_forged_instances",
@@ -2507,10 +2927,22 @@
   "moli-renderer-v8::lib::script_vm::tests::websocket::readable_stream_async_iterator_serializes_operations_and_waits_for_cancel": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::websocket::readable_stream_async_iterator_serializes_operations_and_waits_for_cancel",
   "moli-renderer-v8::lib::script_vm::tests::websocket::readable_stream_pending_read_resolves_done_on_future_close": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::websocket::readable_stream_pending_read_resolves_done_on_future_close",
   "moli-renderer-v8::lib::script_vm::tests::websocket::readable_stream_pending_read_resolves_on_future_enqueue": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::websocket::readable_stream_pending_read_resolves_on_future_enqueue",
+  "moli-renderer-v8::lib::script_vm::tests::websocket::split30_websocket_native_receivers::websocket_receivers_match_chromium_across_realms": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::websocket_split30_websocket_native_receivers::websocket_receivers_match_chromium_across_realms",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/websocket-receivers.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/websocket-receivers.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::websocket::websocket_binary_type_conversion_preserves_reentry_and_errors": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::websocket::websocket_binary_type_conversion_preserves_reentry_and_errors",
   "moli-renderer-v8::lib::script_vm::tests::websocket::websocket_constructor_normalizes_http_urls_and_ignores_extra_arguments": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::websocket::websocket_constructor_normalizes_http_urls_and_ignores_extra_arguments",
   "moli-renderer-v8::lib::script_vm::tests::websocket::websocket_constructor_rejects_invalid_url_and_protocols": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::websocket::websocket_constructor_rejects_invalid_url_and_protocols",
   "moli-renderer-v8::lib::script_vm::tests::websocket::websocket_constructor_requires_new_and_url_argument": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::websocket::websocket_constructor_requires_new_and_url_argument",
+  "moli-renderer-v8::lib::script_vm::tests::websocket::websocket_error_messages_preserve_utf16_code_units": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::websocket::websocket_error_messages_preserve_utf16_code_units",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/websocket-error-message-utf16.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/websocket-error-message-utf16.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::websocket::websocket_minimal_surface_is_feature_detectable": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::websocket::websocket_minimal_surface_is_feature_detectable",
   "moli-renderer-v8::lib::script_vm::tests::websocket::websocket_relative_urls_follow_each_receiver_document_base": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::websocket::websocket_relative_urls_follow_each_receiver_document_base",
   "moli-renderer-v8::lib::script_vm::tests::websocket::websocket_stream_backing_slots_ignore_reflection_and_spoofing": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::websocket::websocket_stream_backing_slots_ignore_reflection_and_spoofing",
@@ -2563,6 +2995,12 @@
   "moli-renderer-v8::lib::script_vm::tests::webtransport_stream_interface_exposure::webtransport_stream_interface_exposure_have_realm_local_constructors_and_exposure": "moli-renderer-v8-tests::script-vm-statement-surface::webtransport_stream_interface_exposure::webtransport_stream_interface_exposure_have_realm_local_constructors_and_exposure",
   "moli-renderer-v8::lib::script_vm::tests::window_execution_context::chromium_discarded_window_fetch_rejects_in_the_detached_function_realm": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::window_execution_context::chromium_discarded_window_fetch_rejects_in_the_detached_function_realm",
   "moli-renderer-v8::lib::script_vm::tests::window_getter_consolidation::replaceable_window_getters_use_native_receiver_validation": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::window_getter_consolidation::replaceable_window_getters_use_native_receiver_validation",
+  "moli-renderer-v8::lib::script_vm::tests::window_immutable_prototype_chain::main_and_child_window_global_prototype_chains_are_immutable": {
+    "destination": "moli-renderer-v8-tests::script-vm-fixture-surface::window_immutable_prototype_chain::main_and_child_window_global_prototype_chains_are_immutable",
+    "fixtures": {
+      "moli-renderer-v8/tests/fixtures/window-global-prototypes.js": "moli-renderer-v8-tests/tests/script_vm_fixture_surface/fixtures/moli-renderer-v8/tests/fixtures/window-global-prototypes.js"
+    }
+  },
   "moli-renderer-v8::lib::script_vm::tests::xml_serializer_receivers::xml_runtime_scaling_microbenchmark": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::xml_serializer_receivers::xml_runtime_scaling_microbenchmark",
   "moli-renderer-v8::lib::script_vm::tests::xml_serializer_receivers::xml_serialization_avoids_conflicting_ordinary_prefix_declarations": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::xml_serializer_receivers::xml_serialization_avoids_conflicting_ordinary_prefix_declarations",
   "moli-renderer-v8::lib::script_vm::tests::xml_serializer_receivers::xml_serialization_keeps_sibling_namespace_scopes_and_generated_prefix_order": "moli-renderer-v8-tests::script-vm-runtime-surface::public_eval_surface::xml_serializer_receivers::xml_serialization_keeps_sibling_namespace_scopes_and_generated_prefix_order",

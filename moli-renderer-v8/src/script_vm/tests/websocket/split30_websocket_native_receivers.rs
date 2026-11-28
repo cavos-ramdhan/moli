@@ -1,19 +1,6 @@
 use super::*;
 
 #[test]
-fn websocket_receivers_match_chromium_across_realms() {
-    let mut vm = new_parsed_test_vm(
-        "https://websocket-receivers.test/",
-        "<!doctype html><html><head></head><body></body></html>",
-    );
-    let expression = format!(
-        "JSON.stringify(({}).failures)",
-        include_str!("../../../../tests/fixtures/websocket-receivers.js")
-    );
-    assert_eq!(vm.eval(&expression).unwrap(), "[]");
-}
-
-#[test]
 fn websocket_registered_native_proxy_shares_state_and_handlers() {
     let mut vm = new_storage_page_task_executor_test_vm("https://websocket-receivers.test/");
     vm.eval("document.body.innerHTML = '<iframe></iframe>'; globalThis.foreign = document.querySelector('iframe').contentWindow; globalThis.socket = new foreign.WebSocket('wss://example.test/socket');").unwrap();

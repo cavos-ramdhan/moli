@@ -173,30 +173,6 @@ fn child_document_open_retires_window_and_document_event_callbacks() {
 }
 
 #[test]
-fn selection_endpoints_follow_associated_live_range_mutations() {
-    let mut vm = new_storage_test_vm("https://selection-live-mutations.test/");
-    assert_eq!(
-        vm.eval(include_str!(
-            "../../../../../tests/fixtures/selection-live-range-mutations.js"
-        ))
-        .expect("Selection endpoints should follow their live Range"),
-        ""
-    );
-}
-
-#[test]
-fn selection_tracks_associated_range_document_across_realms() {
-    let mut vm = new_storage_test_vm("https://selection-range-owner.test/");
-    assert_eq!(
-        vm.eval(include_str!(
-            "../../../../../tests/fixtures/selection-range-ownership.js"
-        ))
-        .expect("associated Range mutations should update their owning Selection"),
-        ""
-    );
-}
-
-#[test]
 fn selection_syncs_all_associations_after_shadow_host_adoption() {
     for child_first in [false, true] {
         let mut vm = new_storage_test_vm("https://selection-range-adoption.test/");

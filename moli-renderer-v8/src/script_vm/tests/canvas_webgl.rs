@@ -29,18 +29,6 @@ async fn run_one_canvas_image_load_event_task(
     );
 }
 
-#[test]
-fn webgl_viewport_state_matches_chromium_on_html_and_offscreen_contexts() {
-    let mut vm = new_storage_test_vm("https://webgl-viewport.test/");
-    let result = vm
-        .eval(include_str!("../../../tests/fixtures/webgl-viewport.js"))
-        .expect("WebGL viewport state matrix should pass");
-    assert_eq!(
-        result,
-        r#"["html:webgl","offscreen:webgl","html:webgl2","offscreen:webgl2"]"#
-    );
-}
-
 #[cfg(feature = "devtools")]
 #[test]
 fn canvas_text_metrics_keep_the_isolated_world_realm() {

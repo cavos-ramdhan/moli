@@ -1,26 +1,6 @@
 use super::*;
 
 #[test]
-fn abort_controller_receivers_use_native_brands_and_callee_realms() {
-    let mut vm = new_parsed_test_vm(
-        "https://abort-controller-receivers.test/",
-        "<!doctype html><iframe id=child></iframe>",
-    );
-    let result = vm
-        .eval(include_str!(
-            "../../../../tests/fixtures/abort-controller-receivers.js"
-        ))
-        .expect("AbortController receiver matrix should complete");
-    assert_eq!(
-        result,
-        "true",
-        "{}",
-        vm.eval("JSON.stringify(__uiEventResults.rows.filter(row => !row.passed))")
-            .unwrap(),
-    );
-}
-
-#[test]
 fn abort_controller_receivers_accept_registered_native_proxies_and_preserve_reasons() {
     let mut vm = new_storage_html_test_vm("https://abort-controller-native-proxy.test/");
     vm.eval(

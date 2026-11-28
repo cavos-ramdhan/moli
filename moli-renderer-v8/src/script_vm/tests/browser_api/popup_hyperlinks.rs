@@ -205,33 +205,6 @@ async fn popup_hyperlink_opens_a_nested_window_and_relays_messages_to_its_opener
         .expect("close nested popup fixtures");
 }
 
-#[test]
-fn windowless_synthetic_clicks_have_null_views_without_changing_event_realms() {
-    let mut vm = new_storage_test_vm("https://windowless-click-view.test/");
-    vm.eval("const root = document.documentElement || document.appendChild(document.createElement('html')); if (!document.body) root.appendChild(document.createElement('body')); document.body.innerHTML='<iframe id=child></iframe>'")
-        .unwrap();
-    assert_eq!(
-        vm.eval(&format!("({})()", include_str!("windowless_click_view.js")))
-            .unwrap(),
-        "[]"
-    );
-}
-
-#[test]
-fn synthetic_clicks_match_pointer_identity_across_realms_and_adoption() {
-    let mut vm = new_storage_test_vm("https://synthetic-click-realms.test/");
-    vm.eval("const root = document.documentElement || document.appendChild(document.createElement('html')); if (!document.body) root.appendChild(document.createElement('body')); document.body.innerHTML='<iframe id=child></iframe>'")
-        .unwrap();
-    assert_eq!(
-        vm.eval(&format!(
-            "({})()",
-            include_str!("synthetic_click_realms.js")
-        ))
-        .unwrap(),
-        "[]"
-    );
-}
-
 #[cfg(feature = "devtools")]
 #[test]
 fn accesskey_clicks_use_the_focused_document_and_synthetic_pointer_identity() {

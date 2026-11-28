@@ -4,6 +4,7 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
+from unittest import mock
 
 
 SCRIPT = Path(__file__).with_name("measure-renderer-rustc.py")
@@ -84,6 +85,22 @@ class RendererRustcMeasurementTests(unittest.TestCase):
 
         self.assertEqual(measured.exit_status, 0)
         self.assertGreater(measured.peak_rss_bytes, 0)
+
+    def test_proc_exit_race_is_treated_as_a_finished_process(self):
+        identity = measurement.ProcessIdentity(pid=41, start_time_ticks=900)
+        with mock.patch.object(
+            Path,
+            "read_text",
+            side_effect=ProcessLookupError(3, "No such process"),
+        ):
+            self.assertIsNone(measurement.read_process_rss(identity))
+
+    def test_running_process_before_mm_accounting_has_zero_sample(self):
+        identity = measurement.ProcessIdentity(pid=41, start_time_ticks=900)
+        stat = "41 (clippy-driver) R " + " ".join(["0"] * 18 + ["900"] + ["0"] * 20)
+        status = "Name:\tclippy-driver\nState:\tR (running)\nThreads:\t1\n"
+        with mock.patch.object(Path, "read_text", side_effect=[stat, status]):
+            self.assertEqual(measurement.read_process_rss(identity), 0)
 
     def test_pid_reuse_is_distinguished_by_start_time(self):
         original = measurement.ProcessIdentity(pid=41, start_time_ticks=900)

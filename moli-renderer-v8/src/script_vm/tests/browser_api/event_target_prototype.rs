@@ -20,27 +20,6 @@ fn event_target_interfaces_inherit_canonical_operations() {
 }
 
 #[test]
-fn event_target_prototype_methods_preserve_native_state_and_realm_semantics() {
-    let mut vm = new_parsed_test_vm(
-        "https://event-target-prototype.test/",
-        "<!doctype html><iframe id=child></iframe>",
-    );
-    let result = vm
-        .eval(include_str!(
-            "../../../../tests/fixtures/event-target-prototype.js"
-        ))
-        .expect("EventTarget prototype matrix should complete");
-    assert_eq!(vm.eval("__uiEventResults.total").unwrap(), "158");
-    assert_eq!(
-        result,
-        "true",
-        "{}",
-        vm.eval("JSON.stringify(__uiEventResults.rows.filter(row => !row.passed))")
-            .unwrap(),
-    );
-}
-
-#[test]
 fn event_target_prototype_methods_accept_registered_native_proxies() {
     let mut vm = new_storage_html_test_vm("https://event-target-native-proxy.test/");
     vm.eval(

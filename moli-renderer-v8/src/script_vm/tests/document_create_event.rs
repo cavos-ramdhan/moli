@@ -1,28 +1,6 @@
 use super::*;
 
 #[test]
-fn document_create_event_preserves_legacy_interfaces_and_native_dispatch() {
-    let mut vm = new_parsed_test_vm(
-        "https://document-create-event.test/",
-        "<!doctype html><body><iframe></iframe></body>",
-    );
-    vm.eval(include_str!("document_create_event.js")).unwrap();
-    assert_eq!(
-        vm.eval("__documentCreateEventResults.complete").unwrap(),
-        "true"
-    );
-    assert_eq!(
-        vm.eval("__documentCreateEventResults.total").unwrap(),
-        "1648"
-    );
-    assert_eq!(
-        vm.eval("JSON.stringify(__documentCreateEventResults.checks.filter(row => !row.passed))")
-            .unwrap(),
-        "[]"
-    );
-}
-
-#[test]
 fn document_create_event_uses_intrinsics_and_registered_native_receivers() {
     let mut vm =
         new_storage_page_task_executor_test_vm("https://document-create-event-native.test/");

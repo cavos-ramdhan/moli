@@ -158,7 +158,7 @@ def read_process_rss(identity: ProcessIdentity) -> int | None:
         stat = Path(f"/proc/{identity.pid}/stat").read_text(encoding="utf-8")
         require_same_process(identity, stat)
         status = Path(f"/proc/{identity.pid}/status").read_text(encoding="utf-8")
-    except FileNotFoundError:
+    except (FileNotFoundError, ProcessLookupError):
         return None
     except OSError as error:
         raise MeasurementError("malformed_proc_status") from error
@@ -171,8 +171,13 @@ def read_process_rss(identity: ProcessIdentity) -> int | None:
                 return int(fields[1]) * 1024
             except ValueError as error:
                 raise MeasurementError("malformed_proc_status") from error
-    if any(line.startswith("State:") and "Z" in line.split() for line in status.splitlines()):
-        return None
+    states = [line.split() for line in status.splitlines() if line.startswith("State:")]
+    if len(states) == 1 and len(states[0]) >= 2:
+        state = states[0][1]
+        if state in {"Z", "X", "x"}:
+            return None
+        if state in {"R", "S", "D", "T", "t", "W", "I", "P"}:
+            return 0
     raise MeasurementError("malformed_proc_status")
 
 

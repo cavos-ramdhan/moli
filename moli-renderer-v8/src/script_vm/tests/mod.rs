@@ -2197,8 +2197,6 @@ fn decode_png_dimensions_from_data_url(data_url: &str) -> (u32, u32) {
     (info.width, info.height)
 }
 
-mod attr_accessors;
-mod attr_node_references;
 mod audio_buffer_interfaces;
 mod audio_channel_node_interfaces;
 mod audio_node_interfaces;
@@ -2224,7 +2222,6 @@ mod credential_interfaces;
 mod credential_signals;
 mod css_keyframes_mutations;
 mod css_keyframes_receivers;
-mod device_events;
 mod document_svg_root;
 mod gamepad_interfaces;
 
@@ -2264,7 +2261,6 @@ mod midi_owner_interfaces;
 mod mouse_snapshot;
 mod multipart_encoding;
 mod native_bridge_identity;
-mod native_exception_stack_capture;
 mod native_input_validation;
 mod native_node_event_outcomes;
 mod no_cors_header_fill;
@@ -2281,7 +2277,6 @@ mod svg_detached_lengths;
 
 mod idb_cursor_native_receivers;
 mod promise_jobs;
-mod queue_microtask;
 mod readable_algorithm_arrays;
 mod realtime_cssom;
 mod realtime_frames;
@@ -2298,7 +2293,6 @@ mod streams;
 mod svg_filter_interfaces;
 mod svg_geometry_methods;
 mod svg_geometry_receivers;
-mod svg_length_validation;
 mod svg_switch_mpath_interfaces;
 mod time_ranges;
 mod touch_event_webidl;
@@ -2315,7 +2309,6 @@ mod webidl_fetch;
 
 mod idb_object_store_native_receivers;
 
-mod exception_constructor_strings;
 mod webidl_receivers;
 mod webidl_trusted_types;
 mod websocket;
@@ -2326,7 +2319,6 @@ mod idb_index_native_receivers;
 mod window_execution_context;
 mod window_scheduling_receivers;
 
-mod window_immutable_prototype_chain;
 mod window_node_events;
 #[cfg(feature = "devtools")]
 mod window_node_worlds;

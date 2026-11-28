@@ -1,69 +1,6 @@
 use super::*;
 
 #[test]
-fn node_tree_mutations_validate_arguments_before_hierarchy_across_realms() {
-    let mut vm = new_parsed_test_vm(
-        "https://node-tree-mutation-bindings.test/",
-        "<!doctype html><iframe id=child></iframe>",
-    );
-    let result = vm
-        .eval(include_str!(
-            "../../../../tests/fixtures/node-tree-mutation-bindings.js"
-        ))
-        .expect("Node tree mutation matrix should complete");
-    assert_eq!(vm.eval("__uiEventResults.total").unwrap(), "16045");
-    assert_eq!(
-        result,
-        "true",
-        "{}",
-        vm.eval("JSON.stringify(__uiEventResults.rows.filter(row => !row.passed).slice(0, 30))")
-            .unwrap(),
-    );
-}
-
-#[test]
-fn rejected_node_tree_mutations_preserve_source_document_and_parent() {
-    let mut vm = new_parsed_test_vm(
-        "https://node-tree-mutation-atomicity.test/",
-        "<!doctype html><iframe id=child></iframe>",
-    );
-    let result = vm
-        .eval(include_str!(
-            "../../../../tests/fixtures/node-tree-validation-atomicity.js"
-        ))
-        .expect("Rejected Node tree mutation matrix should complete");
-    assert_eq!(vm.eval("__uiEventResults.total").unwrap(), "320");
-    assert_eq!(
-        result,
-        "true",
-        "{}",
-        vm.eval("JSON.stringify(__uiEventResults.rows.filter(row => !row.passed).slice(0, 30))")
-            .unwrap(),
-    );
-}
-
-#[test]
-fn node_tree_mutations_preserve_author_properties_and_deep_native_identity() {
-    let mut vm = new_parsed_test_vm(
-        "https://node-tree-mutation-properties.test/",
-        "<!doctype html><iframe id=child></iframe>",
-    );
-    let result = vm
-        .eval(include_str!(
-            "../../../../tests/fixtures/node-tree-author-properties.js"
-        ))
-        .expect("Node mutation property preservation matrix should complete");
-    assert_eq!(vm.eval("__uiEventResults.total").unwrap(), "41");
-    assert_eq!(
-        result,
-        "true",
-        "{}",
-        vm.eval("JSON.stringify(__uiEventResults.rows.filter(row => !row.passed))")
-            .unwrap(),
-    );
-}
-
-#[test]
 fn node_tree_mutations_preserve_registered_native_proxy_arguments_and_receiver_owners() {
     let mut vm = new_parsed_test_vm(
         "https://node-tree-native-proxies.test/",

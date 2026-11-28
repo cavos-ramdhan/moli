@@ -28,36 +28,6 @@ fn performance_observer_drop_reporting_preserves_flags_and_callback_realms() {
 }
 
 #[test]
-fn performance_observer_delivery_follows_registration_order_after_reobserve() {
-    let mut vm = new_storage_test_vm("https://performance-observer-registration-order.test/");
-    let source = format!(
-        "({}).then(result => globalThis.__registrationOrder = result, error => globalThis.__registrationOrder = {{ error: String(error) }});",
-        include_str!("../../../tests/fixtures/performance-observer-registration-order.js"),
-    );
-    vm.eval(&source).expect("queue registered observers");
-    assert_eq!(
-        vm.eval("JSON.stringify(__registrationOrder)").unwrap(),
-        r#"["second:initial","first:initial","first:reobserved","second:reobserved"]"#,
-    );
-}
-
-#[test]
-fn performance_observer_delivery_preserves_batches_and_reentrant_registration() {
-    let mut vm = new_storage_test_vm("https://performance-observer-delivery.test/");
-    let source = format!(
-        "({}).then(result => globalThis.__performanceDeliveryResult = result, error => globalThis.__performanceDeliveryResult = {{ error: String(error) }});",
-        include_str!("../../../tests/fixtures/performance-observer-delivery.js"),
-    );
-    vm.eval(&source)
-        .expect("queue PerformanceObserver delivery");
-    assert_eq!(
-        vm.eval("JSON.stringify(__performanceDeliveryResult)")
-            .unwrap(),
-        r#"{"batches":[["first","second"],["after-reobserve"]],"taken":["taken-during-callback"],"proxyCalls":2}"#,
-    );
-}
-
-#[test]
 fn performance_observer_options_and_modes_follow_webidl_and_timeline_algorithms() {
     let mut vm = new_storage_page_task_executor_test_vm("https://observer-contract.test/");
     vm.eval("document.body.innerHTML = '<iframe id=child></iframe>'")

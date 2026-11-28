@@ -1,27 +1,6 @@
 use super::*;
 
 #[test]
-fn xpath_result_members_validate_receivers_and_convert_indices_before_algorithms() {
-    let mut vm = new_parsed_test_vm(
-        "https://xpath-result-bindings.test/",
-        "<!doctype html><iframe id=child></iframe>",
-    );
-    let result = vm
-        .eval(include_str!(
-            "../../../../tests/fixtures/xpath-result-native-bindings.js"
-        ))
-        .expect("XPathResult binding matrix should complete");
-    assert_eq!(vm.eval("__uiEventResults.total").unwrap(), "3240");
-    assert_eq!(
-        result,
-        "true",
-        "{}",
-        vm.eval("JSON.stringify(__uiEventResults.rows.filter(row => !row.passed))")
-            .unwrap()
-    );
-}
-
-#[test]
 fn xpath_result_registered_native_aliases_share_values_cursor_and_mutation_state() {
     let mut vm = new_parsed_test_vm(
         "https://xpath-result-native-aliases.test/",

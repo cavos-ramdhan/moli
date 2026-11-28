@@ -626,23 +626,3 @@ fn websocket_document_csp_report_only_dispatches_without_blocking() {
         r#"{"readyState":0,"events":[{"blockedURI":"wss://websocket-connect-report-only.test/socket","effectiveDirective":"connect-src","disposition":"report","instance":true}]}"#
     );
 }
-
-// Chromium/WPT target tests below are intentionally ignored. They encode the
-// WebSocket compatibility surface we still need to converge on, using local
-// snippets derived from Chromium's `external/wpt/websockets` coverage.
-
-#[test]
-fn websocket_error_messages_preserve_utf16_code_units() {
-    let mut vm = new_parsed_test_vm(
-        "https://websocket-conversion.test/",
-        "<html><body></body></html>",
-    );
-    let probe = include_str!("../../../tests/fixtures/websocket-error-message-utf16.js");
-    assert_eq!(
-        vm.eval(&format!(
-            "{probe}\ndocument.body.innerHTML = '<iframe></iframe>';\n\
-             JSON.stringify([websocketErrorMessageUtf16Probe(window), websocketErrorMessageUtf16Probe(document.querySelector('iframe').contentWindow)])"
-        )).unwrap(),
-        r#"["ok","ok"]"#
-    );
-}

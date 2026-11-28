@@ -2,10 +2,7 @@ use super::*;
 
 mod css_text_and_detached;
 mod cssom_interfaces;
-mod declaration_aliases;
 mod declarations;
-mod fonts;
-mod grouping_rules;
 mod rule_interfaces;
 mod rule_tree_scaling;
 mod style_rule_mutations;

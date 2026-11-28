@@ -1,27 +1,6 @@
 use super::*;
 
 #[test]
-fn named_node_map_receivers_validate_native_identity_before_attr_conversion() {
-    let mut vm = new_parsed_test_vm(
-        "https://named-node-map-receivers.test/",
-        "<!doctype html><iframe id=child></iframe>",
-    );
-    let result = vm
-        .eval(include_str!(
-            "../../../../tests/fixtures/named-node-map-receivers.js"
-        ))
-        .expect("NamedNodeMap receiver matrix should complete");
-    assert_eq!(vm.eval("__uiEventResults.total").unwrap(), "1058");
-    assert_eq!(
-        result,
-        "true",
-        "{}",
-        vm.eval("JSON.stringify(__uiEventResults.rows.filter(row => !row.passed))")
-            .unwrap(),
-    );
-}
-
-#[test]
 fn named_node_map_receivers_and_attr_arguments_accept_registered_native_proxies() {
     let mut vm = new_parsed_test_vm(
         "https://named-node-map-native-proxies.test/",
