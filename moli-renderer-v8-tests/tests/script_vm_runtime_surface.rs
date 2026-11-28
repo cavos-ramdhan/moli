@@ -19,5 +19,8 @@ fn new_storage_html_test_vm(url: &str) -> ScriptVmFixture {
 #[path = "script_vm_runtime_surface/public_eval_surface.rs"]
 mod public_eval_surface;
 
+#[path = "script_vm_runtime_surface/public_eval_residual.rs"]
+mod public_eval_residual;
+
 #[path = "script_vm_runtime_surface/streams.rs"]
 mod streams;

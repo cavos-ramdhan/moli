@@ -1,43 +1,5 @@
 use super::*;
 
-#[test]
-fn form_wrappers_share_reset_events_and_keep_inert_submissions_inert() {
-    let mut vm = new_parsed_test_vm(
-        "https://form-wrapper-methods.test/",
-        "<!doctype html><body></body>",
-    );
-    assert_eq!(vm.eval(r#"(() => {
-      const frame = document.body.appendChild(document.createElement('iframe'));
-      const child = frame.contentWindow;
-      const docs = [document.implementation.createHTMLDocument('forms'),
-        new DOMParser().parseFromString('<body></body>', 'text/html'),
-        child.document.implementation.createHTMLDocument('forms')];
-      for (const [mode, doc] of docs.entries()) {
-        const form = doc.body.appendChild(doc.createElement('form'));
-        form.innerHTML = '<input name="field" value="initial">';
-        const input = form.field;
-        let resets = 0;
-        form.addEventListener('reset', event => {
-          if (event.target !== form || event.currentTarget !== form || !event.bubbles || !event.cancelable ||
-              event.constructor.constructor !== form.constructor.constructor) throw Error(mode + ': reset identity/realm');
-          if (++resets === 1) event.preventDefault();
-        });
-        input.value = 'edited';
-        HTMLFormElement.prototype.reset.call(form);
-        if (input.value !== 'edited' || resets !== 1) throw Error('reset cancellation');
-        child.HTMLFormElement.prototype.reset.call(form);
-        if (input.value !== 'initial' || resets !== 2) throw Error('shared reset default action');
-        form.action = '/should-not-navigate';
-        for (const method of ['get', 'post']) {
-          form.method = method;
-          HTMLFormElement.prototype.submit.call(form);
-        }
-      }
-      return 'ok';
-    })()"#).unwrap(), "ok");
-    assert!(vm.take_pending_location_navigation_with_seed().is_none());
-}
-
 #[tokio::test]
 async fn form_wrappers_submit_get_to_lightweight_popup() {
     assert_lightweight_popup_form_submission("get").await;

@@ -1964,55 +1964,6 @@ async fn window_post_message_array_second_argument_uses_options_defaults_without
     );
 }
 
-#[test]
-fn csp_sandbox_disallows_top_document_domain_setter() {
-    let mut vm = new_storage_test_vm("https://www.example.com/path");
-    vm.set_response_content_security_policies(&["sandbox allow-scripts".to_owned()]);
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  try {
-    document.domain = document.domain;
-    return "no-throw";
-  } catch (error) {
-    return `${error.name}:${error instanceof DOMException}:${error.code}`;
-  }
-})()
-"#,
-        )
-        .expect("CSP sandbox document.domain probe should evaluate");
-
-    assert_eq!(result, "SecurityError:true:18");
-}
-
-#[test]
-fn csp_sandbox_allow_same_origin_disallows_top_document_domain_setter() {
-    let mut vm = new_storage_test_vm("https://www.example.com/path");
-    vm.set_response_content_security_policies(&[
-        "sandbox allow-scripts allow-same-origin".to_owned()
-    ]);
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  try {
-    const initial = document.domain;
-    document.domain = document.domain;
-    return `${initial}|${document.domain}`;
-  } catch (error) {
-    return `${error.name}:${error instanceof DOMException}:${error.code}`;
-  }
-})()
-"#,
-        )
-        .expect("CSP allow-same-origin document.domain probe should evaluate");
-
-    assert_eq!(result, "SecurityError:true:18");
-}
-
 #[tokio::test]
 async fn child_response_csp_sandbox_disallows_document_domain_setter() {
     let (child_url, server) = spawn_child_response_csp_sandbox_document_domain_server().await;

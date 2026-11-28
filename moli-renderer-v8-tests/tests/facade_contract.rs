@@ -170,6 +170,103 @@ fn finished_storage_mutation_subscription_allows_cleanup() {
 }
 
 #[test]
+fn script_vm_fixture_drives_layout_publication_without_exposing_runtime_state() {
+    let mut fixture = ScriptVmFixture::new_html_at(
+        "https://layout-facade.test/",
+        "<style>#box { width: 37px }</style><div id='box'></div>",
+    )
+    .unwrap();
+
+    fixture.publish_layout().unwrap();
+    assert_eq!(
+        fixture
+            .eval_json("document.querySelector('#box').offsetWidth")
+            .unwrap(),
+        "37"
+    );
+    fixture
+        .eval_undefined("document.querySelector('#box').style.width = '41px'")
+        .unwrap();
+    fixture.refresh_layout().unwrap();
+    assert_eq!(
+        fixture
+            .eval_json("document.querySelector('#box').offsetWidth")
+            .unwrap(),
+        "41"
+    );
+    assert_eq!(
+        fixture
+            .eval_with_layout_publications(
+                "(function* () { document.querySelector('#box').style.width = '43px'; yield; return document.querySelector('#box').offsetWidth; })()",
+            )
+            .unwrap(),
+        "43"
+    );
+    fixture.close().unwrap();
+}
+
+#[test]
+fn script_vm_fixture_applies_response_csp_through_string_policies() {
+    let mut fixture = ScriptVmFixture::new_html_at(
+        "https://csp-facade.test/",
+        "<!doctype html><html><body></body></html>",
+    )
+    .unwrap();
+    fixture.set_response_content_security_policies(&["script-src 'none'".to_owned()]);
+
+    assert_eq!(
+        fixture
+            .eval_json(
+                "(() => { try { eval('1'); return 'allowed'; } catch (error) { return error.name; } })()",
+            )
+            .unwrap(),
+        "EvalError"
+    );
+    fixture.close().unwrap();
+}
+
+#[test]
+fn script_vm_fixture_observes_pending_navigation_without_exposing_owner_state() {
+    let mut fixture = ScriptVmFixture::new_html_at(
+        "https://navigation-facade.test/start",
+        "<!doctype html><html><body></body></html>",
+    )
+    .unwrap();
+
+    fixture
+        .eval_undefined("location.href = '/next?value=1'")
+        .unwrap();
+    assert_eq!(
+        fixture.take_pending_location_navigation_url().as_deref(),
+        Some("https://navigation-facade.test/next?value=1")
+    );
+    assert_eq!(fixture.take_pending_location_navigation_url(), None);
+    fixture.close().unwrap();
+}
+
+#[cfg(feature = "devtools")]
+#[test]
+fn script_vm_fixture_dispatches_the_native_dialog_escape_sequence() {
+    let mut fixture = ScriptVmFixture::new_html_at(
+        "https://dialog-facade.test/",
+        "<!doctype html><html><body><dialog id='dialog'></dialog></body></html>",
+    )
+    .unwrap();
+    fixture
+        .eval_undefined("document.querySelector('#dialog').showModal()")
+        .unwrap();
+
+    fixture.press_dialog_escape().unwrap();
+    assert_eq!(
+        fixture
+            .eval_json("String(document.querySelector('#dialog').open)")
+            .unwrap(),
+        "false"
+    );
+    fixture.close().unwrap();
+}
+
+#[test]
 fn facade_fields_stay_private() {
     let cases = trybuild::TestCases::new();
     cases.compile_fail("tests/ui/private_fields.rs");

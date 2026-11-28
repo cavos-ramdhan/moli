@@ -119,47 +119,6 @@ fn dynamic_function_imports_keep_origins_for_async_and_generator_constructors() 
 }
 
 #[test]
-fn dynamic_function_origin_keys_preserve_trusted_types_source_checks() {
-    let mut vm = new_storage_test_vm("https://function-trusted-source.test/page.html");
-    vm.set_response_content_security_policies(&[
-        "require-trusted-types-for 'script'; script-src 'unsafe-eval'".to_owned(),
-    ]);
-    let result = vm
-        .eval(
-            r#"(() => {
-                let transform = false;
-                let replacement = '(function anonymous(\n) {\nreturn 7;\n}) /*';
-                const seen = [];
-                trustedTypes.createPolicy('default', {createScript: source => {
-                    seen.push(source);
-                    return transform ? replacement : source;
-                }});
-                let invalidError;
-                try { Function('return 1; /*'); } catch (error) { invalidError = error.name; }
-                if (invalidError !== 'SyntaxError') throw new Error('invalid source was repaired');
-                const f = Function('return 1;');
-                if (f() !== 1 || f.toString() !== 'function anonymous(\n) {\nreturn 1;\n}') {
-                    throw new Error('identity policy changed source');
-                }
-                const offered = seen[seen.length - 1];
-                if (offered !== f.toString() && offered !== '(' + f.toString() + ')') {
-                    throw new Error('policy received host-modified source');
-                }
-                transform = true;
-                for (const source of [replacement, '(function anonymous(\n) {\nreturn 7;\n})']) {
-                    replacement = source;
-                    let transformedError;
-                    try { Function('return 1;'); } catch (error) { transformedError = error.name; }
-                    if (transformedError !== 'EvalError') throw new Error('transformed source was accepted');
-                }
-                return 'ok';
-            })()"#,
-        )
-        .expect("cache keys must preserve Trusted Types replacement syntax");
-    assert_eq!(result, "ok");
-}
-
-#[test]
 fn string_timers_preserve_nonce_for_timeout_interval_and_nested_source() {
     for (source, timer_turns) in [
         (r#"setTimeout("import('./dependency.mjs')", 0);"#, 1),

@@ -124,7 +124,7 @@ impl ScriptVm {
         Ok(())
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn screenshot_layout_snapshot(
         &mut self,
         viewport: moli_layout::PaintViewport,
@@ -136,7 +136,7 @@ impl ScriptVm {
         )
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn publish_layout_for_test(&mut self) -> anyhow::Result<()> {
         let viewport = {
             let host = self._context_host.borrow();
@@ -147,7 +147,7 @@ impl ScriptVm {
         Ok(())
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn refresh_layout_snapshot_for_test(
         &mut self,
         viewport: moli_layout::LayoutViewport,
@@ -160,7 +160,7 @@ impl ScriptVm {
         .map(|result| result.is_some())
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn paint_layout_snapshot(
         &mut self,
         viewport: moli_layout::PaintViewport,

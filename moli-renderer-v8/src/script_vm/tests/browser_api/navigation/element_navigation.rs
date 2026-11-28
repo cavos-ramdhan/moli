@@ -18,32 +18,6 @@ fn link_navigation_replaces_the_initial_top_level_document() {
 }
 
 #[test]
-fn link_navigation_to_the_current_fragment_replaces_in_the_same_document() {
-    let mut vm = new_parsed_test_vm(
-        "https://anchor-navigation-target.test/source#current",
-        r##"<a href="#current">Open</a>"##,
-    );
-    let result = vm
-        .eval(
-            r#"
-            (() => {
-                const original = document;
-                const length = history.length;
-                let result;
-                navigation.onnavigate = event => {
-                    result = [event.navigationType, event.destination.sameDocument];
-                };
-                document.querySelector('a').click();
-                return JSON.stringify([result, original === document, history.length === length]);
-            })()
-            "#,
-        )
-        .unwrap();
-    assert_eq!(result, r#"[["replace",true],true,true]"#);
-    assert!(vm.take_pending_location_navigation_with_seed().is_none());
-}
-
-#[test]
 fn anchor_navigation_fires_once_when_click_is_borrowed_from_child_realm() {
     for target in ["", "_sElF", "_ToP", "_PARENT"] {
         for use_child_realm in [true, false] {
@@ -533,64 +507,6 @@ fn form_top_navigation_checks_active_source_document_sandbox_across_realms() {
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-#[test]
-fn sandboxed_form_parent_navigation_does_not_change_ancestor_seed() {
-    for method in ["get", "post"] {
-        for api in ["submit", "requestSubmit", "click"] {
-            for use_child_realm in [true, false] {
-                let description =
-                    format!("method={method} api={api} child_realm={use_child_realm}");
-                let mut vm = new_parsed_test_vm(
-                    "https://form-navigation-sandbox.test/source",
-                    "<!doctype html><body></body>",
-                );
-                let result = vm
-                    .eval(&format!(
-                        r#"(() => {{
-                        const outer = document.createElement('iframe');
-                        outer.srcdoc = '<body>parent</body>';
-                        document.body.appendChild(outer);
-                        const parentWindow = outer.contentWindow;
-                        const parentDocument = outer.contentDocument;
-                        const inner = parentDocument.createElement('iframe');
-                        inner.sandbox = 'allow-scripts allow-same-origin allow-forms';
-                        inner.srcdoc = '<body>child</body>';
-                        parentDocument.body.appendChild(inner);
-                        const source = inner.contentDocument;
-                        const form = source.createElement('form');
-                        form.method = {method:?};
-                        form.action = 'https://form-navigation-sandbox.test/submitted';
-                        form.innerHTML = '<input name="value" value="b"><button>submit</button>';
-                        const button = form.querySelector('button');
-                        if ({api:?} === 'click') button.formTarget = '_PaReNt';
-                        else form.target = '_PaReNt';
-                        source.body.appendChild(form);
-                        const before = parentWindow.location.href;
-                        const entry = parentWindow.navigation.currentEntry;
-                        const events = [];
-                        parentWindow.navigation.onnavigate = () => events.push('parent');
-                        navigation.onnavigate = () => events.push('top');
-                        const realm = {use_child_realm} ? source.defaultView : window;
-                        if ({api:?} === 'click') realm.HTMLElement.prototype.click.call(button);
-                        else realm.HTMLFormElement.prototype[{api:?}].call(form);
-                        return JSON.stringify([
-                            events, parentWindow.location.href === before,
-                            parentWindow.navigation.currentEntry === entry,
-                            parentWindow.document === parentDocument
-                        ]);
-                    }})()"#,
-                    ))
-                    .expect(&description);
-                assert_eq!(result, "[[],true,true,true]", "{description}");
-                assert!(
-                    vm.take_pending_location_navigation_with_seed().is_none(),
-                    "{description}"
-                );
             }
         }
     }

@@ -1,55 +1,6 @@
 use super::*;
 
 #[test]
-fn stable_both_edges_preserve_numeric_layout_and_scroll_ranges() {
-    let mut vm = new_storage_test_vm("https://both-edges-numeric-layout.test/");
-    vm.eval(
-        r#"
-        (() => {
-          if (!document.documentElement) {
-            document.appendChild(document.createElement("html"));
-          }
-          if (!document.body) {
-            document.documentElement.appendChild(document.createElement("body"));
-          }
-          document.documentElement.style.margin = "0";
-          document.body.style.margin = "0";
-          document.body.innerHTML = ["block", "flex", "grid"].map(display => `
-            <div id="${display}" style="display:${display};width:200px;height:100px;overflow:scroll;scrollbar-gutter:stable both-edges">
-              <div style="width:100%;height:100%"></div>
-            </div>`).join("") + `
-            <div id="overflow" style="width:200px;height:100px;overflow:scroll;scrollbar-gutter:stable both-edges">
-              <div style="width:400px;height:200px"></div>
-            </div>`;
-        })()
-        "#,
-    )
-    .expect("both-edge numeric layout fixture should initialize");
-    publish_layout_for_test(&mut vm);
-
-    assert_eq!(
-        vm.eval(
-            r#"
-            JSON.stringify(["block", "flex", "grid", "overflow"].map(id => {
-              const scroller = document.getElementById(id);
-              const child = scroller.firstElementChild;
-              return [
-                scroller.clientWidth,
-                scroller.clientHeight,
-                scroller.scrollWidth,
-                scroller.scrollHeight,
-                child.offsetWidth,
-                child.offsetHeight,
-              ];
-            }))
-            "#,
-        )
-        .expect("both-edge numeric layout metrics should evaluate"),
-        "[[170,85,170,85,170,85],[170,85,170,85,170,85],[170,85,170,85,170,85],[170,85,400,200,400,200]]"
-    );
-}
-
-#[test]
 fn selection_to_string_uses_rendered_native_range_projection() {
     let mut vm = new_storage_test_vm("https://selection-rendered-string.test/");
 

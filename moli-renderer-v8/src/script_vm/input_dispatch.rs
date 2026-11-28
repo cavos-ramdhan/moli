@@ -2901,7 +2901,7 @@ impl ScriptVm {
         self.finish_input_command_checkpoint(result)
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn dispatch_key_event(
         &mut self,
         event_name: &str,

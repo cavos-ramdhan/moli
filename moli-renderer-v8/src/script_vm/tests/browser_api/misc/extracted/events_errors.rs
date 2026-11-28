@@ -288,84 +288,6 @@ fn exec_with_script_url_sets_outer_error_stack_source_name() {
 }
 
 #[test]
-fn location_navigation_throws_syntax_error_for_unparseable_urls() {
-    let mut vm = new_storage_test_vm("https://example.com/path?x=1#frag");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const originalHref = location.href;
-  const probe = callback => {
-    try {
-      callback();
-      return "returned";
-    } catch (error) {
-      return `${error.name}:${error.code}:${error instanceof DOMException}`;
-    }
-  };
-
-  return JSON.stringify({
-    assign: probe(() => location.assign("http://:")),
-    replace: probe(() => location.replace("//")),
-    href: probe(() => { location.href = "http://:"; }),
-    windowLocation: probe(() => { window.location = "http://:"; }),
-    documentLocation: probe(() => { document.location = "http://:"; }),
-    unchanged: location.href === originalHref
-  });
-})()
-"#,
-        )
-        .expect("invalid Location navigation probe should evaluate");
-
-    assert_eq!(
-        result,
-        r#"{"assign":"SyntaxError:12:true","replace":"SyntaxError:12:true","href":"SyntaxError:12:true","windowLocation":"SyntaxError:12:true","documentLocation":"SyntaxError:12:true","unchanged":true}"#
-    );
-    assert!(
-        vm.take_pending_location_navigation_with_seed().is_none(),
-        "invalid Location navigation must not queue navigation"
-    );
-}
-
-#[test]
-fn location_protocol_setter_rejects_invalid_schemes_without_navigation() {
-    let mut vm = new_storage_test_vm("https://example.com/path?x=1#frag");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const originalHref = location.href;
-  const invalid = [
-    "", "\u0000", "\u0001", "\u000c", " ", "!", "\u007f",
-    "\u0080", "\u00ff", ":", "\u2020", "x!", "1http"
-  ];
-  const errors = invalid.map(value => {
-    try {
-      location.protocol = value;
-      return "returned";
-    } catch (error) {
-      return `${error.name}:${error.code}:${error instanceof DOMException}`;
-    }
-  });
-  return JSON.stringify({
-    allSyntaxErrors: errors.every(value => value === "SyntaxError:12:true"),
-    hrefUnchanged: location.href === originalHref
-  });
-})()
-"#,
-        )
-        .expect("invalid Location protocol probe should evaluate");
-
-    assert_eq!(result, r#"{"allSyntaxErrors":true,"hrefUnchanged":true}"#);
-    assert!(
-        vm.take_pending_location_navigation_with_seed().is_none(),
-        "invalid Location protocols must not queue navigation"
-    );
-}
-
-#[test]
 fn location_protocol_setter_uses_scheme_state_override_navigation_rules() {
     let original = "http://example.com/path?x=1#frag";
     let mut same_vm = new_storage_test_vm(original);
@@ -419,31 +341,5 @@ fn location_protocol_setter_navigates_after_rejected_scheme_changes() {
             .take_pending_location_navigation_with_seed()
             .unwrap_or_else(|| panic!("{original} -> {scheme} must still navigate"));
         assert_eq!(navigation.url.as_str(), original);
-    }
-}
-
-#[test]
-fn location_protocol_setter_does_not_navigate_non_http_results() {
-    for (original, scheme) in [
-        ("http://example.com/path?x=1#frag", "ftp"),
-        ("http://example.com/path?x=1#frag", "ws"),
-        ("http://example.com/path?x=1#frag", "wss"),
-        ("http://example.com/path?x=1#frag", "file"),
-        ("http://:@example.com/path?x=1#frag", "file"),
-        ("http://example.com:80/path?x=1#frag", "file"),
-        ("https://example.com:443/path?x=1#frag", "file"),
-        ("about:blank", "https"),
-        ("file:///path", "https"),
-    ] {
-        let mut vm = new_storage_test_vm(original);
-        vm.eval(&format!(
-            "location.protocol = {}",
-            serde_json::to_string(scheme).unwrap()
-        ))
-        .expect("valid scheme assignment should not throw");
-        assert!(
-            vm.take_pending_location_navigation_with_seed().is_none(),
-            "{original} -> {scheme} must not navigate"
-        );
     }
 }

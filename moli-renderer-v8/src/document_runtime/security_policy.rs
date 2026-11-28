@@ -611,7 +611,7 @@ impl DocumentRuntime {
             .as_slice()
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn set_response_content_security_policies(&mut self, policies: &[String]) {
         self.policy_container.response_content_security_policies = policies
             .iter()

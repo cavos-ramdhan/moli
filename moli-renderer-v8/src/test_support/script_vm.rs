@@ -83,6 +83,70 @@ impl ScriptVmFixture {
             .map_err(FixtureError::from_display)
     }
 
+    pub fn publish_layout(&mut self) -> Result<(), FixtureError> {
+        self.harness
+            .publish_layout_for_test()
+            .map(|_| ())
+            .map_err(FixtureError::from_display)
+    }
+
+    pub fn refresh_layout(&mut self) -> Result<(), FixtureError> {
+        let refreshed = self
+            .harness
+            .refresh_layout_snapshot_for_test(moli_layout::LayoutViewport::new(800, 600, 1.0))
+            .map_err(FixtureError::from_display)?;
+        if refreshed {
+            Ok(())
+        } else {
+            Err(FixtureError(
+                "layout refresh requires a connected document element".to_owned(),
+            ))
+        }
+    }
+
+    pub fn eval_with_layout_publications(&mut self, fixture: &str) -> Result<String, FixtureError> {
+        self.harness
+            .eval(&format!("globalThis.__layoutFixture = {fixture}"))
+            .map_err(FixtureError::from_display)?;
+        while self
+            .harness
+            .eval("globalThis.__layoutStep = __layoutFixture.next(); __layoutStep.done")
+            .map_err(FixtureError::from_display)?
+            == "false"
+        {
+            self.publish_layout()?;
+        }
+        self.harness
+            .eval("__layoutStep.value")
+            .map_err(FixtureError::from_display)
+    }
+
+    pub fn set_response_content_security_policies(&mut self, policies: &[String]) {
+        self.harness
+            .set_response_content_security_policies(policies);
+    }
+
+    pub fn take_pending_location_navigation_url(&mut self) -> Option<String> {
+        self.harness
+            .take_pending_location_navigation_with_seed()
+            .map(|navigation| navigation.url.to_string())
+    }
+
+    #[cfg(feature = "devtools")]
+    pub fn press_dialog_escape(&mut self) -> Result<(), FixtureError> {
+        for (event, key, code) in [
+            ("keydown", "a", "KeyA"),
+            ("keyup", "a", "KeyA"),
+            ("keydown", "Escape", "Escape"),
+            ("keyup", "Escape", "Escape"),
+        ] {
+            self.harness
+                .dispatch_key_event(event, key, code, "", 0, false, false)
+                .map_err(FixtureError::from_display)?;
+        }
+        Ok(())
+    }
+
     pub fn materialize_single_child_default_realm(
         &mut self,
         message: &str,

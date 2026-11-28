@@ -164,7 +164,7 @@ impl ScriptVm {
         ContentSecurityPolicyViolationBodyExecution::DispatchAttempted(result)
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn set_response_content_security_policies(&mut self, policies: &[String]) {
         self.document_runtime
             .set_response_content_security_policies(policies);

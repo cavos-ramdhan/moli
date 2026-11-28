@@ -192,39 +192,6 @@ fn top_level_form_post_submission_queues_navigation_request() {
 }
 
 #[test]
-fn prevented_top_level_form_post_does_not_queue_navigation_request() {
-    let mut vm = new_storage_test_vm("https://prevented-form-post.test/page.html");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const form = document.createElement('form');
-  form.method = 'post';
-  form.action = '/submit';
-  const input = document.createElement('input');
-  input.name = 'token';
-  input.value = 'secret';
-  form.appendChild(input);
-  (document.body || document.documentElement || document).appendChild(form);
-  navigation.onnavigate = event => {
-    event.preventDefault();
-  };
-  form.submit();
-  return 'prevented';
-})()
-"#,
-        )
-        .expect("prevented top-level POST form submit should evaluate");
-
-    assert_eq!(result, "prevented");
-    assert!(
-        vm.take_pending_location_navigation_with_seed().is_none(),
-        "a canceled navigate event must not leak the POST body into a pending navigation"
-    );
-}
-
-#[test]
 fn detached_form_submission_uses_document_encoding_for_urlencoded_body() {
     let mut vm = new_parsed_test_vm(
         "https://detached-form-gbk-post.test/page.html",
@@ -993,86 +960,6 @@ async fn programmatic_form_submit_keeps_successive_distinct_child_targets() {
 }
 
 #[test]
-fn live_form_request_submit_ignores_disconnected_form() {
-    let mut vm = new_storage_test_vm("https://request-submit-disconnected.test/page.html");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const form = document.createElement('form');
-  const submitter = document.createElement('input');
-  submitter.type = 'submit';
-  form.appendChild(submitter);
-
-  let submitCounter = 0;
-  form.addEventListener('submit', event => {
-    submitCounter++;
-    event.preventDefault();
-  });
-
-  form.requestSubmit();
-  submitter.click();
-  return String(submitCounter);
-})()
-"#,
-        )
-        .expect("disconnected form requestSubmit should run");
-
-    assert_eq!(result, "0");
-    assert!(
-        vm.take_pending_location_navigation_with_seed().is_none(),
-        "disconnected form submission must not queue a navigation"
-    );
-}
-
-#[test]
-fn live_form_request_submit_rejects_empty_form_attribute_submitter() {
-    let mut vm = new_storage_test_vm("https://request-submit-empty-form-attr.test/page.html");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const parent = document.body || document.documentElement || document;
-  const form = document.createElement('form');
-  const submitter = document.createElement('input');
-  submitter.type = 'submit';
-  submitter.setAttribute('form', '');
-  form.appendChild(submitter);
-  parent.appendChild(form);
-
-  let submitCounter = 0;
-  form.addEventListener('submit', event => {
-    submitCounter++;
-    event.preventDefault();
-  });
-
-  let requestSubmitError = 'missing';
-  try {
-    form.requestSubmit(submitter);
-  } catch (error) {
-    requestSubmitError = error.name;
-  }
-
-  return [
-    submitter.form === null,
-    requestSubmitError,
-    submitCounter
-  ].join('|');
-})()
-"#,
-        )
-        .expect("empty form attribute submitter should be rejected");
-
-    assert_eq!(result, "true|NotFoundError|0");
-    assert!(
-        vm.take_pending_location_navigation_with_seed().is_none(),
-        "empty form attribute submitter must not queue a navigation"
-    );
-}
-
-#[test]
 fn window_load_task_nested_child_click_invokes_ancestor_button_listener() {
     let mut vm = new_parsed_test_vm(
         "https://real-load-child-click-bubbles.test/",
@@ -1121,74 +1008,6 @@ fn window_load_task_nested_child_click_invokes_ancestor_button_listener() {
         .expect("load click events should be readable");
 
     assert_eq!(result, "property|true:true:true");
-}
-#[test]
-fn button_activation_respects_wpt_event_cancellation_slice() {
-    let mut vm = new_storage_test_vm("https://button-events-slice.test/path/index.html");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const parent = document.body || document.documentElement || document;
-  const form = document.createElement('form');
-  form.name = 'fm1';
-  form.action = '/submit';
-  const button = document.createElement('button');
-  button.id = 'btn';
-  form.appendChild(button);
-  parent.appendChild(form);
-  const out = [];
-
-  form.onsubmit = event => {
-    out.push(`submit:${button.type}`);
-    event.preventDefault();
-  };
-  button.type = 'submit';
-  button.click();
-
-  form.onreset = event => {
-    out.push(`reset:${button.type}`);
-    event.preventDefault();
-  };
-  button.type = 'reset';
-  button.click();
-
-  form.onsubmit = () => out.push('bad-submit');
-  form.onreset = () => out.push('bad-reset');
-  button.type = 'button';
-  button.click();
-
-  form.onsubmit = event => {
-    out.push(`dynamic-submit:${button.type}`);
-    event.preventDefault();
-  };
-  button.onclick = () => { button.type = 'submit'; };
-  button.type = 'button';
-  button.click();
-
-  form.onreset = event => {
-    out.push(`dynamic-reset:${button.type}`);
-    event.preventDefault();
-  };
-  button.onclick = () => { button.type = 'reset'; };
-  button.type = 'button';
-  button.click();
-
-  return out.join('|');
-})()
-"#,
-        )
-        .expect("button activation WPT slice should evaluate");
-
-    assert_eq!(
-        result,
-        "submit:submit|reset:reset|dynamic-submit:submit|dynamic-reset:reset"
-    );
-    assert!(
-        vm.take_pending_location_navigation_with_seed().is_none(),
-        "canceled or non-submit button activation must not queue navigation"
-    );
 }
 
 #[test]
@@ -1312,35 +1131,6 @@ fn taking_protocol_handoff_location_navigation_restores_source_location() {
     assert_eq!(restored_path, "/path/index.html");
 }
 
-#[test]
-fn anchor_same_document_fragment_click_does_not_queue_top_level_navigation() {
-    let mut vm = new_storage_test_vm("https://anchor-fragment.test/path/index.html");
-
-    vm.eval(
-        r##"
-(() => {
-  if (!document.documentElement) {
-    document.appendChild(document.createElement('html'));
-  }
-  if (!document.body) {
-    document.documentElement.appendChild(document.createElement('body'));
-  }
-  const target = document.createElement('section');
-  target.id = 'target';
-  const anchor = document.createElement('a');
-  anchor.href = '#target';
-  document.body.append(anchor, target);
-  anchor.click();
-})()
-"##,
-    )
-    .expect("same-document fragment anchor click should execute");
-
-    assert!(
-        vm.take_pending_location_navigation_with_seed().is_none(),
-        "same-document fragment anchor clicks must not queue a top-level reload"
-    );
-}
 #[test]
 fn anchor_top_and_parent_targets_queue_plain_top_level_navigation() {
     for target in ["_top", "_parent", "_ToP", "_PaReNt", "_SeLf"] {
@@ -2046,45 +1836,6 @@ fn button_click_listener_window_open_self_reports_top_level_navigation() {
     assert_eq!(
         pending.url.as_str(),
         "https://button-open-self-outcome.test/next"
-    );
-}
-
-#[test]
-fn cross_port_anchor_click_dispatches_non_interceptable_navigate_event() {
-    let mut vm = new_storage_test_vm("http://127.0.0.1:8000/page.html");
-
-    let result = vm
-        .eval(
-            r#"
-if (!document.documentElement) {
-  document.appendChild(document.createElement('html'));
-}
-if (!document.body) {
-  document.documentElement.appendChild(document.createElement('body'));
-}
-const anchor = document.createElement('a');
-anchor.href = 'http://127.0.0.1:8800/';
-document.body.appendChild(anchor);
-let seen = null;
-navigation.onnavigate = event => {
-  seen = [
-    event.navigationType,
-    event.canIntercept,
-    event.destination.sameDocument,
-    event.sourceElement === anchor
-  ].join('|');
-  event.preventDefault();
-};
-anchor.click();
-seen
-"#,
-        )
-        .expect("cross-port anchor navigate event probe should evaluate");
-
-    assert_eq!(result, "push|false|false|true");
-    assert!(
-        vm.take_pending_location_navigation_with_seed().is_none(),
-        "prevented cross-port anchor navigate event should not queue a location navigation"
     );
 }
 
@@ -3214,52 +2965,6 @@ fn textarea_hard_wrap_is_ascii_case_insensitive_in_form_entries() {
     );
 }
 
-#[test]
-fn get_form_submit_dispatches_cancelable_navigate_event_with_source_element() {
-    let mut vm = new_storage_test_vm("https://form-get-navigate.test/path/index.html");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  if (!document.documentElement) {
-    document.appendChild(document.createElement('html'));
-  }
-  if (!document.body) {
-    document.documentElement.appendChild(document.createElement('body'));
-  }
-  const form = document.createElement('form');
-  form.action = '';
-  document.body.appendChild(form);
-  let seen = [];
-  navigation.onnavigate = event => {
-    seen.push([
-      event.navigationType,
-      event.cancelable,
-      event.canIntercept,
-      event.hashChange,
-      event.formData === null,
-      event.sourceElement === form,
-      event.destination.url
-    ].join('|'));
-    event.preventDefault();
-  };
-  form.submit();
-  return seen.join(',');
-})()
-"#,
-        )
-        .expect("GET form submit navigate event probe should evaluate");
-
-    assert_eq!(
-        result,
-        "replace|true|true|false|true|true|https://form-get-navigate.test/path/index.html?"
-    );
-    assert!(
-        vm.take_pending_location_navigation_with_seed().is_none(),
-        "prevented GET form navigate event should not queue a location navigation"
-    );
-}
 #[test]
 fn form_top_and_parent_targets_queue_plain_top_level_navigation() {
     for target in ["_top", "_parent", "_ToP", "_PaReNt", "_SeLf"] {
