@@ -267,6 +267,30 @@ fn script_vm_fixture_dispatches_the_native_dialog_escape_sequence() {
 }
 
 #[test]
+fn script_vm_fixture_owns_process_locale_and_timezone_overrides() {
+    let mut fixture = ScriptVmFixture::new_html_at(
+        "https://environment-facade.test/",
+        "<!doctype html><html><body></body></html>",
+    )
+    .unwrap();
+
+    fixture.set_process_locale(Some("fr_FR")).unwrap();
+    fixture.set_process_timezone(Some("Europe/Paris")).unwrap();
+    assert_eq!(
+        fixture
+            .eval_json(
+                "JSON.stringify([new Intl.NumberFormat().resolvedOptions().locale, new Intl.DateTimeFormat().resolvedOptions().timeZone, new Date('2024-01-01T00:00:00Z').getTimezoneOffset()])",
+            )
+            .unwrap(),
+        r#"["fr-FR","Europe/Paris",-60]"#
+    );
+
+    fixture.set_process_locale(None).unwrap();
+    fixture.set_process_timezone(None).unwrap();
+    fixture.close().unwrap();
+}
+
+#[test]
 fn facade_fields_stay_private() {
     let cases = trybuild::TestCases::new();
     cases.compile_fail("tests/ui/private_fields.rs");

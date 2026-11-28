@@ -12,6 +12,7 @@ pub struct ScriptVmFixture {
     harness: StandaloneScriptVmHarness,
     _resource_completions: RendererResourceCompletionTestHarness,
     storage_mutation_subscription: Option<crate::WebStorageMutationSubscription>,
+    process_environment: moli_v8_platform::ProcessEnvironmentOwner,
     js_runtime: JsRuntimeOwner,
     document_isolate_lifetime: std::sync::Weak<()>,
 }
@@ -35,6 +36,7 @@ impl ScriptVmFixture {
     }
 
     fn from_dom_host(dom_host: DomHost) -> Result<Self, FixtureError> {
+        let process_environment = moli_v8_platform::ProcessEnvironmentOwner::default();
         let js_runtime = JsRuntime::initialize();
         let queue = PageTaskQueueTestHarness::new();
         let residence = queue.residence();
@@ -66,6 +68,7 @@ impl ScriptVmFixture {
             harness,
             _resource_completions: resource_completions,
             storage_mutation_subscription: None,
+            process_environment,
             js_runtime,
             document_isolate_lifetime,
         })
@@ -126,6 +129,18 @@ impl ScriptVmFixture {
             .set_response_content_security_policies(policies);
     }
 
+    pub fn set_process_locale(&self, locale: Option<&str>) -> Result<(), FixtureError> {
+        self.process_environment
+            .set_locale(locale)
+            .map_err(FixtureError::from_display)
+    }
+
+    pub fn set_process_timezone(&self, timezone: Option<&str>) -> Result<(), FixtureError> {
+        self.process_environment
+            .set_timezone(timezone)
+            .map_err(FixtureError::from_display)
+    }
+
     pub fn take_pending_location_navigation_url(&mut self) -> Option<String> {
         self.harness
             .take_pending_location_navigation_with_seed()
@@ -178,6 +193,7 @@ impl ScriptVmFixture {
             harness,
             _resource_completions,
             storage_mutation_subscription,
+            process_environment,
             js_runtime,
             document_isolate_lifetime,
         } = self;
@@ -186,6 +202,7 @@ impl ScriptVmFixture {
         drop(_resource_completions);
         let has_unfinished_storage_subscription = storage_mutation_subscription.is_some();
         drop(storage_mutation_subscription);
+        drop(process_environment);
         if pending_resource_requests != 0 {
             return Err(FixtureError(format!(
                 "renderer fixture retained {pending_resource_requests} pending resource request(s)"
