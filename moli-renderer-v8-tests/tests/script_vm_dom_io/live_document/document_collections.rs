@@ -4,7 +4,7 @@ use super::*;
 fn document_has_storage_access_is_false_for_insecure_context() {
     let mut vm = new_storage_test_vm("http://example.com/");
 
-    vm.exec(
+    vm.eval_undefined(
         r#"
         globalThis.__insecureStorageAccessProbe = "pending";
         document.hasStorageAccess().then(
@@ -12,22 +12,23 @@ fn document_has_storage_access_is_false_for_insecure_context() {
           error => { globalThis.__insecureStorageAccessProbe = `error:${error && error.name}`; }
         );
         "#,
-        None,
     )
     .expect("insecure storage access probe should schedule");
 
     let result = vm
-        .eval("String(globalThis.__insecureStorageAccessProbe)")
+        .eval_json("String(globalThis.__insecureStorageAccessProbe)")
         .expect("insecure storage access probe should settle");
 
     assert_eq!(result, "false");
+
+    vm.close().unwrap();
 }
 
 #[test]
 fn document_request_storage_access_rejects_insecure_context() {
     let mut vm = new_storage_test_vm("http://example.com/");
 
-    vm.exec(
+    vm.eval_undefined(
         r#"
         globalThis.__insecureRequestStorageAccessProbe = "pending";
         document.requestStorageAccess().then(
@@ -38,22 +39,23 @@ fn document_request_storage_access_rejects_insecure_context() {
           }
         );
         "#,
-        None,
     )
     .expect("insecure requestStorageAccess probe should schedule");
 
     let result = vm
-        .eval("String(globalThis.__insecureRequestStorageAccessProbe)")
+        .eval_json("String(globalThis.__insecureRequestStorageAccessProbe)")
         .expect("insecure requestStorageAccess probe should settle");
 
     assert_eq!(result, "NotAllowedError:true");
+
+    vm.close().unwrap();
 }
 
 #[test]
 fn document_storage_access_rejects_non_fully_active_documents() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
-    vm.exec(
+    vm.eval_undefined(
         r#"
         globalThis.__inactiveStorageAccessProbe = "pending";
         (async () => {
@@ -78,18 +80,19 @@ fn document_storage_access_rejects_non_fully_active_documents() {
           error => { globalThis.__inactiveStorageAccessProbe = `error:${error && error.name}`; }
         );
         "#,
-        None,
     )
     .expect("inactive storage access probe should schedule");
 
     let result = vm
-        .eval("String(globalThis.__inactiveStorageAccessProbe)")
+        .eval_json("String(globalThis.__inactiveStorageAccessProbe)")
         .expect("inactive storage access probe should settle");
 
     assert_eq!(
         result,
         "InvalidStateError:true|InvalidStateError:true|InvalidStateError:true|InvalidStateError:true"
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -97,7 +100,7 @@ fn live_document_cookie_descriptor_matches_chromium_prototype_shape() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const proto = Object.getPrototypeOf(document);
@@ -134,6 +137,8 @@ fn live_document_cookie_descriptor_matches_chromium_prototype_shape() {
         result,
         r#"{"ctor":"HTMLDocument","ownCookie":false,"documentCookie":null,"protoName":"HTMLDocument","protoCookie":null,"proto2Name":"Document","proto2Cookie":{"enumerable":true,"configurable":true,"writable":null,"hasGetter":true,"hasSetter":true,"valueType":null},"documentProtoCookie":{"enumerable":true,"configurable":true,"writable":null,"hasGetter":true,"hasSetter":true,"valueType":null},"htmlDocumentProtoCookie":null}"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -141,7 +146,7 @@ fn live_document_cookie_getter_returns_string_when_cookie_store_is_empty() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => JSON.stringify({
               type: typeof document.cookie,
@@ -156,6 +161,8 @@ fn live_document_cookie_getter_returns_string_when_cookie_store_is_empty() {
         result,
         r#"{"type":"string","value":"","missingMatch":null}"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -163,7 +170,7 @@ fn live_document_cookie_write_uses_prototype_accessor_without_creating_own_prope
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               document.cookie = "probe_cookie=ok; Path=/";
@@ -183,6 +190,8 @@ fn live_document_cookie_write_uses_prototype_accessor_without_creating_own_prope
         result,
         r#"{"cookieIncludesProbe":true,"ownCookie":false,"ownCookieDesc":null,"protoCookieGetterType":"function","protoCookieSetterType":"function"}"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -193,7 +202,7 @@ fn live_document_all_matches_chromium_htmldda_surface() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => JSON.stringify({
               type: typeof document.all,
@@ -219,6 +228,8 @@ fn live_document_all_matches_chromium_htmldda_surface() {
         result,
         r#"{"type":"undefined","loose":true,"strict":false,"bool":false,"tag":"[object HTMLAllCollection]","string":"[object HTMLAllCollection]","ctorDirect":"HTMLAllCollection","noArgType":"object","noArgNull":true,"item0":"HTML","item999Null":true,"namedHit":true,"itemMethodNull":true,"namedMethodNull":true}"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -237,7 +248,7 @@ fn live_document_all_obeys_legacy_named_and_indexed_semantics() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r##"
             (() => {
               const all = document.all;
@@ -300,6 +311,8 @@ fn live_document_all_obeys_legacy_named_and_indexed_semantics() {
         result,
         r#"{"initial":[true,true,2,true,true,true],"numericNames":[true,true,true,true],"namedItemMissingThrows":true,"explicitUndefined":true,"namedItemLength":1,"appended":true,"removed":true}"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -318,7 +331,7 @@ fn legacy_named_access_filters_name_candidates_by_consumer() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const detached = new DOMParser().parseFromString(
@@ -360,6 +373,8 @@ fn legacy_named_access_filters_name_candidates_by_consumer() {
         result,
         r#"{"windowAppletNameAbsent":true,"allAppletNameAbsent":true,"windowSharedUsesEligibleForm":true,"allSharedUsesEligibleForm":true,"windowAnchorNameAbsent":true,"allAnchorNamePresent":true,"windowImageNamePresent":true,"allImageNamePresent":true,"windowDivNameAbsent":true,"allDivNameAbsent":true,"windowSvgNameAbsent":true,"allSvgNameAbsent":true,"windowAppletIdPresent":true,"allAppletIdPresent":true,"windowSvgIdPresent":true,"allSvgIdPresent":true,"detachedAppletNameAbsent":true,"detachedAppletIdPresent":true,"detachedFormNamePresent":true}"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -370,7 +385,7 @@ fn window_named_access_returns_a_live_deduplicated_collection_for_multiple_match
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const first = document.createElement("img");
@@ -424,6 +439,8 @@ fn window_named_access_returns_a_live_deduplicated_collection_for_multiple_match
         result,
         r#"{"isCollection":true,"cachedIdentity":true,"deduplicatedAndFiltered":true,"liveAfterInsert":true,"liveAfterRemoval":true,"getterCollapsesToElement":true}"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -434,7 +451,7 @@ fn live_html_collection_enforces_brand_and_legacy_named_property_semantics() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const collection = document.getElementsByTagName("p");
@@ -491,6 +508,8 @@ fn live_html_collection_enforces_brand_and_legacy_named_property_semantics() {
         result,
         r#"{"inheritedNamed":true,"derivedOwnNamed":true,"derivedNamed":"derived expando","collectionNamedPreserved":true,"strictSetError":"TypeError","unsupportedExpando":"collection expando","namedDescriptor":{"writable":false,"enumerable":false,"configurable":true},"collectionLength":1,"detachedCollectionLength":1,"derivedLengthError":"TypeError"}"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -501,7 +520,7 @@ fn html_collection_prototype_members_follow_webidl_enumeration() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const forms = document.forms;
@@ -534,6 +553,8 @@ fn html_collection_prototype_members_follow_webidl_enumeration() {
         result,
         r#"{"descriptorEnumerability":[true,true,true],"iteratorEnumerable":false,"indices":["0","1"],"prototypeMembers":["item","length","namedItem"]}"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -544,7 +565,7 @@ fn live_html_collection_iterator_observes_mutations_between_steps() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const host = document.getElementById("host");
@@ -579,6 +600,8 @@ fn live_html_collection_iterator_observes_mutations_between_steps() {
         result,
         r#"{"first":[false,"replacement"],"second":[false,"appended"],"thirdDone":true,"finalIds":["replacement"]}"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -589,7 +612,7 @@ fn live_document_all_declared_members_ignore_public_data_spoofing() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const all = document.all;
@@ -644,6 +667,8 @@ fn live_document_all_declared_members_ignore_public_data_spoofing() {
         result,
         "true:false:true:false:number|true:false:true:true:function|true:false:true:true:function|true:false:true:true:function|false|false|true|true|HTML|true|function"
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -651,7 +676,7 @@ fn document_write_parses_variadic_webidl_strings() {
     let mut vm = new_storage_test_vm("https://document-write-webidl.test/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const probe = callback => {
@@ -681,6 +706,8 @@ fn document_write_parses_variadic_webidl_strings() {
         .expect("Document.write WebIDL variadic argument probe should evaluate");
 
     assert_eq!(result, "value:null|TypeError|value:null");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -700,7 +727,7 @@ fn class_name_collections_follow_the_owner_document_quirks_mode() {
                 "{doctype}<main id='root'><i class='FOO BAR'></i><i class='foo bar'></i><i class='É'></i></main>"
             ),
         );
-        assert_eq!(vm.eval(r#"(() => {
+        assert_eq!(vm.eval_json(r#"(() => {
             const root = document.getElementById('root');
             const live = root.getElementsByClassName('foo bar');
             const before = live.length;
@@ -711,5 +738,6 @@ fn class_name_collections_follow_the_owner_document_quirks_mode() {
                 xml.getElementsByClassName('foo bar').length,
                 xml.getElementsByClassName('FOO BAR').length].join('|');
         })()"#).unwrap(), format!("{mode}|1|{lowercase_matches}|1|0|0|1"), "doctype {doctype}");
+        vm.close().unwrap();
     }
 }

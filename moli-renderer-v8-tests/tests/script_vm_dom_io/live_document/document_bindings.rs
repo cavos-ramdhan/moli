@@ -4,7 +4,7 @@ use super::*;
 fn input_show_picker_enforces_brand_without_rejecting_inherited_child_origin() {
     let mut vm = new_storage_test_vm("https://show-picker-origin.test/");
 
-    vm.eval(
+    vm.eval_json(
         r#"
 (() => {
   const frame = document.createElement("iframe");
@@ -14,13 +14,11 @@ fn input_show_picker_enforces_brand_without_rejecting_inherited_child_origin() {
 "#,
     )
     .expect("showPicker child Realm should be created");
-    materialize_single_child_default_realm_for_test(
-        &mut vm,
-        "showPicker inherited-origin child Realm",
-    );
+    vm.materialize_single_child_default_realm("showPicker inherited-origin child Realm")
+        .unwrap();
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const child = document.getElementById("show-picker-origin-child").contentWindow;
@@ -50,13 +48,15 @@ fn input_show_picker_enforces_brand_without_rejecting_inherited_child_origin() {
         result,
         r#"{"inheritedOriginPassedSecurityCheck":true,"elementBrand":"TypeError","objectBrand":"TypeError"}"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
 fn cross_realm_dom_bindings_reject_incompatible_receivers_in_their_own_realm() {
     let mut vm = new_storage_test_vm("https://cross-realm-dom-receivers.test/");
 
-    vm.eval(
+    vm.eval_json(
         r#"
 (() => {
   const root = document.documentElement ||
@@ -69,13 +69,11 @@ fn cross_realm_dom_bindings_reject_incompatible_receivers_in_their_own_realm() {
 "#,
     )
     .expect("cross-realm receiver child frame should be created");
-    materialize_single_child_default_realm_for_test(
-        &mut vm,
-        "cross-realm DOM receiver child Realm",
-    );
+    vm.materialize_single_child_default_realm("cross-realm DOM receiver child Realm")
+        .unwrap();
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const other = document.getElementById("cross-realm-dom-receivers").contentWindow;
@@ -133,12 +131,14 @@ fn cross_realm_dom_bindings_reject_incompatible_receivers_in_their_own_realm() {
             .collect::<Vec<_>>()
             .join("|")
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
 fn document_metadata_view_focus_and_state_validate_native_receivers() {
     let mut vm = new_storage_test_vm("https://document-receivers.test/");
-    vm.eval(
+    vm.eval_json(
         r#"
 const root = document.documentElement || document.appendChild(document.createElement('html'));
 const frame = document.createElement('iframe');
@@ -147,14 +147,18 @@ root.appendChild(frame);
 "#,
     )
     .expect("receiver test child should be created");
-    materialize_single_child_default_realm_for_test(&mut vm, "Document receiver child realm");
+    vm.materialize_single_child_default_realm("Document receiver child realm")
+        .unwrap();
 
-    let fixture = include_str!("../../../../../tests/fixtures/document-receivers.js");
-    vm.eval(&format!(
+    let fixture = include_str!("fixtures/document-receivers.js");
+    vm.eval_json(&format!(
         "{fixture}\ndocumentReceiverProbe().then(value => {{ globalThis.documentReceiverResult = value; }}, error => {{ globalThis.documentReceiverResult = {{error: String(error.stack || error)}}; }});"
     )).expect("Document receiver probe should start");
-    let result: serde_json::Value =
-        serde_json::from_str(&vm.eval("JSON.stringify(documentReceiverResult)").unwrap()).unwrap();
+    let result: serde_json::Value = serde_json::from_str(
+        &vm.eval_json("JSON.stringify(documentReceiverResult)")
+            .unwrap(),
+    )
+    .unwrap();
     let checks = result["checks"]
         .as_array()
         .unwrap_or_else(|| panic!("{result}"));
@@ -164,6 +168,8 @@ root.appendChild(frame);
         .collect();
     assert_eq!(result["state"], "pass", "{failures:?}");
     assert_eq!(checks.len(), 117);
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -183,10 +189,11 @@ fn document_compat_mode_reflects_parser_quirks_mode() {
     for (markup, expected) in cases {
         let mut vm = new_parsed_test_vm("https://compat-mode.test/", markup);
         assert_eq!(
-            vm.eval("document.compatMode")
+            vm.eval_json("document.compatMode")
                 .expect("document.compatMode should evaluate"),
             expected
         );
+        vm.close().unwrap();
     }
 }
 
@@ -198,7 +205,7 @@ fn document_page_lifecycle_accessors_use_document_event_handler_semantics() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const freeze = Object.getOwnPropertyDescriptor(Document.prototype, 'onfreeze');
@@ -243,6 +250,8 @@ fn document_page_lifecycle_accessors_use_document_event_handler_semantics() {
             "freeze:true,resume:true|true"
         )
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -250,7 +259,7 @@ fn disconnected_form_attribute_uses_only_a_nearest_ancestor_form() {
     let mut vm = new_parsed_test_vm("https://form-owner.test/", "<!doctype html><body></body>");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const root = document.createElement("div");
@@ -277,6 +286,8 @@ fn disconnected_form_attribute_uses_only_a_nearest_ancestor_form() {
         .expect("disconnected form-owner probe should evaluate");
 
     assert_eq!(result, "true|true|true");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -287,7 +298,7 @@ fn html_element_hidden_reflects_nullable_boolean_number_and_string_union() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const target = document.getElementById("target");
@@ -322,6 +333,8 @@ fn html_element_hidden_reflects_nullable_boolean_number_and_string_union() {
         result,
         r#"{"assignmentResults":[true,true,true,true,true,true,true,true,true,true,true],"canonicalGetter":"until-found"}"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -329,7 +342,7 @@ fn zhihu_probe_live_document_shape_matches_chromium_branding() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const div = document.createElement("div");
@@ -356,6 +369,8 @@ fn zhihu_probe_live_document_shape_matches_chromium_branding() {
         result,
         "function|function|HTMLDocument|[object HTMLDocument]|false|false|function|function|function|false|false"
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -366,7 +381,7 @@ fn prototype_template_migration_matches_chromium_descriptor_and_realm_probe() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const functionField = (value, key) =>
@@ -424,6 +439,8 @@ fn prototype_template_migration_matches_chromium_descriptor_and_realm_probe() {
         result,
         r#"{"anchorToString":{"kind":"data","enumerable":true,"configurable":true,"writable":true,"valueName":"toString","valueLength":0,"getName":null,"getLength":null,"setName":null,"setLength":null},"areaToString":{"kind":"data","enumerable":true,"configurable":true,"writable":true,"valueName":"toString","valueLength":0,"getName":null,"getLength":null,"setName":null,"setLength":null},"areaHref":{"kind":"accessor","enumerable":true,"configurable":true,"writable":null,"valueName":null,"valueLength":null,"getName":"get href","getLength":0,"setName":"set href","setLength":1},"areaRel":{"kind":"accessor","enumerable":true,"configurable":true,"writable":null,"valueName":null,"valueLength":null,"getName":"get rel","getLength":0,"setName":"set rel","setLength":1},"nodeTextContent":{"kind":"accessor","enumerable":true,"configurable":true,"writable":null,"valueName":null,"valueLength":null,"getName":"get textContent","getLength":0,"setName":"set textContent","setLength":1},"documentURL":{"kind":"accessor","enumerable":true,"configurable":true,"writable":null,"valueName":null,"valueLength":null,"getName":"get URL","getLength":0,"setName":null,"setLength":null},"documentOnclick":{"kind":"accessor","enumerable":true,"configurable":true,"writable":null,"valueName":null,"valueLength":null,"getName":"get onclick","getLength":0,"setName":"set onclick","setLength":1},"elementId":{"kind":"accessor","enumerable":true,"configurable":true,"writable":null,"valueName":null,"valueLength":null,"getName":"get id","getLength":0,"setName":"set id","setLength":1},"instanceOwn":{"anchorToString":false,"areaHref":false},"childRealm":{"constructorsDistinct":true,"prototypesDistinct":true,"toStringDistinct":true,"toStringUsesChildFunctionPrototype":true}}"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -434,7 +451,7 @@ fn node_prototype_methods_support_shadydom_native_copy() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const summarize = (name) => {
@@ -506,6 +523,8 @@ fn node_prototype_methods_support_shadydom_native_copy() {
         result,
         r#"{"containsShape":"true:function:contains:1:true:true:true","cloneShape":"true:function:cloneNode:0:true:true:true","documentNativeContains":"function","elementNativeCloneNode":"function","containsResult":true,"cloneNodeName":"HTML","inheritedShape":"appendChild:false:false:function:function:function|insertBefore:false:false:function:function:function|removeChild:false:false:function:function:function|replaceChild:false:false:function:function:function|cloneNode:false:false:function:function:function|contains:false:false:function:function:function|hasChildNodes:false:false:function:function:function|compareDocumentPosition:false:false:function:function:function|getRootNode:false:false:function:function:function|normalize:false:false:function:function:function","mutationResult":"SPAN:EM:STRONG:1","documentProtoParentIsNodeProto":true}"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -516,7 +535,7 @@ fn node_core_accessors_live_on_node_prototype() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const main = document.querySelector("main");
@@ -618,6 +637,8 @@ fn node_core_accessors_live_on_node_prototype() {
         result,
         r##"{"descriptors":["nodeType:true:function:undefined:true:true","nodeName:true:function:undefined:true:true","nodeValue:true:function:function:true:true","isConnected:true:function:undefined:true:true","ownerDocument:true:function:undefined:true:true","baseURI:true:function:undefined:true:true","parentNode:true:function:undefined:true:true","parentElement:true:function:undefined:true:true","childNodes:true:function:undefined:true:true","firstChild:true:function:undefined:true:true","lastChild:true:function:undefined:true:true","previousSibling:true:function:undefined:true:true","nextSibling:true:function:undefined:true:true","textContent:true:function:function:true:true"],"own":{"document":[],"element":[],"text":[],"comment":[],"detached":[]},"before":{"documentNodeType":9,"documentNodeName":"#document","documentOwnerDocument":null,"documentBaseURI":"https://example.com/path/page.html","elementNodeType":1,"elementNodeName":"MAIN","elementOwnerDocument":true,"elementParentNode":true,"elementParentElement":true,"elementChildNodes":1,"elementFirstChild":true,"elementLastChild":true,"textParentNode":true,"textPreviousSibling":null,"textNextSibling":null,"textNodeType":3,"textNodeName":"#text","textNodeValue":"old","textContent":"old","mainConnected":true,"detachedConnected":false,"commentNodeValue":"note"},"afterNodeValueSetter":{"textNodeValue":"beta","textContent":"beta","mainTextContent":"beta"},"afterTextContentNullSetter":{"textNodeValue":"","textContent":"","mainTextContent":""},"afterElementNodeValueSetter":null}"##
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -628,7 +649,7 @@ fn dom_mixin_members_live_on_standard_prototypes() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const main = document.querySelector("main");
@@ -750,6 +771,8 @@ fn dom_mixin_members_live_on_standard_prototypes() {
         result,
         r#"{"parentMethods":["true:function:append:0:true:true:true","true:function:prepend:0:true:true:true","true:function:replaceChildren:0:true:true:true","true:function:querySelector:1:true:true:true","true:function:moveBefore:2:true:true:true"],"parentAccessors":["true:function:get children:true:true","true:function:get firstElementChild:true:true","true:function:get childElementCount:true:true"],"childMethods":["true:function:before:0:true:true:true","true:function:after:0:true:true:true","true:function:replaceWith:0:true:true:true","true:function:remove:0:true:true:true"],"nonDocumentTypeChildAccessors":["true:function:get previousElementSibling:true:true","true:function:get nextElementSibling:true:true"],"ownShapes":{"document":"append:false|querySelector:false|children:false|before:false|previousElementSibling:false","fragment":"append:false|querySelector:false|children:false|before:false|previousElementSibling:false","element":"append:false|querySelector:false|children:false|before:false|previousElementSibling:false","text":"append:false|querySelector:false|children:false|before:false|previousElementSibling:false","doctype":"append:false|querySelector:false|children:false|before:false|previousElementSibling:false"},"availability":{"documentParent":["function","function","object"],"fragmentParent":["function","function","object"],"elementParent":["function","function","object"],"textChild":["function","function","function"],"doctypeChild":["function","function","function"],"excluded":["undefined","undefined","undefined","undefined","undefined","undefined","undefined","undefined"]},"behavior":{"documentQuery":true,"fragmentNodeType":11,"fragmentChildNodes":1,"fragmentChildren":1,"fragmentFirstChild":"SECTION","fragmentQuery":"SECTION","fragmentQueryAll":1,"elementChildren":1,"textNextElementSibling":null,"spanNextElementSibling":true,"documentTypeMoveBeforeError":"HierarchyRequestError:3:true"}}"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -760,7 +783,7 @@ fn dom_owner_accessors_live_on_standard_prototypes() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const div = document.createElement("div");
@@ -894,6 +917,8 @@ fn dom_owner_accessors_live_on_standard_prototypes() {
         result,
         r#"{"descriptors":{"element":["true:function:function:true:true","true:function:function:true:true","true:function:undefined:true:true","true:function:undefined:true:true","true:function:undefined:true:true","true:function:undefined:true:true","true:function:function:true:true","true:function:function:true:true","true:function:function:true:true","true:function:function:true:true","true:function:undefined:true:true","true:function:undefined:true:true","true:function:function:true:true","true:function:undefined:true:true"],"shadowRoot":["true:function:function:true:true","false:undefined:undefined:undefined:undefined"],"documentType":["true:function:undefined:true:true","true:function:undefined:true:true","true:function:undefined:true:true"],"processingInstruction":["true:function:undefined:true:true"],"document":["true:function:undefined:true:true"]},"own":{"element":"id:false|className:false|tagName:false|localName:false|namespaceURI:false|prefix:false|innerHTML:false|outerHTML:false|classList:false|part:false|attributes:false|shadowRoot:false|slot:false|assignedSlot:false","shadowRoot":"innerHTML:false|outerHTML:false","documentType":"name:false|publicId:false|systemId:false","processingInstruction":"target:false","document":"defaultView:false","parentWindow":[false,"undefined",true]},"availability":{"text":["undefined","undefined","undefined","undefined"],"fragment":[false,"undefined"],"specialized":[false,false,false,false,"<em>b</em>","<i>s</i>"]},"behavior":{"divNames":["DIV","div","http://www.w3.org/1999/xhtml",null],"svgNames":["g","http://www.w3.org/2000/svg","svg"],"html":["<em>b</em>","<div id=\"alpha\" class=\"three four\" part=\"badge primary\" slot=\"named-slot\"><em>b</em></div>"],"elementCore":["alpha","three four","three four","badge primary","named-slot",4,null],"doctype":["html","pub","sys"],"piTarget":"xml-stylesheet","documentView":[true]}}"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -904,7 +929,7 @@ fn document_active_element_uses_document_prototype() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const assert = (condition, message) => {
@@ -935,6 +960,8 @@ fn document_active_element_uses_document_prototype() {
         .expect("document activeElement prototype probe should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -945,7 +972,7 @@ fn htmlelement_standard_accessors_live_on_owner_prototypes() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const assert = (condition, message) => {
@@ -1095,6 +1122,8 @@ fn htmlelement_standard_accessors_live_on_owner_prototypes() {
         .expect("HTMLElement standard accessor prototype probe should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1105,7 +1134,7 @@ fn document_state_and_collection_accessors_live_on_document_prototype() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const assert = (condition, message) => {
@@ -1192,6 +1221,8 @@ fn document_state_and_collection_accessors_live_on_document_prototype() {
         result,
         "[object FontFaceSet]|true|false|visible|false|example.com|true|1|1|1|1|1|1|1|0"
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1200,10 +1231,11 @@ fn document_collection_getters_preserve_receiver_realm_and_validate_brand() {
         "https://document-collection-realm.test/",
         "<!doctype html><html><body><iframe id='child'></iframe></body></html>",
     );
-    materialize_single_child_default_realm_for_test(&mut vm, "Document collection child realm");
+    vm.materialize_single_child_default_realm("Document collection child realm")
+        .unwrap();
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
@@ -1237,6 +1269,8 @@ fn document_collection_getters_preserve_receiver_realm_and_validate_brand() {
         .expect("Document collection realm and brand probes should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1247,7 +1281,7 @@ fn geometry_accessors_live_on_owner_prototypes() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const assert = (condition, message) => {
@@ -1335,6 +1369,8 @@ fn geometry_accessors_live_on_owner_prototypes() {
         .expect("geometry accessor prototype probe should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1345,7 +1381,7 @@ fn tab_index_getter_uses_the_spec_default_element_set() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const assert = (condition, message) => {
@@ -1414,13 +1450,15 @@ fn tab_index_getter_uses_the_spec_default_element_set() {
         .expect("tabIndex default getter behavior should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
 fn processing_instruction_validates_the_original_target_code_units() {
     let mut vm = new_storage_test_vm("https://example.com/");
     let result = vm
-        .eval(
+        .eval_json(
             r#"(function () {
                 const xml = new DOMParser().parseFromString("<root/>", "application/xml");
                 return JSON.stringify([document, xml].map(doc => {
@@ -1437,4 +1475,6 @@ fn processing_instruction_validates_the_original_target_code_units() {
         result,
         r#"[["p","data","InvalidCharacterError"],["p","data","InvalidCharacterError"]]"#,
     );
+
+    vm.close().unwrap();
 }

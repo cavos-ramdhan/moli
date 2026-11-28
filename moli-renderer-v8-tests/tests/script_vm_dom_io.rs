@@ -10,3 +10,5 @@ fn new_parsed_test_vm(url: &str, markup: &str) -> ScriptVmFixture {
 
 #[path = "script_vm_dom_io/detached.rs"]
 mod detached;
+#[path = "script_vm_dom_io/live_document.rs"]
+mod live_document;

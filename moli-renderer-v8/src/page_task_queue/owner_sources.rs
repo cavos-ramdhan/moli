@@ -1967,6 +1967,20 @@ impl RendererPageOwnedTaskSourcesTestHarness {
             sources: Rc::new(RefCell::new(sources)),
         }
     }
+
+    pub(crate) fn take_scheduler_task_for_executor_test(
+        &self,
+        mut select: impl FnMut(RendererPageReadyDescriptor) -> bool,
+    ) -> Option<RendererPageSchedulerTask> {
+        let descriptor = self
+            .sources
+            .borrow_mut()
+            .ready_descriptors()
+            .into_iter()
+            .find(|descriptor| select(*descriptor))?;
+        let mut sources = self.sources.borrow_mut();
+        Some(sources.take_task(descriptor))
+    }
 }
 
 #[cfg(test)]

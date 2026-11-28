@@ -197,7 +197,7 @@ impl ScriptVm {
     /// fixtures. This deliberately omits task-end completion; Page-root
     /// admission, checkpoint authority, liveness and fairness remain covered
     /// by selected-task and owner-scheduler integration tests.
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn run_child_realm_materialization_body_for_test(&mut self) -> Result<bool> {
         let source = self
             ._page_task_residence_for_executor_test

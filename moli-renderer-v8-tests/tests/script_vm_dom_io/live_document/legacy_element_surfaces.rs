@@ -8,7 +8,7 @@ fn html_media_quote_mod_time_accessors_live_on_owner_prototypes() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const assert = (condition, message) => {
@@ -124,6 +124,8 @@ fn html_media_quote_mod_time_accessors_live_on_owner_prototypes() {
         .expect("HTML/media/quote/mod/time owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -134,7 +136,7 @@ fn label_accessors_live_on_owner_prototypes() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const assert = (condition, message) => {
@@ -195,6 +197,8 @@ fn label_accessors_live_on_owner_prototypes() {
         .expect("label owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -205,7 +209,7 @@ fn frame_legacy_accessors_live_on_owner_prototypes() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const assert = (condition, message) => {
@@ -280,6 +284,8 @@ fn frame_legacy_accessors_live_on_owner_prototypes() {
         .expect("frame legacy owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -290,7 +296,7 @@ fn resource_legacy_accessors_live_on_owner_prototypes() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r##"
             (() => {
               const assert = (condition, message) => {
@@ -383,6 +389,8 @@ fn resource_legacy_accessors_live_on_owner_prototypes() {
         .expect("resource legacy owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -393,7 +401,7 @@ fn legacy_dimension_and_color_accessors_live_on_owner_prototypes() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r##"
             (() => {
               const assert = (condition, message) => {
@@ -508,6 +516,8 @@ fn legacy_dimension_and_color_accessors_live_on_owner_prototypes() {
         .expect("legacy dimension and color owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -518,7 +528,7 @@ fn body_legacy_accessors_live_on_owner_prototype() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r##"
             (() => {
               const assert = (condition, message) => {
@@ -577,6 +587,8 @@ fn body_legacy_accessors_live_on_owner_prototype() {
         .expect("body legacy owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -587,7 +599,7 @@ fn global_event_handler_accessors_live_on_owner_prototypes() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r##"
             (() => {
               const assert = (condition, message) => {
@@ -663,6 +675,8 @@ fn global_event_handler_accessors_live_on_owner_prototypes() {
         .expect("global event handler owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -673,7 +687,7 @@ fn global_drag_event_handlers_cover_window_document_and_elements() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const names = [
@@ -722,6 +736,8 @@ fn global_drag_event_handlers_cover_window_document_and_elements() {
         result,
         r#"{"surfaces":true,"calls":["window:drag","document:drag","element:drag"],"cleared":[null,null,null]}"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -732,7 +748,7 @@ fn global_touch_event_handlers_live_on_mixin_owners() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const names = ['ontouchstart', 'ontouchend', 'ontouchmove', 'ontouchcancel'];
@@ -772,6 +788,8 @@ fn global_touch_event_handlers_live_on_mixin_owners() {
         result,
         r#"{"ownAccessors":true,"absentFromElement":true,"calls":["window:touchstart","document:touchstart","html:touchstart","svg:touchstart"]}"#
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -782,7 +800,7 @@ fn media_accessors_live_on_owner_prototypes() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r##"
             (() => {
               const assert = (condition, message) => {
@@ -835,6 +853,8 @@ fn media_accessors_live_on_owner_prototypes() {
         .expect("media owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -845,7 +865,7 @@ fn html_media_element_accessors_reject_incompatible_receivers() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r##"
 (() => {
   const assert = (condition, message) => {
@@ -951,6 +971,8 @@ fn html_media_element_accessors_reject_incompatible_receivers() {
         .expect("HTML media element receiver brand checks should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -961,7 +983,7 @@ fn specialized_structural_accessors_live_on_owner_prototypes() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const assert = (condition, message) => {
@@ -1156,6 +1178,8 @@ fn specialized_structural_accessors_live_on_owner_prototypes() {
         .expect("specialized structural accessor prototype probe should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1166,7 +1190,7 @@ fn title_text_uses_only_direct_text_node_children() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const title = document.createElement("title");
@@ -1189,6 +1213,8 @@ fn title_text_uses_only_direct_text_node_children() {
         .expect("title.text should use child text content rather than descendant text content");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1199,7 +1225,7 @@ fn fetch_priority_reflection_is_shared_by_supported_elements() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -1257,6 +1283,8 @@ fn fetch_priority_reflection_is_shared_by_supported_elements() {
         .expect("fetchPriority should reflect the shared limited-known-value enumeration");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1267,7 +1295,7 @@ fn simple_specialized_accessors_reject_incompatible_receivers() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -1326,6 +1354,8 @@ fn simple_specialized_accessors_reject_incompatible_receivers() {
         .expect("simple specialized receiver brand checks should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1336,7 +1366,7 @@ fn html_table_structural_members_reject_incompatible_receivers() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -1457,6 +1487,8 @@ fn html_table_structural_members_reject_incompatible_receivers() {
         .expect("HTML table structural receiver brand checks should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1467,7 +1499,7 @@ fn table_head_placement_uses_element_children_as_the_reference() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const buildTable = () => {
@@ -1507,13 +1539,15 @@ fn table_head_placement_uses_element_children_as_the_reference() {
         result,
         "caption,colgroup,thead,tbody|colgroup|tbody|caption,colgroup,thead,tbody|colgroup|tbody"
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
 fn document_storage_access_api_minimal_surface_matches_idlharness() {
     let mut vm = new_storage_test_vm("https://example.com/");
 
-    vm.exec(
+    vm.eval_undefined(
         r#"
         globalThis.__storageAccessApiProbe = "pending";
         (async () => {
@@ -1561,16 +1595,17 @@ fn document_storage_access_api_minimal_surface_matches_idlharness() {
           error => { globalThis.__storageAccessApiProbe = `error:${error && error.message}`; }
         );
         "#,
-        None,
     )
     .expect("storage access api probe should schedule");
 
     let result = vm
-        .eval("String(globalThis.__storageAccessApiProbe)")
+        .eval_json("String(globalThis.__storageAccessApiProbe)")
         .expect("storage access api probe should evaluate");
 
     assert_eq!(
         result,
         r#"{"hasType":"function","hasName":"hasStorageAccess","hasLength":0,"hasWritable":true,"hasEnumerable":true,"hasConfigurable":true,"requestType":"function","requestName":"requestStorageAccess","requestLength":0,"requestWritable":true,"requestEnumerable":true,"requestConfigurable":true,"hasAccess":true,"requestUndefined":true,"nullReceiver":"rejected:true:TypeError","objectReceiver":"rejected:true:TypeError"}"#
     );
+
+    vm.close().unwrap();
 }

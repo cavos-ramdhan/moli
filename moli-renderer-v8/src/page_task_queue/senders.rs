@@ -608,7 +608,7 @@ impl RendererPageTaskTestResidence {
         self.runtime_source.clone()
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn task_sources(&self) -> RendererPageOwnedTaskSourcesTestHarness {
         self.task_sources.clone()
     }

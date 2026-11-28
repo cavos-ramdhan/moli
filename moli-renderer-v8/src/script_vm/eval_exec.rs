@@ -300,7 +300,7 @@ impl<T> PendingScriptTurn<T> {
         self.result
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(super) fn into_inner_for_test(self) -> T {
         self.result
     }
@@ -336,7 +336,7 @@ impl ScriptVm {
     // Test-only raw script execution. Production owner-level standalone turns
     // must use `exec_runtime_turn` so style invalidation drain stays explicit at
     // the turn boundary.
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn exec(&mut self, source: &str, script_url: Option<&Url>) -> Result<()> {
         self.exec_without_turn_drain_with_options(source, script_url, 0, None, true)
             .into_inner_for_test()

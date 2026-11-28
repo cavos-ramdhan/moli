@@ -32,7 +32,7 @@ impl AuthorizedCurrentPageChildRealmMaterialization {
         self.0
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn new_for_executor_test(task: RendererPageChildFrameTask) -> Self {
         Self(task)
     }

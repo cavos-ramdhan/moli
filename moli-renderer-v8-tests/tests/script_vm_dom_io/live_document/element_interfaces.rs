@@ -4,10 +4,12 @@ use super::*;
 fn xml_documents_preserve_native_element_interfaces() {
     let mut vm = new_parsed_test_vm("https://xml-interfaces.test/", "<html><body></body></html>");
     assert_eq!(
-        vm.eval(include_str!("xml_element_interfaces.js"))
+        vm.eval_json(include_str!("xml_element_interfaces.js"))
             .expect("XML element interface fixture should evaluate"),
         "true"
     );
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -18,7 +20,7 @@ fn specialized_element_methods_live_on_owner_prototypes() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const assert = (condition, message) => {
@@ -227,6 +229,8 @@ fn specialized_element_methods_live_on_owner_prototypes() {
         .expect("specialized element method prototype probe should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -237,7 +241,7 @@ fn detached_specialized_element_surfaces_are_inherited() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -379,6 +383,8 @@ fn detached_specialized_element_surfaces_are_inherited() {
         .expect("detached specialized owner prototype inventory should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -389,7 +395,7 @@ fn html_form_and_target_accessors_live_on_owner_prototypes() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const assert = (condition, message) => {
@@ -584,6 +590,8 @@ fn html_form_and_target_accessors_live_on_owner_prototypes() {
         .expect("form and target accessor prototype probe should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -594,7 +602,7 @@ fn html_rel_accessors_live_on_owner_prototypes() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const assert = (condition, message) => {
@@ -657,6 +665,8 @@ fn html_rel_accessors_live_on_owner_prototypes() {
         .expect("rel owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -667,7 +677,7 @@ fn legacy_boolean_accessors_live_on_owner_prototypes() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const assert = (condition, message) => {
@@ -736,6 +746,8 @@ fn legacy_boolean_accessors_live_on_owner_prototypes() {
         .expect("legacy boolean owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -744,7 +756,7 @@ fn link_and_meta_legacy_metadata_reflect_on_native_owner_prototypes() {
         "https://metadata-reflection.test/",
         "<!doctype html><html><head></head><body></body></html>",
     );
-    let result = vm.eval(r#"
+    let result = vm.eval_json(r#"
 (() => {
   const assert = (condition, message) => { if (!condition) throw new Error(message); };
   for (const owner of [document, document.implementation.createHTMLDocument('')]) {
@@ -777,4 +789,6 @@ fn link_and_meta_legacy_metadata_reflect_on_native_owner_prototypes() {
 })()
 "#).expect("link and meta metadata reflection probe should evaluate");
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }

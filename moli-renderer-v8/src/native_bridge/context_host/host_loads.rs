@@ -289,7 +289,7 @@ impl PageScriptHost {
             return;
         }
         let _ = protocol_event;
-        #[cfg(not(test))]
+        #[cfg(not(any(test, feature = "test-support")))]
         panic!(
             "a production child Document-opened event must have a concrete renderer output sink"
         );

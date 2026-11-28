@@ -61,6 +61,21 @@ impl ScriptVmFixture {
             .map_err(FixtureError::from_display)
     }
 
+    pub fn eval_undefined(&mut self, source: &str) -> Result<(), FixtureError> {
+        self.harness
+            .exec(source, None)
+            .map_err(FixtureError::from_display)
+    }
+
+    pub fn materialize_single_child_default_realm(
+        &mut self,
+        message: &str,
+    ) -> Result<(), FixtureError> {
+        self.harness
+            .materialize_single_child_default_realm_for_test_support(message)
+            .map_err(FixtureError::from_display)
+    }
+
     pub fn close(self) -> Result<(), FixtureError> {
         let Self {
             harness,

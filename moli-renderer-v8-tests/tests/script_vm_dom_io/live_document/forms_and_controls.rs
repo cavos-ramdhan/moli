@@ -8,7 +8,7 @@ fn html_name_accessors_live_on_owner_prototypes() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const assert = (condition, message) => {
@@ -67,6 +67,8 @@ fn html_name_accessors_live_on_owner_prototypes() {
         .expect("HTML name accessor prototype probe should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -77,7 +79,7 @@ fn button_value_accessor_live_on_owner_prototype() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -110,6 +112,8 @@ fn button_value_accessor_live_on_owner_prototype() {
         .expect("button value owner prototype accessor should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -120,7 +124,7 @@ fn form_control_value_accessors_live_on_owner_prototypes() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -263,6 +267,8 @@ fn form_control_value_accessors_live_on_owner_prototypes() {
         .expect("form control value owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -273,7 +279,7 @@ fn select_element_members_reject_incompatible_receivers() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -369,6 +375,8 @@ fn select_element_members_reject_incompatible_receivers() {
         .expect("select receiver brand checks should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -379,7 +387,7 @@ fn option_element_accessors_reject_incompatible_receivers() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -449,6 +457,8 @@ fn option_element_accessors_reject_incompatible_receivers() {
         .expect("option receiver brand checks should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -459,7 +469,7 @@ fn input_element_accessors_live_on_owner_prototype() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -618,6 +628,8 @@ fn input_element_accessors_live_on_owner_prototype() {
         .expect("input owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -628,7 +640,7 @@ fn input_submitter_override_accessors_reject_incompatible_receivers() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -668,6 +680,8 @@ fn input_submitter_override_accessors_reject_incompatible_receivers() {
         .expect("input submitter override receiver brand checks should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -678,7 +692,7 @@ fn input_reflected_accessors_reject_incompatible_receivers() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -740,6 +754,8 @@ fn input_reflected_accessors_reject_incompatible_receivers() {
         .expect("input reflected receiver brand checks should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -750,7 +766,7 @@ fn simple_control_accessors_live_on_owner_prototypes() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -850,6 +866,8 @@ fn simple_control_accessors_live_on_owner_prototypes() {
         .expect("simple control owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -860,7 +878,7 @@ fn simple_control_accessors_reject_incompatible_receivers() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -956,6 +974,8 @@ fn simple_control_accessors_reject_incompatible_receivers() {
         .expect("simple control receiver brand checks should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -966,7 +986,7 @@ fn button_and_textarea_accessors_live_on_owner_prototypes() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -1114,6 +1134,8 @@ fn button_and_textarea_accessors_live_on_owner_prototypes() {
         .expect("button/textarea owner prototype accessors should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1124,7 +1146,7 @@ fn button_element_reflections_track_content_attribute_mutations() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -1176,6 +1198,8 @@ fn button_element_reflections_track_content_attribute_mutations() {
         .expect("button element reflections should remain synchronized with their attributes");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1186,7 +1210,7 @@ fn button_submitter_override_accessors_reject_incompatible_receivers() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -1226,6 +1250,8 @@ fn button_submitter_override_accessors_reject_incompatible_receivers() {
         .expect("button submitter override receiver brand checks should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1236,7 +1262,7 @@ fn button_reflected_accessors_reject_incompatible_receivers() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -1283,6 +1309,8 @@ fn button_reflected_accessors_reject_incompatible_receivers() {
         .expect("button reflected receiver brand checks should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1293,7 +1321,7 @@ fn textarea_reflected_accessors_reject_incompatible_receivers() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
 (() => {
   const assert = (condition, message) => {
@@ -1366,6 +1394,8 @@ fn textarea_reflected_accessors_reject_incompatible_receivers() {
         .expect("textarea reflected receiver brand checks should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }
 
 #[test]
@@ -1376,7 +1406,7 @@ fn object_param_and_data_accessors_live_on_owner_prototypes() {
     );
 
     let result = vm
-        .eval(
+        .eval_json(
             r#"
             (() => {
               const assert = (condition, message) => {
@@ -1493,4 +1523,6 @@ fn object_param_and_data_accessors_live_on_owner_prototypes() {
         .expect("object/param/data owner prototype accessor probe should evaluate");
 
     assert_eq!(result, "ok");
+
+    vm.close().unwrap();
 }

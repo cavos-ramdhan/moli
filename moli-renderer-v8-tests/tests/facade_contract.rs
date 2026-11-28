@@ -67,6 +67,43 @@ fn empty_document_fixture_preserves_native_dom_shape_and_closes() {
 }
 
 #[test]
+fn statement_evaluation_uses_the_native_script_path() {
+    let mut fixture = ScriptVmFixture::new_html("<p></p>").unwrap();
+
+    fixture
+        .eval_undefined("globalThis.__statement_result = 40 + 2;")
+        .unwrap();
+    assert_eq!(
+        fixture
+            .eval_json("String(globalThis.__statement_result)")
+            .unwrap(),
+        "42"
+    );
+
+    fixture.close().unwrap();
+}
+
+#[test]
+fn child_realm_materialization_stays_opaque() {
+    let mut fixture = ScriptVmFixture::new_html("<iframe></iframe>").unwrap();
+
+    fixture
+        .eval_json("String(document.querySelector('iframe').contentWindow !== null)")
+        .unwrap();
+    fixture
+        .materialize_single_child_default_realm("facade child realm")
+        .unwrap();
+    assert_eq!(
+        fixture
+            .eval_json("document.querySelector('iframe').contentWindow.document.readyState")
+            .unwrap(),
+        "complete"
+    );
+
+    fixture.close().unwrap();
+}
+
+#[test]
 fn facade_fields_stay_private() {
     let cases = trybuild::TestCases::new();
     cases.compile_fail("tests/ui/private_fields.rs");

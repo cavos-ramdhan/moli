@@ -237,6 +237,47 @@ impl Deref for StandaloneScriptVmHarness {
     }
 }
 
+#[cfg(feature = "test-support")]
+impl StandaloneScriptVmHarness {
+    pub(crate) fn materialize_single_child_default_realm_for_test_support(
+        &mut self,
+        message: &str,
+    ) -> anyhow::Result<()> {
+        let child_handle = {
+            let host = self.vm._context_host.borrow();
+            let child_handles = host.child_browsing_context_handles_in_document_order();
+            anyhow::ensure!(
+                child_handles.len() == 1,
+                "{message}: expected exactly one child browsing context"
+            );
+            child_handles[0]
+        };
+        anyhow::ensure!(
+            self.vm
+                .eval("String(document.querySelector('iframe').contentWindow !== null)")?
+                == "true",
+            "{message}: child Window exposure should prebootstrap its default realm"
+        );
+        anyhow::ensure!(
+            self.vm.run_child_realm_materialization_body_for_test()?,
+            "{message}: Window exposure should schedule one realm-materialization owner turn"
+        );
+        anyhow::ensure!(
+            self.vm
+                .live_child_default_runtime_realm_inventory()
+                .into_iter()
+                .any(|realm| {
+                    self.vm
+                        .child_frame_realm_store
+                        .get(&realm.context_id)
+                        .is_some_and(|record| record.child_handle == child_handle)
+                }),
+            "{message}: child default realm should be materialized"
+        );
+        Ok(())
+    }
+}
+
 impl DerefMut for StandaloneScriptVmHarness {
     fn deref_mut(&mut self) -> &mut Self::Target {
         &mut self.vm
