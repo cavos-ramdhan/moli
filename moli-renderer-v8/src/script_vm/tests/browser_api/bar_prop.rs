@@ -58,45 +58,6 @@ fn bar_prop_identity_brand_and_replaceable_surface() {
 }
 
 #[test]
-fn bar_props_follow_child_window_lifetime() {
-    let mut vm = new_storage_test_vm("https://barprop.test/child");
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const names = ['locationbar', 'menubar', 'personalbar', 'scrollbars', 'statusbar', 'toolbar'];
-  const frame = document.createElement('iframe');
-  const parent = document.body || document.documentElement || document;
-  parent.appendChild(frame);
-  const window = frame.contentWindow;
-  const bars = names.map(name => window[name]);
-  bars[0].marker = 42;
-  const prototype = Object.getPrototypeOf(bars[0]);
-  window.document.open(); window.document.write('<p>stream'); window.document.close();
-  const results = [names.every((name, index) => window[name] === bars[index]),
-    bars[0].marker === 42, Object.getPrototypeOf(bars[0]) === prototype,
-    bars.every(bar => bar.visible)];
-  frame.remove();
-  results.push(names.every((name, index) => window[name] === bars[index]),
-    bars.every(bar => !bar.visible));
-  parent.appendChild(frame);
-  results.push(frame.contentWindow.locationbar !== bars[0],
-    frame.contentWindow.locationbar.visible, bars.every(bar => !bar.visible));
-  frame.remove();
-  const untouched = document.createElement('iframe');
-  parent.appendChild(untouched);
-  const retired = untouched.contentWindow;
-  untouched.remove();
-  results.push(retired.locationbar.visible === false, retired.locationbar === retired.locationbar);
-  return results.every(Boolean) ? 'ok' : JSON.stringify(results);
-})()
-"#,
-        )
-        .unwrap();
-    assert_eq!(result, "ok");
-}
-
-#[test]
 fn bar_props_follow_popup_features_and_close() {
     let mut vm = new_storage_page_task_executor_test_vm("https://barprop.test/popup");
     let result = vm.eval(r#"

@@ -14,7 +14,6 @@ mod cross_document_drag_events;
 mod cross_origin_navigation;
 mod current_pass_css_fonts;
 mod document_encodings;
-mod document_location_activity;
 #[cfg(feature = "devtools")]
 mod drag_drop_outcomes;
 mod idb_transaction_gc;
@@ -28,7 +27,6 @@ mod native_drag_pointer_suppression;
 #[cfg(feature = "devtools")]
 mod native_drag_source_events;
 mod picture_in_picture_interfaces;
-mod touch_native_receivers;
 #[cfg(feature = "devtools")]
 mod touch_snapshot;
 mod visual_viewport_receiver;
@@ -2199,14 +2197,11 @@ fn decode_png_dimensions_from_data_url(data_url: &str) -> (u32, u32) {
     (info.width, info.height)
 }
 
-mod audio_node_interfaces;
-
-mod element_animation_native_receivers;
-
 mod attr_accessors;
 mod attr_node_references;
 mod audio_buffer_interfaces;
 mod audio_channel_node_interfaces;
+mod audio_node_interfaces;
 mod audio_param_node_interfaces;
 mod audio_source_interfaces;
 mod bitmap_rendering_context_interface_interfaces;
@@ -2217,142 +2212,81 @@ mod body_mime;
 mod browser_api;
 mod cache_dictionary_inheritance;
 mod cache_interfaces;
-
-mod dom_token_list_native_receivers;
-
 mod canvas_arguments;
 mod canvas_fill_rect;
 mod canvas_paths;
 mod canvas_transfer_to_image_bitmap;
 mod canvas_transform_snapshots;
-
-mod canvas_factory_realms;
-
-mod input_value_native_receivers;
-
 mod canvas_webgl;
 mod child_dynamic_inline_scripts;
 mod convolver_interfaces;
 mod credential_interface_exposure_interfaces;
 mod credential_interfaces;
 mod credential_signals;
-
-mod audio_param_native_receivers;
-
 mod css_keyframes_mutations;
 mod css_keyframes_receivers;
 mod device_events;
-mod document_location_materialization;
 mod document_svg_root;
-
-mod svg_length_native_receivers;
-
 mod gamepad_interfaces;
 
+mod audio_value_owner_interface_exposure_interfaces;
+mod cross_origin_named_children;
+mod declarative_receivers;
 mod document_create_event;
 mod dom_elements;
 mod dom_exception_proxy_identity;
-
-mod exception_utf16_arguments;
-
 mod dom_xhr;
-
-mod svg_length_list_native_receivers;
-
 #[cfg(feature = "devtools")]
 mod element_click;
 mod eme_owner_interface_exposure_interfaces;
 mod encoded_video_chunk_shell;
 mod event_receivers;
-
-mod svg_number_list_native_receivers;
-
+mod frame_owner_origin_access;
 mod geometry_matrix_constructor_union;
 mod geometry_matrix_dictionary_order;
 mod geometry_point_conversion_order;
 mod geometry_point_transform;
 mod headers_list;
 mod http_fixture;
-mod iframe_load_delivery;
-
-mod svg_point_list_native_receivers;
-
-mod media_owner_playback_interfaces;
-mod media_recorder_shell;
-mod media_source_buffer_interface_exposure_interfaces;
-mod performance_observer_contract;
-
-mod svg_transform_list_native_receivers;
-
-mod performance_receiver_consolidation;
-mod performance_timing_interface_exposure_interfaces;
-mod svg_animation_interfaces;
-mod svg_computed_path_precision;
-
-mod svg_transform_native_receivers;
-
-mod svg_detached_lengths;
-mod svg_transform_sync_consolidation;
-
-mod audio_value_owner_interface_exposure_interfaces;
-mod cross_origin_named_children;
-mod declarative_receivers;
-mod svg_transform_float_arguments;
-
-mod html_constructor_proxy_handler_isolation;
-
-mod data_transfer_native_receivers;
-mod frame_owner_origin_access;
-mod hyperlink_null_url_protocol;
 mod idb_rejected_request;
 mod idb_sqlite_factory;
 mod idb_sqlite_lifecycle;
 mod idb_write_preparation;
+mod iframe_load_delivery;
 mod iir_filter_interfaces;
 mod import_meta;
 mod indexed_db;
 mod indexed_db_gc;
 mod inspector_unwrap;
 mod lazy_storage;
-
-mod svg_matrix_native_receivers;
-
 mod lazy_window_surfaces;
+mod media_owner_playback_interfaces;
+mod media_recorder_shell;
+mod media_source_buffer_interface_exposure_interfaces;
 mod midi_owner_interfaces;
 #[cfg(feature = "devtools")]
 mod mouse_snapshot;
 mod multipart_encoding;
 mod native_bridge_identity;
-
-mod document_implementation_realm;
-
-mod svg_animated_value_native_receivers;
-
 mod native_exception_stack_capture;
 mod native_input_validation;
 mod native_node_event_outcomes;
 mod no_cors_header_fill;
 mod node_event_worlds;
-
-mod node_root_dictionary;
-
-mod document_traversal_factory_realms;
-
 mod observer_callbacks;
-
-mod svg_text_position_native_receivers;
-
 mod observer_receivers;
 mod offline_audio_context_interfaces;
 mod offline_audio_float;
+mod performance_observer_contract;
+mod performance_timing_interface_exposure_interfaces;
 mod periodic_wave_interfaces;
 mod post_parse;
+mod svg_animation_interfaces;
+mod svg_detached_lengths;
 
+mod idb_cursor_native_receivers;
 mod promise_jobs;
 mod queue_microtask;
-
-mod svg_gradient_native_receivers;
-
 mod readable_algorithm_arrays;
 mod realtime_cssom;
 mod realtime_frames;
@@ -2362,33 +2296,15 @@ mod realtime_resources;
 mod remote_playback_interface;
 mod rendering_update;
 mod rtc_configuration;
-
-mod node_reflection_native_receivers;
-
-mod document_attribute_factory_realms;
-
 mod script_terminal_completion;
 mod speech_events;
 mod storage_dense_name_arrays;
 mod streams;
-
-mod location_own_native_receivers;
-
 mod svg_filter_interfaces;
 mod svg_geometry_methods;
 mod svg_geometry_receivers;
 mod svg_length_validation;
-
-mod svg_image_aspect_ratio_receivers;
-
-mod svg_number_validation;
-mod svg_root_factory_receivers;
 mod svg_switch_mpath_interfaces;
-mod svg_value_factories;
-
-mod idb_cursor_native_receivers;
-
-mod text_encoder_utf16_progress;
 mod time_ranges;
 mod touch_event_webidl;
 mod url_components;
@@ -2408,10 +2324,6 @@ mod exception_constructor_strings;
 mod webidl_receivers;
 mod webidl_trusted_types;
 mod websocket;
-mod websocket_close_info_numbers;
-
-mod websocket_stream_dictionary;
-
 mod webtransport_stream_interface_exposure;
 
 mod idb_index_native_receivers;
@@ -2420,8 +2332,6 @@ mod window_execution_context;
 mod window_scheduling_receivers;
 
 mod window_immutable_prototype_chain;
-
-mod window_getter_consolidation;
 mod window_node_events;
 #[cfg(feature = "devtools")]
 mod window_node_worlds;
@@ -2438,9 +2348,6 @@ mod navigation_timing_inheritance;
 mod payment_response_interfaces;
 
 mod body_mime_consolidation;
-
-mod websocket_close_dictionary;
-
 mod response_blob_mime;
 
 mod intersection_target_order;
@@ -2448,14 +2355,6 @@ mod observer_element_arguments;
 mod report_body_interface_exposure;
 
 mod media_device_interfaces;
-
-mod dom_rect_factory_descriptors;
-
-mod document_range_factory_realm;
-
-mod dom_rect_structured_clone;
-mod domrect_receiver_consolidation;
-
 mod resize_observer_entries;
 
 mod encoded_video_chunk;
@@ -2474,10 +2373,8 @@ mod streams_sync_protocol;
 
 mod performance_user_timing;
 
-mod rtc_encoded_frames;
-mod xml_serializer_receivers;
-
 mod hyperlink_audit_owner;
+mod rtc_encoded_frames;
 
 mod fetch_referrer;
 mod sqlite_web_storage;

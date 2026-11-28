@@ -448,49 +448,6 @@ fn detached_fetch_receiver_returns_a_rejected_current_realm_promise() {
 }
 
 #[test]
-fn chromium_discarded_window_fetch_rejects_in_the_detached_function_realm() {
-    let mut vm = new_storage_test_vm("https://discarded-window-fetch.test/");
-
-    assert_eq!(
-        vm.eval(
-            r#"
-            (() => {
-              const frame = document.createElement("iframe");
-              (document.body || document.documentElement || document).appendChild(frame);
-              const discarded = frame.contentWindow;
-              frame.remove();
-              globalThis.__discardedWindowFetchResult = "pending";
-              const promise = discarded.fetch("/never-started");
-              promise.then(
-                () => { __discardedWindowFetchResult = "resolved"; },
-                error => {
-                  __discardedWindowFetchResult = JSON.stringify([
-                    error instanceof discarded.TypeError,
-                    error.message ===
-                      "Failed to execute 'fetch' on 'Window': The global scope is shutting down."
-                  ]);
-                }
-              );
-              return JSON.stringify([
-                typeof discarded.fetch === "function",
-                Object.getPrototypeOf(promise) === discarded.Promise.prototype
-              ]);
-            })()
-            "#,
-        )
-        .expect("discarded Window Fetch should return its realm's Promise"),
-        "[true,true]"
-    );
-    vm.eval("0")
-        .expect("discarded Window Fetch rejection checkpoint should evaluate");
-    assert_eq!(
-        vm.eval("__discardedWindowFetchResult")
-            .expect("discarded Window Fetch rejection should be observable"),
-        "[true,true]"
-    );
-}
-
-#[test]
 fn borrowed_fetch_uses_receiver_realm_and_keeps_reaction_realm_independent() {
     let mut vm = new_storage_test_vm("https://borrowed-fetch-context.test/top/");
     vm.set_fetch_subresource_interception(

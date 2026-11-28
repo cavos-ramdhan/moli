@@ -30,26 +30,6 @@ pub(super) fn fixture_font_url() -> String {
 }
 
 #[test]
-fn font_face_missing_local_source_rejects_instead_of_matching_css_fallback() {
-    let mut vm = new_storage_test_vm("https://font-sources.test/");
-    vm.eval(r#"
-globalThis.fontResult = [];
-const face = new FontFace('Missing Face', 'local("MoliDefinitelyNotAFont-0001345")');
-fontResult.push(face.status, face.loaded === face.loaded);
-document.fonts.add(face);
-fontResult.push(document.fonts.check('12px "Missing Face"'), document.fonts.check('12px UnregisteredFace'));
-const promise = face.load();
-fontResult.push(promise === face.loaded, face.status);
-promise.then(() => fontResult.push('WRONG success'), error => fontResult.push(error.name, face.status));
-document.fonts.load('12px "Missing Face"').then(() => fontResult.push('WRONG set success'), error => fontResult.push(error.name));
-"#).unwrap();
-    assert_eq!(
-        vm.eval("JSON.stringify(fontResult)").unwrap(),
-        r#"["unloaded",true,false,true,true,"error","NetworkError","error","NetworkError"]"#
-    );
-}
-
-#[test]
 fn font_face_valid_data_sources_register_and_unregister_real_font_bytes() {
     let mut vm = new_storage_test_vm("https://font-sources.test/");
     let url = fixture_font_url();
@@ -102,51 +82,6 @@ for (const header of [[0,1,0,0], [79,84,84,79], [119,79,70,70], [119,79,70,50]])
     assert_eq!(vm.document_web_font_counts_for_test().2, 1);
     vm.eval("document.fonts.clear()").unwrap();
     assert_eq!(vm.document_web_font_counts_for_test().2, 0);
-}
-
-#[test]
-fn font_set_load_and_check_reject_invalid_shorthand_without_page_property_reads() {
-    let mut vm = new_storage_test_vm("https://font-sources.test/");
-    vm.eval(
-        r#"
-globalThis.fontResult = [];
-const face = new FontFace('Test', 'local("Missing Font 9944")');
-document.fonts.add(face);
-Object.defineProperty(face, 'family', {get() {throw new Error('must not read author getter');}});
-fontResult.push(document.fonts.check('12px Test'));
-try { document.fonts.check('not a font'); } catch(e) { fontResult.push(e.name); }
-document.fonts.load('not a font').catch(e => fontResult.push(e.name));
-"#,
-    )
-    .unwrap();
-    assert_eq!(
-        vm.eval("JSON.stringify(fontResult)").unwrap(),
-        r#"[false,"SyntaxError","SyntaxError"]"#
-    );
-}
-
-#[test]
-fn font_set_queries_preserve_system_shorthands_and_reject_unresolved_values() {
-    let mut vm = new_storage_test_vm("https://font-sources.test/");
-    vm.eval(
-        r#"
-globalThis.fontResult = [];
-for (const font of ['caption', 'ICON', 'menu', 'message-box', 'small-caption', 'status-bar', String.raw`c\61 ption`, 'caption/**/']) {
-  fontResult.push(document.fonts.check(font));
-  document.fonts.load(font).then(faces => fontResult.push(faces.length));
-}
-for (const font of ['var(--size, 12px) serif', 'env(size) serif', '12px inherit', '12px default', 'caption garbage']) {
-  try { document.fonts.check(font); fontResult.push('WRONG success'); }
-  catch (error) { fontResult.push(error.name); }
-  document.fonts.load(font).catch(error => fontResult.push(error.name));
-}
-"#,
-    )
-    .unwrap();
-    assert_eq!(
-        vm.eval("JSON.stringify(fontResult)").unwrap(),
-        r#"[true,true,true,true,true,true,true,true,"SyntaxError","SyntaxError","SyntaxError","SyntaxError","SyntaxError",0,0,0,0,0,0,0,0,"SyntaxError","SyntaxError","SyntaxError","SyntaxError","SyntaxError"]"#
-    );
 }
 
 #[tokio::test]

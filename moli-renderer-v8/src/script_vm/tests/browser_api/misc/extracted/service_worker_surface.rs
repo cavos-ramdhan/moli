@@ -2648,59 +2648,7 @@ async fn navigator_service_worker_registry_queries_are_scope_based() {
         .await
         .expect("service worker registry script server should finish");
 }
-#[test]
-fn navigator_service_worker_argument_errors_reject_with_the_original_exception() {
-    let mut vm = new_storage_test_vm("https://service-worker-webidl.test/");
-    vm.eval(
-        r#"
-(() => {
-  const sw = navigator.serviceWorker;
-  const marker = {sentinel: true};
-  globalThis.serviceWorkerArgumentFailures = [];
-  globalThis.serviceWorkerArgumentRejections = 0;
-  function check(callback, expected) {
-    const promise = callback();
-    if (!(promise instanceof Promise)) serviceWorkerArgumentFailures.push('not a Promise');
-    promise.then(
-      () => serviceWorkerArgumentFailures.push('resolved'),
-      error => {
-        serviceWorkerArgumentRejections++;
-        if (expected === marker ? error !== marker : !(error instanceof TypeError)) {
-          serviceWorkerArgumentFailures.push('wrong rejection reason');
-        }
-      }
-    );
-  }
-  check(() => sw.register(), TypeError);
-  check(() => sw.register(Symbol('script')), TypeError);
-  check(() => sw.register('https://[', {scope: Symbol('scope')}), TypeError);
-  check(() => sw.getRegistration({toString() { throw marker; }}), marker);
-  const steps = ['script', 'scope-get', 'scope-string', 'type-get', 'type-string', 'cache-get', 'cache-string'];
-  for (let index = 0; index < steps.length; index++) {
-    const log = [];
-    const step = name => { log.push(name); if (name === steps[index]) throw marker; };
-    check(() => sw.register(
-      {toString() { step('script'); return 'https://['; }},
-      {
-        get scope() { step('scope-get'); return {toString() { step('scope-string'); return './'; }}; },
-        get type() { step('type-get'); return {toString() { step('type-string'); return 'classic'; }}; },
-        get updateViaCache() { step('cache-get'); return {toString() { step('cache-string'); return 'imports'; }}; }
-      }
-    ), marker);
-    if (JSON.stringify(log) !== JSON.stringify(steps.slice(0, index + 1))) {
-      serviceWorkerArgumentFailures.push('conversion order: ' + log);
-    }
-  }
-})()
-"#,
-    )
-    .expect("ServiceWorkerContainer conversion errors should return Promises");
-    assert_eq!(
-        vm.eval("JSON.stringify([serviceWorkerArgumentRejections, serviceWorkerArgumentFailures])")
-            .unwrap(),
-        "[11,[]]"
-    );
-}
+
 #[tokio::test]
 async fn navigator_service_worker_url_arguments_follow_webidl_and_origin_rules() {
     let (base_url, server) =

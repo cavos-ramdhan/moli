@@ -1,51 +1,5 @@
 use super::*;
 
-#[test]
-fn connected_checkables_dispatch_composed_input_in_the_owner_document() {
-    let mut vm = new_parsed_test_vm(
-        "https://native-control-input.test/",
-        "<!doctype html><body><iframe id=child></iframe>",
-    );
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const child = document.querySelector('#child').contentWindow;
-  const live = document;
-  const detached = document.implementation.createHTMLDocument('');
-  const rows = [];
-  for (const owner of [live, detached, child.document]) {
-    const host = owner.body.appendChild(owner.createElement('div'));
-    const shadow = host.attachShadow({mode:'open'});
-    for (const connected of [true, false]) {
-      const input = owner.createElement('input');
-      input.type = 'checkbox';
-      if (connected) shadow.appendChild(input);
-      const events = [];
-      const bubble = event => events.push(event.type + ':' + (event.target === host));
-      host.addEventListener('input', bubble, {once:true});
-      host.addEventListener('change', bubble, {once:true});
-      for (const name of ['input', 'change']) input.addEventListener(name, event => {
-        const global = owner.defaultView || window;
-        events.push(name + ':' + (event instanceof global.Event && !event.cancelable));
-      });
-      input.click();
-      host.removeEventListener('input', bubble);
-      host.removeEventListener('change', bubble);
-      rows.push(events.join(','));
-    }
-  }
-  return JSON.stringify(rows);
-})()
-"#,
-        )
-        .unwrap();
-    assert_eq!(
-        result,
-        r#"["input:true,input:true,change:true","","input:true,input:true,change:true","","input:true,input:true,change:true",""]"#
-    );
-}
-
 #[cfg(feature = "devtools")]
 #[test]
 fn native_select_radio_and_file_input_events_cross_shadow_boundaries() {

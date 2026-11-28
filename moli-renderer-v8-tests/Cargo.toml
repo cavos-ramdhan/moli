@@ -32,5 +32,9 @@ path = "tests/script_vm_web_api.rs"
 name = "script-vm-dom-io"
 path = "tests/script_vm_dom_io.rs"
 
+[[test]]
+name = "script-vm-runtime-surface"
+path = "tests/script_vm_runtime_surface.rs"
+
 [lints]
 workspace = true

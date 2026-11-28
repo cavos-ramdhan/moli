@@ -119,45 +119,6 @@ fn dynamic_function_imports_keep_origins_for_async_and_generator_constructors() 
 }
 
 #[test]
-fn dynamic_function_origin_keys_preserve_source_utf16_and_parameter_validation() {
-    let mut vm = new_storage_test_vm("https://function-source.test/page.html");
-    let result = vm.eval(r#"(() => {
-        const assert = (condition, message) => { if (!condition) throw new Error(message); };
-        const cases = [
-            [Function, 'function'],
-            [(function*() {}).constructor, 'function*'],
-            [(async function() {}).constructor, 'async function'],
-            [(async function*() {}).constructor, 'async function*'],
-        ];
-        for (const [Constructor, prefix] of cases) {
-            const f = Constructor('x', 'return x;');
-            assert(f.toString() === prefix + ' anonymous(x\n) {\nreturn x;\n}', 'source text');
-            assert(f.name === 'anonymous' && f.length === 1, 'name and length');
-            assert(Object.getPrototypeOf(f) === Constructor.prototype, 'function prototype');
-        }
-        const surrogate = String.fromCharCode(0xd800);
-        const body = 'return "' + surrogate + '";';
-        const f = Function(body);
-        assert(f().charCodeAt(0) === 0xd800, 'lone surrogate value');
-        assert(f.toString() === 'function anonymous(\n) {\n' + body + '\n}', 'lone surrogate source');
-        const earlyError = (params, body) => {
-            try { Function(params, body); } catch (error) { return error instanceof SyntaxError; }
-            return false;
-        };
-        Function('', 'function anonymous(\n/**/) {\n}');
-        assert(earlyError('\n/**/) {\nfunction anonymous(', '}'), 'cache must retain parameter boundary');
-        assert(earlyError('/*', '*/ ) {'), 'parameters and body parse separately');
-        assert(earlyError('a = 1', '"use strict";'), 'non-simple strict parameters');
-        const sourceURL = Function('throw new Error("source URL");\n//# sourceURL=created-function.js');
-        try { sourceURL(); } catch (error) {
-            assert(error.stack.includes('created-function.js'), 'source URL');
-        }
-        return 'ok';
-    })()"#).expect("Function origin keys must preserve ordinary source semantics");
-    assert_eq!(result, "ok");
-}
-
-#[test]
 fn dynamic_function_origin_keys_preserve_trusted_types_source_checks() {
     let mut vm = new_storage_test_vm("https://function-trusted-source.test/page.html");
     vm.set_response_content_security_policies(&[

@@ -52,55 +52,6 @@ fn range_default_fragment_context_adds_only_the_normal_parser_nodes() {
 }
 
 #[test]
-fn range_default_fragment_context_uses_the_owner_document_default_registry() {
-    let mut vm = new_parsed_test_vm(
-        "https://range-fragment-registry.test/",
-        "<!doctype html><iframe id=child></iframe>",
-    );
-    assert_eq!(
-        vm.eval(
-            r#"(() => {
-                const child = document.getElementById("child").contentWindow;
-                const detached = document.implementation.createHTMLDocument();
-                const scoped = new CustomElementRegistry();
-                scoped.initialize(detached);
-                if (detached.documentElement.customElementRegistry !== scoped) return false;
-
-                const tag = "range-fragment-marker";
-                customElements.define(tag, class extends HTMLElement {
-                    constructor() { super(); this.constructedIn = "main"; }
-                });
-                child.customElements.define(tag, class extends child.HTMLElement {
-                    constructor() { super(); this.constructedIn = "child"; }
-                });
-                scoped.define(tag, class extends HTMLElement {
-                    constructor() { super(); this.constructedIn = "scoped"; }
-                });
-
-                for (const [doc, registry, constructedIn] of [
-                    [document, customElements, "main"],
-                    [child.document, child.customElements, "child"],
-                    [detached, null, undefined],
-                ]) {
-                    for (const context of [doc, doc.documentElement]) {
-                        const range = doc.createRange();
-                        range.setStart(context, 0);
-                        const fragment = range.createContextualFragment('<range-fragment-marker></range-fragment-marker>');
-                        const element = fragment.firstElementChild;
-                        if (element.ownerDocument !== doc ||
-                            element.customElementRegistry !== registry ||
-                            element.constructedIn !== constructedIn) return false;
-                    }
-                }
-                return true;
-            })()"#
-        )
-        .unwrap(),
-        "true"
-    );
-}
-
-#[test]
 fn range_members_validate_native_receivers_before_argument_conversion() {
     let mut vm = new_parsed_test_vm(
         "https://range-native-receivers.test/",
@@ -415,31 +366,4 @@ fn range_arguments_preserve_registered_native_proxy_identity_without_traps() {
       }
       return true;
     })()"#).unwrap(), "true");
-}
-
-#[test]
-fn svg_length_specified_units_use_restricted_float_conversion() {
-    let mut vm = new_storage_html_test_vm("https://svg-length-float.test/");
-    let result = vm.eval(r#"
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        const length = svg.createSVGLength();
-        length.newValueSpecifiedUnits(SVGLength.SVG_LENGTHTYPE_NUMBER, 16777217);
-        if (length.valueInSpecifiedUnits !== Math.fround(16777217)) throw new Error('float rounding');
-        const original = length.valueInSpecifiedUnits;
-        for (const value of [NaN, Infinity, -Infinity, 1e39, -1e39, Symbol()]) {
-            let error;
-            try {length.newValueSpecifiedUnits(SVGLength.SVG_LENGTHTYPE_PX, value);}
-            catch (caught) {error = caught;}
-            if (!(error instanceof TypeError) || length.valueInSpecifiedUnits !== original)
-                throw new Error('restricted float must reject before mutation');
-        }
-        const seen = [], sentinel = new Error('value');
-        try {length.newValueSpecifiedUnits({valueOf() {seen.push('unit'); return 1;}},
-            {valueOf() {seen.push('value'); throw sentinel;}});}
-        catch (caught) {if (caught !== sentinel) throw caught;}
-        if (seen.join() !== 'unit,value' || length.valueInSpecifiedUnits !== original)
-            throw new Error('conversion order or exception identity');
-        'ok';
-    "#).unwrap();
-    assert_eq!(result, "ok");
 }

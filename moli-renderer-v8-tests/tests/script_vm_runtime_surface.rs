@@ -1,0 +1,20 @@
+use moli_renderer_v8::test_support::ScriptVmFixture;
+
+fn new_storage_test_vm(url: &str) -> ScriptVmFixture {
+    ScriptVmFixture::new_empty_document_at(url).unwrap()
+}
+
+fn new_parsed_test_vm(url: &str, markup: &str) -> ScriptVmFixture {
+    ScriptVmFixture::new_html_at(url, markup).unwrap()
+}
+
+fn new_storage_html_test_vm(url: &str) -> ScriptVmFixture {
+    ScriptVmFixture::new_html_at(
+        url,
+        "<!doctype html><html><head></head><body></body></html>",
+    )
+    .unwrap()
+}
+
+#[path = "script_vm_runtime_surface/public_eval_surface.rs"]
+mod public_eval_surface;

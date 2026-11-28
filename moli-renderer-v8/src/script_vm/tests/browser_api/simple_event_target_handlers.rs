@@ -88,29 +88,6 @@ fn indexed_db_handlers_share_synthetic_and_native_listener_order() {
 }
 
 #[test]
-fn xhr_native_dispatch_uses_registered_handlers_without_property_reads() {
-    let mut vm = new_storage_test_vm("https://xhr-handler-order.test/");
-    assert_eq!(
-        vm.eval(
-            r#"(() => {
-              const xhr = new XMLHttpRequest();
-              const trace = [];
-              xhr.addEventListener('readystatechange', () => trace.push('before'));
-              xhr.onreadystatechange = () => trace.push('handler');
-              xhr.addEventListener('readystatechange', () => trace.push('after'));
-              Object.defineProperty(xhr, 'onreadystatechange', {
-                get() { throw new Error('native dispatch read handler property'); }
-              });
-              xhr.open('GET', '/resource');
-              return JSON.stringify(trace);
-            })()"#,
-        )
-        .unwrap(),
-        r#"["before","handler","after"]"#
-    );
-}
-
-#[test]
 fn simple_window_handlers_share_dispatch_and_mutation_semantics() {
     let mut vm = new_storage_test_vm("https://simple-window-handlers.test/");
     vm.exec(PROBE, None).unwrap();

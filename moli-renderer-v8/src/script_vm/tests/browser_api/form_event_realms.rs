@@ -13,34 +13,6 @@ async fn native_form_events_use_target_realms_and_bypass_author_construction_hoo
 }
 
 #[test]
-fn native_form_data_events_preserve_unread_author_constructor_bindings() {
-    let mut vm = new_storage_html_test_vm("https://native-form-data-lazy.test/");
-    let result = vm
-        .eval(
-            r#"(() => {
-        const Data=FormData;
-        const form=document.body.appendChild(document.createElement('form'));
-        form.innerHTML='<input name=field value=value>';
-        let reads=0, captured;
-        const getter=()=>{reads++;throw Error('author FormDataEvent');};
-        Object.defineProperty(globalThis,'FormDataEvent',{configurable:false,get:getter});
-        form.addEventListener('formdata',event=>{
-          captured=event;
-          event.formData.append('listener','updated');
-        });
-        const result=new Data(form);
-        const binding=Object.getOwnPropertyDescriptor(globalThis,'FormDataEvent');
-        return reads===0 && binding.get===getter && !binding.configurable &&
-          Object.prototype.toString.call(captured)==='[object FormDataEvent]' &&
-          captured.isTrusted && captured.target===form && captured.formData instanceof Data &&
-          captured.formData!==result && result.get('listener')==='updated';
-    })()"#,
-        )
-        .unwrap();
-    assert_eq!(result, "true");
-}
-
-#[test]
 fn native_form_events_share_mutations_with_isolated_listener_worlds() {
     let mut vm = new_storage_html_test_vm("https://native-form-worlds.test/");
     vm.eval("document.body.innerHTML='<form id=form><input id=input name=field value=initial><button id=submit type=submit></button></form>'; 'ready'")

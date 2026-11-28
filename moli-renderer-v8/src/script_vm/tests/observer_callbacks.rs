@@ -178,80 +178,6 @@ fn mutation_observer_filters_match_exact_names_namespaces_and_utf16_identity() {
 }
 
 #[test]
-fn same_value_meta_set_attribute_records_preserve_xml_case_and_namespace() {
-    let mut vm = new_storage_html_test_vm("https://meta-attribute-identity.test/");
-    let result = vm
-        .eval(
-            r#"(() => {
-        const xml = document.implementation.createDocument(
-            'http://www.w3.org/1999/xhtml', 'meta', null);
-        const cases = [
-            [xml.documentElement, 'CONTENT', null, 'CONTENT'],
-            [xml.documentElement, 'HTTP-EQUIV', null, 'HTTP-EQUIV'],
-            [document.createElement('meta'), 'CONTENT', null, 'content'],
-            [document.createElement('meta'), 'content', 'urn:test', 'content'],
-            [document.createElement('meta'), 'p:content', 'urn:test', 'content'],
-        ];
-        for (const [meta, setter, namespace, local] of cases) {
-            if (namespace === null) meta.setAttribute(setter, 'x');
-            else meta.setAttributeNS(namespace, setter, 'x');
-            const all = new MutationObserver(() => {});
-            const filtered = new MutationObserver(() => {});
-            all.observe(meta, {attributes: true, attributeOldValue: true});
-            filtered.observe(meta, {attributes: true, attributeFilter: [local]});
-            meta.setAttribute(setter, 'x');
-            const records = all.takeRecords();
-            if (records.length !== 1 || records[0].attributeName !== local ||
-                records[0].attributeNamespace !== namespace || records[0].oldValue !== 'x')
-                throw Error('wrong attribute identity: ' + setter);
-            const expected = namespace === null ? 1 : 0;
-            if (filtered.takeRecords().length !== expected)
-                throw Error('wrong filter result: ' + setter);
-            all.disconnect(); filtered.disconnect();
-        }
-        return true;
-    })()"#,
-        )
-        .unwrap();
-    assert_eq!(result, "true");
-}
-
-#[test]
-fn same_value_namespace_and_dataset_sets_deliver_one_attribute_record() {
-    let mut vm = new_storage_html_test_vm("https://same-value-attribute-records.test/");
-    assert_eq!(vm.eval(r#"(() => {
-        const cases = [
-            [null, 'data-x', element => element.setAttributeNS(null, 'data-x', 'a')],
-            [null, 'data-x', element => element.setAttributeNS('', 'data-x', 'a')],
-            [null, 'data-x', element => { element.dataset.x = 'a'; }],
-            [null, 'data-x', element => element.setAttribute('DATA-X', 'a')],
-            ['urn:test', 'p:x', element => element.setAttributeNS('urn:test', 'p:x', 'a')],
-            ['urn:test', 'p:x', element => element.setAttribute('p:x', 'a')],
-        ];
-        for (const tag of ['div', 'meta']) for (const [namespace, qualified, set] of cases) {
-            const element = document.createElement(tag);
-            element.setAttributeNS(namespace, qualified, 'a');
-            const local = qualified.split(':').pop();
-            const observer = new MutationObserver(() => {});
-            const filtered = new MutationObserver(() => {});
-            observer.observe(element, {attributes: true, attributeOldValue: true});
-            filtered.observe(element, {attributes: true, attributeFilter: [local]});
-            for (let i = 0; i < 2; i++) {
-                set(element);
-                const records = observer.takeRecords();
-                if (records.length !== 1 || records[0].target !== element ||
-                    records[0].attributeName !== local || records[0].attributeNamespace !== namespace ||
-                    records[0].oldValue !== 'a') throw Error(tag + ':' + qualified + ':same-value record');
-                if (filtered.takeRecords().length !== (namespace === null ? 1 : 0))
-                    throw Error('attributeFilter: ' + qualified);
-            }
-            observer.disconnect(); filtered.disconnect();
-        }
-        return true;
-    })()"#).unwrap(), "true");
-}
-
-#[test]
 fn mutation_observer_observe_accepts_registered_native_proxy_targets_and_receivers() {
     fn register_proxy<'s>(
         scope: &mut v8::PinScope<'s, '_>,
@@ -879,36 +805,6 @@ fn js_owned_observer_callback_cycles_remain_v8_collectable() {
         0,
         "a Rust callback registry must not root an unreachable callback-observer cycle"
     );
-}
-
-#[test]
-fn performance_observer_disconnect_retires_and_reobserve_restores_delivery() {
-    let mut vm = new_storage_test_vm("https://performance-observer-reobserve.test/");
-
-    vm.eval(
-        r#"
-(() => {
-  globalThis.__performanceReobserveEntries = [];
-  const observer = new PerformanceObserver(list => {
-    __performanceReobserveEntries.push(
-      ...list.getEntries().map(entry => entry.name)
-    );
-  });
-  observer.observe({ type: "mark" });
-  performance.mark("cleared-by-disconnect");
-  observer.disconnect();
-  performance.mark("ignored-while-disconnected");
-  observer.observe({ type: "mark" });
-  performance.mark("delivered-after-reobserve");
-})()
-"#,
-    )
-    .expect("PerformanceObserver re-observe workflow should queue");
-
-    let delivered = vm
-        .eval("JSON.stringify(globalThis.__performanceReobserveEntries)")
-        .expect("PerformanceObserver re-observe workflow should flush");
-    assert_eq!(delivered, r#"["delivered-after-reobserve"]"#);
 }
 
 #[tokio::test(flavor = "current_thread")]

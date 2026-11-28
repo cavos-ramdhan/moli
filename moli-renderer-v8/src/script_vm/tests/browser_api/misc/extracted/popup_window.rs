@@ -229,34 +229,7 @@ globalThis.__popupStorageOwnerProbe = "pending";
         Vec::<String>::new()
     );
 }
-#[test]
-fn window_open_rejects_invalid_urls_before_selecting_a_target() {
-    let mut vm = new_storage_test_vm("https://example.com/");
 
-    let result = vm
-        .eval(
-            r#"
-            (() => {
-              const probe = target => {
-                try {
-                  open("https://example.com\0mozilla.org", target);
-                  return "allowed";
-                } catch (error) {
-                  return [
-                    error.name,
-                    error instanceof DOMException,
-                    error.code
-                  ].join(":");
-                }
-              };
-              return [probe(), probe("_self")].join("|");
-            })()
-            "#,
-        )
-        .expect("invalid window.open URL probe should evaluate");
-
-    assert_eq!(result, "SyntaxError:true:12|SyntaxError:true:12");
-}
 #[test]
 fn window_open_resolves_relative_urls_against_the_entry_function_realm() {
     let mut vm = new_storage_html_test_vm("https://entry-realm.test/top/page.html");
@@ -317,97 +290,7 @@ fn window_open_resolves_relative_urls_against_the_entry_function_realm() {
         activation.url() == "https://entry-realm.test/function/resources/window-to-open.html"
     }));
 }
-#[test]
-fn window_open_about_blank_returns_lightweight_popup_window() {
-    let mut vm = new_storage_test_vm("https://example.com/");
 
-    let result = vm
-        .eval(
-            r##"
-            (() => {
-              const popup = open("about:blank#1");
-              const closeDescriptor = Object.getOwnPropertyDescriptor(popup, "close");
-              const closeValue = closeDescriptor && closeDescriptor.value;
-              const closeShape = [
-                typeof closeValue,
-                closeValue && closeValue.name,
-                closeValue && closeValue.length,
-                closeDescriptor && closeDescriptor.enumerable,
-                closeDescriptor && closeDescriptor.configurable,
-                closeDescriptor && closeDescriptor.writable,
-                /\[native code\]/.test(String(closeValue))
-              ].join(":");
-              popup.navigation.oncurrententrychange = () => {
-                popup.__unexpectedCurrentEntryChange = true;
-              };
-              const before = [
-                String(popup),
-                popup.opener === window,
-                popup.location.href,
-                popup.navigation.currentEntry === null,
-                closeShape,
-                String(popup.close())
-              ].join("|");
-              popup.location.href = "about:blank#2";
-              return [
-                before,
-                popup.location.href,
-                popup.__unexpectedCurrentEntryChange === true
-              ].join(";");
-            })()
-            "##,
-        )
-        .expect("about:blank popup probe should evaluate");
-
-    assert_eq!(
-        result,
-        "[object Window]|true|about:blank#1|true|function:close:0:false:true:true:true|undefined;about:blank#2;false"
-    );
-}
-#[test]
-fn window_open_blank_targets_expose_mutable_empty_browsing_context_names() {
-    let mut vm = new_storage_test_vm("https://example.com/");
-
-    let result = vm
-        .eval(
-            r##"
-            (() => {
-              const implicit = open("about:blank#implicit");
-              const empty = open("about:blank#empty", "");
-              const blank = open("about:blank#blank", "_blank");
-              const mixedBlank = open("about:blank#mixed", "_BlAnK");
-              const initialNames = [implicit, empty, blank, mixedBlank]
-                .map(popup => popup.name);
-              const initialTypes = [implicit, empty, blank, mixedBlank]
-                .map(popup => typeof popup.name);
-              let conversions = 0;
-              empty.name = {
-                toString() {
-                  conversions++;
-                  return "renamed-popup";
-                }
-              };
-              blank.name = 42;
-              const reused = open("about:blank#reused", "renamed-popup");
-              return JSON.stringify({
-                initialNames,
-                initialTypes,
-                conversions,
-                emptyName: empty.name,
-                blankName: blank.name,
-                reused: reused === empty,
-                reusedName: reused.name
-              });
-            })()
-            "##,
-        )
-        .expect("blank-target popup Window.name probe should evaluate");
-
-    assert_eq!(
-        result,
-        r#"{"initialNames":["","","",""],"initialTypes":["string","string","string","string"],"conversions":1,"emptyName":"renamed-popup","blankName":"42","reused":true,"reusedName":"renamed-popup"}"#
-    );
-}
 #[test]
 fn window_open_existing_context_special_targets_never_enter_the_popup_carrier() {
     for target in ["_self", "_parent", "_top", "_SeLf", "_PaReNt", "_TOP"] {
@@ -475,36 +358,7 @@ fn window_open_special_target_parsing_is_case_insensitive_but_does_not_trim() {
         "Chromium passes the raw target to FrameTree; whitespace must not turn a name into _self"
     );
 }
-#[test]
-fn window_open_lightweight_popup_location_assignment_uses_window_setter() {
-    let mut vm = new_storage_test_vm("https://example.com/");
 
-    let result = vm
-        .eval(
-            r##"
-            (() => {
-              const popup = open("about:blank#initial");
-              const descriptor = Object.getOwnPropertyDescriptor(popup, "location");
-              popup.location = "about:blank#assigned";
-              return [
-                typeof descriptor.get,
-                descriptor.get.name,
-                typeof descriptor.set,
-                descriptor.set.name,
-                descriptor.enumerable,
-                descriptor.configurable,
-                popup.location.href
-              ].join("|");
-            })()
-            "##,
-        )
-        .expect("popup Window.location assignment probe should evaluate");
-
-    assert_eq!(
-        result,
-        "function|get location|function|set location|true|false|about:blank#assigned"
-    );
-}
 #[test]
 fn lightweight_popup_location_uses_its_exposed_dom_exception_constructor() {
     let mut vm = new_storage_test_vm("https://example.com/");
@@ -613,62 +467,7 @@ async fn lightweight_popup_fragment_navigation_dispatches_popstate_and_hashchang
         "popstate:true:true:true:about:blank#two|hashchange:about:blank#one:about:blank#two:true:true:about:blank#two"
     );
 }
-#[test]
-fn window_open_noopener_false_preserves_opener() {
-    let mut vm = new_storage_test_vm("https://example.com/");
 
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const popup = open("about:blank#keeps-opener", "", "noopener=false");
-  const zeroPopup = open("about:blank#zero-opener", "", "noopener=0");
-  return [
-    popup !== null,
-    popup.opener === window,
-    zeroPopup !== null,
-    zeroPopup.opener === window
-  ].join("|");
-})()
-"#,
-        )
-        .expect("noopener=false popup probe should evaluate");
-
-    assert_eq!(result, "true|true|true|true");
-}
-#[test]
-fn window_open_lightweight_popup_clones_and_isolates_session_storage() {
-    let mut vm = new_storage_test_vm("https://example.com/");
-
-    let result = vm
-        .eval(
-            r##"
-            (() => {
-              sessionStorage.clear();
-              sessionStorage.setItem("FOO", "BAR");
-              const popup = open("about:blank#session");
-              const initial = popup.sessionStorage.getItem("FOO");
-              sessionStorage.setItem("BAZ", "QUX");
-              popup.sessionStorage.setItem("FOO", "BAR-POPUP");
-              return JSON.stringify({
-                distinctArea: popup.sessionStorage !== sessionStorage,
-                stableArea: popup.sessionStorage === popup.sessionStorage,
-                initial,
-                popupFoo: popup.sessionStorage.getItem("FOO"),
-                openerFoo: sessionStorage.getItem("FOO"),
-                popupBaz: popup.sessionStorage.getItem("BAZ"),
-                openerBaz: sessionStorage.getItem("BAZ")
-              });
-            })()
-            "##,
-        )
-        .expect("popup sessionStorage clone probe should evaluate");
-
-    assert_eq!(
-        result,
-        r#"{"distinctArea":true,"stableArea":true,"initial":"BAR","popupFoo":"BAR-POPUP","openerFoo":"BAR","popupBaz":null,"openerBaz":"QUX"}"#
-    );
-}
 #[tokio::test]
 async fn storage_manager_estimate_excludes_lightweight_popup_session_storage() {
     let loader = ResourceRequestClient::new(&moli_fetch::FetchConfig::default()).expect("loader");
@@ -724,36 +523,7 @@ async fn storage_manager_estimate_excludes_lightweight_popup_session_storage() {
         r#"{"usage":0,"indexedDB":null,"topValue":"AAAAA","popupValue":"BBBBBBBBBBB"}"#
     );
 }
-#[test]
-fn window_open_named_lightweight_popup_reuses_without_recloning_session_storage() {
-    let mut vm = new_storage_test_vm("https://example.com/");
 
-    let result = vm
-        .eval(
-            r##"
-            (() => {
-              sessionStorage.clear();
-              const popup = open("", "sessionStorageTestWindow");
-              const initial = popup.sessionStorage.getItem("FOO");
-              sessionStorage.setItem("FOO", "BAR");
-              const reopened = open("", "sessionStorageTestWindow");
-              return JSON.stringify({
-                sameWindow: popup === reopened,
-                popupName: popup.name,
-                initial,
-                openerFoo: sessionStorage.getItem("FOO"),
-                popupFoo: popup.sessionStorage.getItem("FOO")
-              });
-            })()
-            "##,
-        )
-        .expect("named popup sessionStorage reopen probe should evaluate");
-
-    assert_eq!(
-        result,
-        r#"{"sameWindow":true,"popupName":"sessionStorageTestWindow","initial":null,"openerFoo":"BAR","popupFoo":null}"#
-    );
-}
 #[tokio::test]
 async fn window_open_named_lightweight_popup_reuse_pushes_history_and_back_traverses() {
     let loader = ResourceRequestClient::new(&moli_fetch::FetchConfig::default()).expect("loader");
@@ -990,34 +760,7 @@ async fn lightweight_popup_cross_document_navigation_clears_old_onload_handler()
         "first-script|first-load|first-listener|second-script:true|second-load"
     );
 }
-#[test]
-fn window_open_closed_named_lightweight_popup_creates_new_window() {
-    let mut vm = new_storage_test_vm("https://example.com/");
 
-    let result = vm
-        .eval(
-            r##"
-            (() => {
-              const first = open("about:blank#first", "closedNamedPopup");
-              first.close();
-              const second = open("about:blank#second", "closedNamedPopup");
-              return JSON.stringify({
-                sameWindow: first === second,
-                firstClosed: first.closed,
-                secondClosed: second.closed,
-                secondName: second.name,
-                secondHref: second.location.href
-              });
-            })()
-            "##,
-        )
-        .expect("closed named popup reopen probe should evaluate");
-
-    assert_eq!(
-        result,
-        r##"{"sameWindow":false,"firstClosed":true,"secondClosed":false,"secondName":"closedNamedPopup","secondHref":"about:blank#second"}"##
-    );
-}
 #[tokio::test]
 async fn window_open_noopener_lightweight_popup_uses_fresh_session_storage() {
     let loader = ResourceRequestClient::new(&moli_fetch::FetchConfig::default()).expect("loader");
@@ -1186,44 +929,7 @@ async fn lightweight_popup_local_storage_events_fire_on_opener() {
         r##"[{"key":"k","oldValue":null,"newValue":"v","url":"about:blank#local-event","storageArea":true}]"##
     );
 }
-#[test]
-fn window_open_lightweight_popup_inherits_opener_viewport_surface() {
-    let mut vm = new_storage_test_vm("https://example.com/");
 
-    let result = vm
-        .eval(
-            r##"
-            (() => {
-              for (const [name, value] of Object.entries({
-                innerWidth: 320,
-                innerHeight: 240,
-                outerWidth: 321,
-                outerHeight: 241,
-                devicePixelRatio: 2.5
-              })) {
-                Object.defineProperty(globalThis, name, {
-                  configurable: true,
-                  get: () => value
-                });
-              }
-              const popup = open("about:blank#surface");
-              return JSON.stringify({
-                width: popup.innerWidth,
-                height: popup.innerHeight,
-                outerWidth: popup.outerWidth,
-                outerHeight: popup.outerHeight,
-                dpr: popup.devicePixelRatio
-              });
-            })()
-            "##,
-        )
-        .expect("popup viewport surface probe should evaluate");
-
-    assert_eq!(
-        result,
-        r#"{"width":320,"height":240,"outerWidth":321,"outerHeight":241,"dpr":2.5}"#
-    );
-}
 #[tokio::test]
 async fn window_open_non_about_returns_lightweight_popup_and_dispatches_load() {
     let loader = ResourceRequestClient::new(&moli_fetch::FetchConfig::default()).expect("loader");
@@ -3153,26 +2859,6 @@ async fn lightweight_popup_external_script_redirect_final_url_obeys_csp() {
             .expect("popup redirect final URL CSP event log should evaluate"),
         format!("{final_script_url}|script-src-elem|enforce|true||load:true")
     );
-}
-
-#[test]
-fn lightweight_blank_popup_documents_have_no_doctype() {
-    let mut vm = new_storage_test_vm("https://blank-popup-tree.test/");
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const popup = open('about:blank', 'blank-popup-tree');
-  const initial = popup.document.doctype === null;
-  open('about:blank?replacement', 'blank-popup-tree');
-  const replacement = popup.document.doctype === null;
-  popup.close();
-  return String(initial && replacement);
-})()
-"#,
-        )
-        .unwrap();
-    assert_eq!(result, "true");
 }
 
 #[test]

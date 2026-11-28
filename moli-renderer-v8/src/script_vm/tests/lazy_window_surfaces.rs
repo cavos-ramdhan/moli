@@ -1,6 +1,4 @@
 use super::*;
-
-mod eval;
 #[cfg(feature = "devtools")]
 mod rebind;
 mod seeds;

@@ -100,41 +100,6 @@ JSON.stringify([readable.locked, writable.locked, transform.readable.locked,
 }
 
 #[test]
-fn failed_message_serialization_does_not_transfer_readable_stream() {
-    let mut vm = new_storage_test_vm("https://stream-transfer-failure.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const stream = new ReadableStream({
-    start(controller) {
-      controller.enqueue("still-readable");
-      controller.close();
-    }
-  });
-  let errorName = "no-throw";
-  try {
-    postMessage({stream, uncloneable: () => {}}, "*", [stream]);
-  } catch (error) {
-    errorName = error.name;
-  }
-  const lockedAfterFailure = stream.locked;
-  let readerAcquired = false;
-  try {
-    stream.getReader();
-    readerAcquired = true;
-  } catch (_) {}
-  return `${errorName}:${lockedAfterFailure}:${readerAcquired}`;
-})()
-"#,
-        )
-        .expect("failed ReadableStream transfer should evaluate");
-
-    assert_eq!(result, "DataCloneError:false:true");
-}
-
-#[test]
 fn rejected_window_message_preparations_release_private_stream_channels() {
     for phase in ["origin", "buffer", "port", "payload"] {
         let mut vm = new_storage_test_vm("https://stream-message-prepare.test/");
@@ -182,25 +147,6 @@ movedPort.close(); channel.port1.close();
             "{phase} leaked private stream-transfer channels"
         );
     }
-}
-
-#[test]
-fn transfer_list_transfers_readable_stream_absent_from_message_data() {
-    let mut vm = new_storage_test_vm("https://stream-transfer-list.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const stream = new ReadableStream();
-  postMessage({}, "*", [stream]);
-  return String(stream.locked);
-})()
-"#,
-        )
-        .expect("unused ReadableStream transfer should evaluate");
-
-    assert_eq!(result, "true");
 }
 
 #[tokio::test]
@@ -256,54 +202,6 @@ async fn transferred_streams_absent_from_message_data_release_unclaimed_channels
         "true"
     );
     assert_eq!(registry.endpoint_count(), 0);
-}
-
-#[test]
-fn writable_and_transform_streams_require_transfer_and_reject_locked_endpoints_atomically() {
-    let mut vm = new_storage_test_vm("https://stream-transfer-admission.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const names = [];
-  for (const stream of [new WritableStream(), new TransformStream()]) {
-    try {
-      postMessage({stream}, "*");
-      names.push("no-throw");
-    } catch (error) {
-      names.push(error.name);
-    }
-  }
-
-  const writable = new WritableStream();
-  writable.getWriter();
-  try {
-    postMessage(writable, "*", [writable]);
-    names.push("unlocked-writable");
-  } catch (error) {
-    names.push(error.name);
-  }
-
-  const transform = new TransformStream();
-  transform.writable.getWriter();
-  try {
-    postMessage(transform, "*", [transform]);
-    names.push("unlocked-transform");
-  } catch (error) {
-    names.push(error.name);
-  }
-  names.push(String(transform.readable.locked));
-  return names.join(":");
-})()
-"#,
-        )
-        .expect("stream transfer admission checks should evaluate");
-
-    assert_eq!(
-        result,
-        "DataCloneError:DataCloneError:DataCloneError:DataCloneError:false"
-    );
 }
 
 #[tokio::test]
@@ -421,32 +319,6 @@ async fn transferred_transform_stream_materializes_both_remote_endpoints() {
             .expect("transferred transform result should evaluate"),
         "HELLO:false:true"
     );
-}
-
-#[test]
-fn later_transfer_failure_does_not_roll_back_committed_readable_stream() {
-    let mut vm = new_storage_test_vm("https://stream-transfer-partial.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const first = new ReadableStream();
-  const alreadyLocked = new ReadableStream();
-  alreadyLocked.getReader();
-  let errorName = "no-throw";
-  try {
-    postMessage({}, "*", [first, alreadyLocked]);
-  } catch (error) {
-    errorName = error.name;
-  }
-  return `${errorName}:${first.locked}:${alreadyLocked.locked}`;
-})()
-"#,
-        )
-        .expect("partially committed ReadableStream transfer should evaluate");
-
-    assert_eq!(result, "DataCloneError:true:true");
 }
 
 #[tokio::test]

@@ -16,24 +16,3 @@ fn cache_interfaces_share_native_prototypes_and_promise_receiver_checks() {
     );
     assert_eq!(vm.eval("__cacheInterfaceDone").unwrap(), "true");
 }
-
-#[test]
-fn cache_interface_globals_require_a_secure_window() {
-    let mut vm = new_storage_html_test_vm("http://cache-interfaces.test/");
-    assert_eq!(
-        vm.eval(
-            r#"
-    (() => {
-      const iframe = document.createElement('iframe');document.body.append(iframe);
-      const popup = open();
-      try {
-        return [window,iframe.contentWindow,popup].every(realm =>
-          !realm.isSecureContext && !('Cache' in realm) && !('CacheStorage' in realm));
-      } finally {iframe.remove();popup.close();}
-    })()
-    "#
-        )
-        .unwrap(),
-        "true"
-    );
-}

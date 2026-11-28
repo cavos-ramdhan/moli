@@ -79,43 +79,6 @@ fn font_set_queries_resolve_css_calculations_in_requests_and_descriptors() {
 }
 
 #[test]
-fn font_set_queries_filter_text_without_loading_unrelated_sources() {
-    let mut vm = new_storage_test_vm("https://font-query-text.test/");
-    vm.eval(
-        r#"
-        globalThis.face = new FontFace('ReviewProbe',
-          'url(data:font/ttf;base64,AA==)', {unicodeRange:'U+0041'});
-        face.loaded.catch(()=>{});
-        document.fonts.add(face);
-        globalThis.queryResults = {checks:[], loads:[]};
-        for (const text of ['B', '']) {
-          queryResults.checks.push(document.fonts.check('16px ReviewProbe',text));
-          document.fonts.load('16px ReviewProbe',text).then(
-            faces=>queryResults.loads.push([text,faces.length,face.status]),
-            error=>queryResults.loads.push([text,error.name,face.status]));
-        }
-    "#,
-    )
-    .unwrap();
-    assert_eq!(
-        vm.eval("JSON.stringify({...queryResults,status:face.status})")
-            .unwrap(),
-        r#"{"checks":[true,true],"loads":[["B",0,"unloaded"],["",0,"unloaded"]],"status":"unloaded"}"#
-    );
-    vm.eval(
-        r#"
-        globalThis.matched = [document.fonts.check('16px ReviewProbe','A')];
-        document.fonts.load('16px ReviewProbe','A').catch(e=>matched.push(e.name));
-    "#,
-    )
-    .unwrap();
-    assert_eq!(
-        vm.eval("JSON.stringify(matched)").unwrap(),
-        r#"[false,"NetworkError"]"#
-    );
-}
-
-#[test]
 fn font_set_queries_select_weight_style_and_stretch_before_loading() {
     let mut vm = new_storage_test_vm("https://font-query-properties.test/");
     let url = fixture_font_url();

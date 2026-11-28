@@ -1,28 +1,5 @@
 use super::*;
 
-#[test]
-fn child_parser_script_document_close_drains_restored_parent_input() {
-    let mut vm = new_storage_test_vm("https://child-parser-close.test/");
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const frame = document.createElement("iframe");
-  (document.body || document.documentElement || document).appendChild(frame);
-  const childDocument = frame.contentDocument;
-  childDocument.open();
-  childDocument.write(
-    '<script>document.close();<\/script>' +
-    '<main id="tail-after-parser-close">tail</main>'
-  );
-  return String(!!childDocument.getElementById("tail-after-parser-close"));
-})()
-"#,
-        )
-        .expect("document.close() from a parser script must drain the restored parent input");
-
-    assert_eq!(result, "true");
-}
 #[tokio::test]
 async fn srcdoc_child_parser_write_script_drains_restored_parent_input() {
     let mut vm = new_storage_test_vm("https://srcdoc-write-drain.test/");

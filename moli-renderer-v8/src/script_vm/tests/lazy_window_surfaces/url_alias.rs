@@ -84,64 +84,6 @@ fn legacy_url_alias_bindings_can_be_replaced_or_deleted_independently_before_fir
 }
 
 #[test]
-fn url_parse_ignores_a_public_constructor_replaced_during_argument_conversion() {
-    let mut vm = new_storage_test_vm("https://url-parse-intrinsic.test/");
-    assert_eq!(
-        vm.eval(
-            r#"(() => {
-          const Original = URL;
-          const parse = Original.parse;
-          let conversions = 0;
-          let constructorCalls = 0;
-          const input = {toString() {
-            conversions++;
-            globalThis.URL = function Replacement() { constructorCalls++; return {forged: true}; };
-            return '/parsed';
-          }};
-          const result = parse.call({ignored: true}, input, 'https://example.test/base');
-          return conversions === 1 && constructorCalls === 0 &&
-            result.href === 'https://example.test/parsed' &&
-            Object.getPrototypeOf(result) === Original.prototype && result instanceof Original &&
-            globalThis.URL !== Original;
-        })()"#
-        )
-        .unwrap(),
-        "true"
-    );
-}
-
-#[test]
-fn legacy_url_alias_materializes_in_its_own_window_realm() {
-    let mut vm = new_parsed_test_vm(
-        "https://url-alias-realms.test/",
-        "<!doctype html><html><body></body></html>",
-    );
-    assert_eq!(
-        vm.eval(
-            r#"(() => {
-          const frame = document.body.appendChild(document.createElement('iframe'));
-          const child = frame.contentWindow;
-          const alias = child.webkitURL;
-          const url = new alias('https://example.test/');
-          const valid = alias === child.URL && alias !== webkitURL && webkitURL === URL &&
-            Object.getPrototypeOf(alias) === child.Function.prototype &&
-            Object.getPrototypeOf(url) === child.URL.prototype &&
-            url instanceof child.URL && !(url instanceof URL);
-          child.URL = {};
-          const parsed = alias.parse.call(URL, 'https://example.test/parsed');
-          frame.remove();
-          return valid && Object.getPrototypeOf(parsed) === alias.prototype &&
-            parsed instanceof alias && !(parsed instanceof URL) &&
-            new alias('/retained', 'https://example.test/').href ===
-            'https://example.test/retained';
-        })()"#
-        )
-        .unwrap(),
-        "true"
-    );
-}
-
-#[test]
 fn legacy_url_alias_takes_precedence_over_window_named_properties() {
     let mut vm = new_parsed_test_vm(
         "https://url-alias-named.test/",

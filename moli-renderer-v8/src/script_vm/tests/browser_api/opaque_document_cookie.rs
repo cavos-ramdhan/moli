@@ -63,30 +63,3 @@ fn cookie_averse_documents_do_not_throw_for_an_opaque_origin() {
         );
     }
 }
-
-#[test]
-fn inherited_blank_document_cookies_stop_after_context_removal() {
-    let mut vm = new_storage_test_vm("https://inherited-cookie.test/document");
-    let result = vm
-        .eval(
-            r#"JSON.stringify((() => {
-            document.cookie = 'inherited_cookie_probe=parent; Path=/';
-            const frame = document.createElement('iframe');
-            (document.body || document.documentElement || document).appendChild(frame);
-            const saved = frame.contentDocument;
-            const inheritedRead = saved.cookie.includes('inherited_cookie_probe=parent');
-            saved.cookie = 'inherited_cookie_probe=child; Path=/';
-            const inheritedWrite = document.cookie.includes('inherited_cookie_probe=child');
-            frame.remove();
-            const detachedRead = saved.cookie;
-            saved.cookie = 'inherited_cookie_probe=detached; Path=/';
-            return {inheritedRead, inheritedWrite, detachedRead,
-                detachedWriteIgnored:document.cookie.includes('inherited_cookie_probe=child')};
-        })())"#,
-        )
-        .unwrap();
-    assert_eq!(
-        result,
-        r#"{"inheritedRead":true,"inheritedWrite":true,"detachedRead":"","detachedWriteIgnored":true}"#
-    );
-}

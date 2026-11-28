@@ -959,78 +959,7 @@ document.getElementById("lazy-child-frame").srcdoc =
         "the committed child default context should retain one bridge ref"
     );
 }
-#[test]
-fn same_origin_child_window_uses_shared_public_surface_shape() {
-    let mut vm = new_storage_test_vm("https://child-window-shared-surface.test/");
 
-    assert_eq!(
-        vm.eval(
-            r#"
-(() => {
-  const iframe = document.createElement("iframe");
-  iframe.srcdoc = "<!doctype html><title>child</title>";
-  (document.body || document.documentElement || document).appendChild(iframe);
-
-  const main = window;
-  const child = iframe.contentWindow;
-  const descriptorShape = descriptor => {
-    if (descriptor === undefined) {
-      return null;
-    }
-    if ("value" in descriptor) {
-      const callable = typeof descriptor.value === "function";
-      return {
-        kind: "data",
-        type: typeof descriptor.value,
-        writable: descriptor.writable,
-        enumerable: descriptor.enumerable,
-        configurable: descriptor.configurable,
-        name: callable ? descriptor.value.name : null,
-        length: callable ? descriptor.value.length : null
-      };
-    }
-    return {
-      kind: "accessor",
-      getterName: descriptor.get?.name ?? null,
-      getterLength: descriptor.get?.length ?? null,
-      setterName: descriptor.set?.name ?? null,
-      setterLength: descriptor.set?.length ?? null,
-      enumerable: descriptor.enumerable,
-      configurable: descriptor.configurable
-    };
-  };
-  const isDynamicOrInternal = name =>
-    /^(0|[1-9]\d*)$/.test(name) ||
-    name.startsWith("__moli") ||
-    name.startsWith("__lm");
-  const names = new Set([
-    ...Object.getOwnPropertyNames(main),
-    ...Object.getOwnPropertyNames(child)
-  ]);
-  const differences = [];
-  for (const name of names) {
-    if (isDynamicOrInternal(name)) {
-      continue;
-    }
-    const mainShape = descriptorShape(
-      Object.getOwnPropertyDescriptor(main, name)
-    );
-    const childShape = descriptorShape(
-      Object.getOwnPropertyDescriptor(child, name)
-    );
-    if (JSON.stringify(mainShape) !== JSON.stringify(childShape)) {
-      differences.push(name);
-    }
-  }
-  differences.sort();
-  return JSON.stringify(differences);
-})()
-"#,
-        )
-        .expect("same-origin Window descriptor comparison should evaluate"),
-        "[]"
-    );
-}
 #[test]
 fn child_window_indexed_access_materializes_only_the_requested_descendant_realm() {
     let mut vm = new_storage_test_vm("https://child-window-indexed-lazy.test/");
@@ -1229,101 +1158,7 @@ async fn child_document_write_inline_classic_obeys_inherited_response_csp() {
         "allowed"
     );
 }
-#[test]
-fn child_document_write_nested_write_preserves_parser_insertion_point() {
-    let mut vm = new_storage_test_vm("https://child-document-write-insertion.test/");
 
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const frame = document.createElement("iframe");
-  (document.body || document.documentElement || document).appendChild(frame);
-  const childDocument = frame.contentDocument;
-  childDocument.open();
-  childDocument.write(`<!doctype html>
-    <html><body><main id="written-main">
-      <p id="before-write">before</p>
-      <script>document.write("<section id='nested-write'>nested</section>");<\/script>
-      <template id="written-template"><span>template</span></template>
-      <table id="written-table"><tbody><tr><td>cell</td></tr></tbody></table>
-    </main></body></html>`);
-  childDocument.close();
-  return JSON.stringify({
-    order: Array.from(childDocument.getElementById("written-main").children)
-      .map(element => element.id || element.localName),
-    nestedParent: childDocument.getElementById("nested-write").parentElement.id,
-    bodyOrder: Array.from(childDocument.body.children)
-      .map(element => element.id || element.localName)
-  });
-})()
-"#,
-        )
-        .expect("nested child document.write parser insertion probe should evaluate");
-
-    assert_eq!(
-        result,
-        r#"{"order":["before-write","script","nested-write","written-template","written-table"],"nestedParent":"written-main","bodyOrder":["written-main"]}"#
-    );
-}
-#[test]
-fn child_document_write_script_restores_character_chunked_tail() {
-    let mut vm = new_storage_test_vm("https://child-write-character-tail.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const frame = document.createElement("iframe");
-  (document.body || document.documentElement || document).appendChild(frame);
-  const childDocument = frame.contentDocument;
-  const source =
-    "<script>document.write(\"<i id='a'>Filler Text</i>\")<\/script>" +
-    "<b id=b>Filler Text</b>";
-  for (const character of source) {
-    childDocument.write(character);
-  }
-  childDocument.close();
-  return Array.from(childDocument.body.children)
-    .map(element => [element.localName, element.id, element.textContent].join(":"))
-    .join("|");
-})()
-"#,
-        )
-        .expect("a written script must restore the character-chunked child parser tail");
-
-    assert_eq!(result, "i:a:Filler Text|b:b:Filler Text");
-}
-#[test]
-fn child_document_close_inside_written_script_preserves_insertion_stack() {
-    let mut vm = new_storage_test_vm("https://child-write-script-close-stack.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const frame = document.createElement("iframe");
-  (document.body || document.documentElement || document).appendChild(frame);
-  const childDocument = frame.contentDocument;
-  const source =
-    "<script>document.write('<table><plaintext>Filler '); document.close();<\/script>";
-  for (const character of source) {
-    childDocument.write(character);
-  }
-  const children = childDocument.body.children;
-  return [
-    children.length,
-    children[0]?.localName,
-    children[0]?.textContent,
-    children[1]?.localName,
-  ].join("|");
-})()
-"#,
-        )
-        .expect("document.close() in a written script must preserve its parser insertion stack");
-
-    assert_eq!(result, "2|plaintext|Filler |table");
-}
 #[test]
 fn pending_initial_child_navigation_keeps_initial_empty_window_surface() {
     let mut vm = new_storage_test_vm("https://child-pending-window.test/");
@@ -2844,48 +2679,7 @@ fn child_document_open_context_preflight_failure_preserves_current_document() {
         "context materialization failure must not rotate the child Document owner",
     );
 }
-#[test]
-fn child_document_open_revalidates_owner_after_descendant_unload_reentry() {
-    let mut vm = new_storage_test_vm("https://document-open-unload-reentry.test/");
 
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const root = document.documentElement || document.appendChild(document.createElement("html"));
-  const body = document.body || root.appendChild(document.createElement("body"));
-  const frame = document.createElement("iframe");
-  body.appendChild(frame);
-  const childDocument = frame.contentDocument;
-  childDocument.body.innerHTML = "<p id='before'>before</p>";
-
-  const descendant = childDocument.createElement("iframe");
-  childDocument.body.appendChild(descendant);
-  descendant.contentWindow.addEventListener("unload", () => {
-    childDocument.open();
-    childDocument.write("<p id='inner-open'>inner</p>");
-    childDocument.close();
-  });
-
-  childDocument.open();
-  childDocument.write("<p id='outer-open'>outer</p>");
-  childDocument.close();
-
-  return [
-    childDocument.getElementById("before") === null,
-    childDocument.getElementById("inner-open") === null,
-    childDocument.getElementById("outer-open").textContent,
-  ].join("|");
-})()
-"#,
-        )
-        .expect("reentrant descendant unload document.open should not stale-commit an owner plan");
-
-    assert_eq!(
-        result, "true|true|outer",
-        "the outer document.open must resume on the current owner after unload-script reentry",
-    );
-}
 #[test]
 fn detached_first_exposure_retires_prebootstrapped_child_realm() {
     let mut vm = new_storage_test_vm("https://stale-child-function-request.test/");

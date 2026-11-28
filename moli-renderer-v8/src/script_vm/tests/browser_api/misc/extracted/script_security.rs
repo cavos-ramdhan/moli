@@ -1,72 +1,6 @@
 use super::*;
 
 #[test]
-fn security_policy_violation_event_constructor_applies_init_defaults() {
-    let mut vm = new_storage_test_vm("https://csp-violation-event-constructor.test/");
-
-    let result = vm
-        .eval(
-            r#"
-(() => {
-  const defaults = new SecurityPolicyViolationEvent("securitypolicyviolation");
-  const initialized = new SecurityPolicyViolationEvent("custom", {
-    documentURI: "https://example.test/document",
-    referrer: "https://example.test/referrer",
-    blockedURI: "https://example.test/blocked",
-    violatedDirective: "default-src",
-    effectiveDirective: "script-src",
-    originalPolicy: "default-src 'none'",
-    disposition: "report",
-    sourceFile: "https://example.test/source.js",
-    sample: "sample",
-    statusCode: 65537,
-    lineNumber: -2,
-    columnNumber: 3
-  });
-  return JSON.stringify({
-    defaults: [
-      defaults.documentURI,
-      defaults.referrer,
-      defaults.blockedURI,
-      defaults.violatedDirective,
-      defaults.effectiveDirective,
-      defaults.originalPolicy,
-      defaults.disposition,
-      defaults.sourceFile,
-      defaults.sample,
-      defaults.statusCode,
-      defaults.lineNumber,
-      defaults.columnNumber
-    ],
-    initialized: {
-      type: initialized.type,
-      documentURI: initialized.documentURI,
-      referrer: initialized.referrer,
-      blockedURI: initialized.blockedURI,
-      violatedDirective: initialized.violatedDirective,
-      effectiveDirective: initialized.effectiveDirective,
-      originalPolicy: initialized.originalPolicy,
-      disposition: initialized.disposition,
-      sourceFile: initialized.sourceFile,
-      sample: initialized.sample,
-      statusCode: initialized.statusCode,
-      lineNumber: initialized.lineNumber,
-      columnNumber: initialized.columnNumber,
-      trusted: initialized.isTrusted,
-      instance: initialized instanceof SecurityPolicyViolationEvent
-    }
-  });
-})()
-"#,
-        )
-        .expect("SecurityPolicyViolationEvent constructor probe should evaluate");
-
-    assert_eq!(
-        result,
-        r#"{"defaults":["","","","","","","enforce","","",0,0,0],"initialized":{"type":"custom","documentURI":"https://example.test/document","referrer":"https://example.test/referrer","blockedURI":"https://example.test/blocked","violatedDirective":"default-src","effectiveDirective":"script-src","originalPolicy":"default-src 'none'","disposition":"report","sourceFile":"https://example.test/source.js","sample":"sample","statusCode":1,"lineNumber":4294967294,"columnNumber":3,"trusted":false,"instance":true}}"#
-    );
-}
-#[test]
 fn eval_csp_checks_string_sources_after_type_discrimination() {
     let mut blocked = new_storage_test_vm("https://eval-csp-blocked.test/");
     blocked.set_response_content_security_policies(&["script-src 'nonce-test'".to_owned()]);
@@ -528,36 +462,7 @@ fn document_csp_report_only_wasm_eval_dispatches_without_blocking() {
         r#"{"module":true,"events":[{"blockedURI":"wasm-eval","effectiveDirective":"script-src","disposition":"report","instance":true}]}"#
     );
 }
-#[test]
-fn webassembly_compile_allows_wasm_unsafe_eval_source() {
-    let mut vm = new_storage_test_vm("https://wasm-csp-allowed.test/");
-    let result = vm
-        .eval(
-            r#"
-            (() => {
-              const meta = document.createElement("meta");
-              meta.setAttribute("http-equiv", "Content-Security-Policy");
-              meta.setAttribute(
-                "content",
-                "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'"
-              );
-              (document.head || document.documentElement || document).appendChild(meta);
 
-              const events = [];
-              self.addEventListener("securitypolicyviolation", () => events.push("event"));
-
-              const bytes = new Uint8Array([0, 0x61, 0x73, 0x6d, 1, 0, 0, 0]);
-              return JSON.stringify({
-                module: new WebAssembly.Module(bytes) instanceof WebAssembly.Module,
-                events
-              });
-            })()
-            "#,
-        )
-        .expect("wasm CSP allow probe should evaluate");
-
-    assert_eq!(result, r#"{"module":true,"events":[]}"#);
-}
 #[test]
 fn exec_with_script_url_sets_eval_error_stack_source_name() {
     let page_url = Url::parse("https://example.com/path/page.html").expect("page url");
